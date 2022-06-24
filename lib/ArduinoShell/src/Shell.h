@@ -24,7 +24,13 @@ SOFTWARE.
 #ifndef _SHELL_H
 #define _SHELL_H
 
+// TODO:
+// - native print and stream
+// - Examples
+// - Unit tests to be reviewed
+
 #include "ShellCore.h"
 #include "shell/ShellCmdHELP.h"
-
+#include "shell/ShellCmdFREEMEM.h"
+#include "shell/ShellCmdRESET.h"
 #endif //_SHELL_H
