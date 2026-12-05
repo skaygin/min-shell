@@ -94,7 +94,7 @@ public:
 
 //******************* ShellController Implementation ****************************
 
-ShellController *context_ = 0;
+static ShellController *context_ = 0;
 
 ShellController *ShellController::context()
 {

@@ -21,8 +21,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CMD_REPOSITORY_H
-#define _SHELL_CMD_REPOSITORY_H
+#ifndef MINSHELL_CMD_H
+#define MINSHELL_CMD_H
 
 #include "shellcmd/ShellCmdPIN.h"
 #include "shellcmd/ShellCmdEEPROM.h"
@@ -50,4 +50,4 @@ int8_t __run__ATMELREG(ArgumentReader &request, Print &response)
 }
 */
 
-#endif //_SHELL_CMD_REPOSITORY_H
+#endif //MINSHELL_CMD_H

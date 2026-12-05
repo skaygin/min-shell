@@ -21,8 +21,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_FRAMING_H_
-#define _SHELL_FRAMING_H_
+#ifndef MINSHELL_SHELL_FRAMING_H
+#define MINSHELL_SHELL_FRAMING_H
 
 #include <Arduino.h>
 //********************************
@@ -58,4 +58,4 @@ public:
     virtual void endSend(Print *out) {} // send frame trailer, checksum etc.
 };
 
-#endif //_SHELL_FRAMING_H_
+#endif //MINSHELL_SHELL_FRAMING_H

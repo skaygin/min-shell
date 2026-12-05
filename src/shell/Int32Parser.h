@@ -21,8 +21,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _INT32_PARSER_H_
-#define _INT32_PARSER_H_
+#ifndef MINSHELL_SHELL_INT32_PARSER_H
+#define MINSHELL_SHELL_INT32_PARSER_H
 
 #include <Arduino.h>
 
@@ -36,4 +36,4 @@ bool parseUInt32(const char *str_literal, uint32_t *out, uint8_t base = 0);
 bool parseInt32(const char *str_literal, int32_t *out, uint8_t base = 0);
 bool parseDecimal32(const char *str_literal, int32_t *out, uint8_t decimal_places);
 
-#endif //_INT32_PARSER_H_
+#endif //MINSHELL_SHELL_INT32_PARSER_H

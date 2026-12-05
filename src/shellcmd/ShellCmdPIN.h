@@ -21,11 +21,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CMD_PIN_H_
-#define _SHELL_CMD_PIN_H_
-#include <ShellCommon.h>
+#ifndef MINSHELL_SHELLCMD_PIN_H
+#define MINSHELL_SHELLCMD_PIN_H
+#include "../shell/ShellCommon.h"
 
 DECLARE_COMMAND_HANDLER(PIN, "Performs digital R/W operation or configures a pin. <pin> [LOW|HIGH|INPUT|OUTPUT|PULLUP]");
 DECLARE_COMMAND_HANDLER(APIN, "Performs R/W on analog pin. <pin> [<value>]");
 
-#endif //_SHELL_CMD_PIN_H_
+#endif //MINSHELL_SHELLCMD_PIN_H

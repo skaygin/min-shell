@@ -21,8 +21,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_H
-#define _SHELL_H
+#ifndef MINSHELL_H
+#define MINSHELL_H
 
 // TODO:
 // - Unit tests to be reviewed
@@ -39,8 +39,8 @@ SOFTWARE.
     - Telnet : Needs ethernet, both serial and telnet works
     - Advanced : Shell Framing Layer
 */
-#include "ShellCore.h"
+#include "MinShellCore.h"
 #include "shell/ShellCmdHELP.h"
 #include "shell/ShellCmdFREEMEM.h"
 #include "shell/ShellCmdRESET.h"
-#endif //_SHELL_H
+#endif //MINSHELL_H

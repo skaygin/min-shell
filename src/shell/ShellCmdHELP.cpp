@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 #include "ShellCmdHELP.h"
-#include <ShellCore.h>
+#include "../MinShellCore.h"
 
 IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
 {

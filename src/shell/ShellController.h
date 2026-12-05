@@ -21,11 +21,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CONTROLLER_H
-#define _SHELL_CONTROLLER_H
+#ifndef MINSHELL_SHELL_CONTROLLER_H
+#define MINSHELL_SHELL_CONTROLLER_H
 
 #include <Arduino.h>
-#include <ShellCommon.h>
+#include "ShellCommon.h"
 #include "ShellFraming.h"
 
 #if !defined(SHELL_MAX_REQUEST_LEN)
@@ -114,4 +114,4 @@ public:
 
 extern ShellController Shell;
 
-#endif //_SHELL_CONTROLLER_H
+#endif //MINSHELL_SHELL_CONTROLLER_H
