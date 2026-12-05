@@ -2,7 +2,7 @@
   "name": "MinShell",
   "version": "0.8.0",
   "keywords": "shell,cli,command,serial,arduino",
-  "description": "A small footprint and feature rich software library for Arduino compatible boards to provide CLI (command line interface) for the firmware easily and reliably.",
+  "description": "A small-footprint command shell (CLI) for Arduino boards, over serial or any Stream. One function per command, parsed arguments (integers, hex, fixed-point decimals, enums, strings), fixed response formats and several Stream endpoints. No heap use, little flash and RAM. For AVR and ESP32.",
   "authors": [
     {
       "name": "Serkan KAYGIN",
@@ -33,7 +33,9 @@
       "docs",
       "platformio.ini",
       "CLAUDE.md",
-      "Doxyfile"
+      "Doxyfile",
+      ".gitattributes",
+      ".gitignore"
     ]
   }
 }
