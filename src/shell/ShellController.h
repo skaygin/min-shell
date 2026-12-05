@@ -45,8 +45,6 @@ SOFTWARE.
 #define SHELL_BACKSPACE_CHAR 8
 #endif
 
-const char PSTR_SHELL_RESPONSE_ERR_PREFIX[] PROGMEM = "ERR:";
-
 const char PSTR_SHELL_RESPONSE_ERR_CUSTOM_PREFIX[] PROGMEM = "Custom-Error";
 const char PSTR_SHELL_RESPONSE_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";
 const char PSTR_SHELL_RESPONSE_ERR_TIMEOUT[] PROGMEM = "Operation timed out";
@@ -97,12 +95,14 @@ private:
     static CommandHandlerFunc getFunctionByCommandStruct_P_(ShellCommandStruct *);
     static void printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
     void printError_(Print &out, int8_t errorcode);
-    void endExecute_();
     void beginResponse_(Print *out);
     void endResponse_(Print *out, int8_t error_code = SHELL_RESPONSE_OK);
 
 public:
     static ShellController *context();
+    // The constructor does not set every member: the library is used through the global
+    // Shell, whose static storage starts zeroed. Call begin() before any other method;
+    // another instance must also call begin() first (saves flash, see CLAUDE.md).
     ShellController();
     void begin(const ShellCommandStruct user_commands[], const __FlashStringHelper *prompt = 0);
     void setUserCommands(const ShellCommandStruct user_commands[]);

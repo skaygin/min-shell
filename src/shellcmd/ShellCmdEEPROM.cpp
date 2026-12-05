@@ -24,54 +24,73 @@ SOFTWARE.
 #include "ShellCmdEEPROM.h"
 #include <EEPROM.h>
 
+// EEPROM size, a compile-time constant on AVR (same value as EEPROM.length())
+#ifdef E2END
+#define SHELL_EEPROM_SIZE (E2END + 1)
+#else
+#define SHELL_EEPROM_SIZE 1024 // native test build: its fake EEPROM has no length()
+#endif
+
+// EEREAD <addr> [<count>]: count defaults to 256; reading stops at the end of the EEPROM
 SHELL_IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
 {
     int16_t address;
-    if (request.readInt(&address) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    if (address < 0)
+    if (request.readInt(&address) <= 0 || address < 0 || address >= SHELL_EEPROM_SIZE)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     int16_t count = 256;
-    request.readInt(&count);
-    if (count <= 0 || count > 1024)
-        count = 1024;
-    while (count)
+    if (request.readInt(&count) < 0 || count <= 0)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    while (count-- && address < SHELL_EEPROM_SIZE)
     {
-        int value = EEPROM.read(address);
+        uint8_t value = EEPROM.read(address++);
         if (value < 16)
             response.write('0');
         response.print(value, HEX);
-        count--;
-        address++;
     }
     return 0;
 }
 
-int8_t hexupcase2int(char c)
+// value of an uppercase hex digit, 0xff if c is not one
+static uint8_t hexDigit(char c)
 {
-    if (c >= 'A')
-        return (c - ('A' - 10)) & 0x0f;
-    return (c - '0') & 0x0f;
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    if (c >= 'A' && c <= 'F')
+        return c - ('A' - 10);
+    return 0xff;
 }
 
+// EEWRITE <addr> <hexbytes>: one or more hex strings, each with an even number of digits.
+// The whole command is checked first; nothing is written if any part is bad or does
+// not fit into the EEPROM.
 SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
 {
     int16_t address;
-    if (request.readInt(&address) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    if (address < 0)
+    if (request.readInt(&address) <= 0 || address < 0 || address >= SHELL_EEPROM_SIZE)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     char *hexstr;
-    while (request.readString(&hexstr, true))
+    char *data = 0;
+    int16_t end = address;
+    int len;
+    while ((len = request.readString(&hexstr, true)))
     {
-        while (*hexstr)
-        {
-            int8_t value = hexupcase2int(*(hexstr++));
-            if (*hexstr)
-                value = (value << 4) | hexupcase2int(*(hexstr++));
-            EEPROM.write(address, value);
-            address++;
-        }
+        if (len & 1)
+            return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        if (!data)
+            data = hexstr;
+        for (char *p = hexstr; *p; p++)
+            if (hexDigit(*p) > 15)
+                return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        end += len / 2;
+    }
+    if (!data || end > SHELL_EEPROM_SIZE)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    while (address < end)
+    {
+        while (!*data) // separators between the strings are now 0
+            data++;
+        uint8_t value = hexDigit(*data++) << 4;
+        EEPROM.write(address++, value | hexDigit(*data++));
     }
     return 0;
 }

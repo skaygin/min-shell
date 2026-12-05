@@ -26,7 +26,7 @@ SOFTWARE.
 SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 {
     int16_t pin;
-    if (!request.readInt(&pin))
+    if (request.readInt(&pin) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     uint8_t value;
     PGM_P options = PSTR("LOW|HIGH|INPUT|OUTPUT|PULLUP");
@@ -51,10 +51,13 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
 {
     int16_t pin;
-    if (!request.readInt(&pin))
+    if (request.readInt(&pin) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     int16_t value;
-    if (!request.readInt(&value))
+    int8_t ret = request.readInt(&value);
+    if (ret < 0)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    if (!ret)
         value = analogRead(pin);
     else
         analogWrite(pin, value);

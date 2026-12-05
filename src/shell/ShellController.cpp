@@ -55,13 +55,8 @@ const uint8_t PRINTMODE_REQUESTING = 1; // Forwarded to the request buffer
 const uint8_t PRINTMODE_RESPONDING = 2; // Forwarded to requesting stream (CLI)
 // Note: doing this using inner classes wasted 32 byte RAM
 
-const char NUL = 0;
-const char STX = 2;
-const char ETX = 3;
-const char BS = 8;
 const char CR = 13;
 const char LF = 10;
-const char DEL = 0x7F;
 
 void ShellController::DefaultFraming::begin(const __FlashStringHelper *prompt)
 {
@@ -361,6 +356,7 @@ void ShellController::exec(const __FlashStringHelper *command_line, Print &out)
 {
   byte *start = &request_buf_[0];
   strncpy_P((char *)start, (PGM_P)command_line, SHELL_MAX_REQUEST_LEN);
+  request_buf_[SHELL_MAX_REQUEST_LEN] = 0; // strncpy does not terminate a long string
   exec(start, out);
 }
 

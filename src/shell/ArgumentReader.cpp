@@ -34,10 +34,19 @@ void ArgumentReader::begin(byte *cmdlinebuf)
   cmdptr_ = cmdlinebuf;
 }
 
+// Reads the next argument for the number and enum readers. Their result is +length or
+// -length in an int8_t, so the length is capped at 127: a longer token is never a valid
+// number or option, and the cap keeps a long bad token from wrapping into a positive result.
+int8_t ArgumentReader::readToken_(char **arg)
+{
+  int len = readString(arg, false);
+  return len > 127 ? 127 : len;
+}
+
 int8_t ArgumentReader::readDecimal(uint8_t decimal_places, int32_t *arg, int32_t min, int32_t max)
 {
   char *vstr;
-  int8_t len = readString(&vstr, false);
+  int8_t len = readToken_(&vstr);
   if (!len)
     return 0;
   int32_t lv;
@@ -52,7 +61,7 @@ int8_t ArgumentReader::readDecimal(uint8_t decimal_places, int32_t *arg, int32_t
 int8_t ArgumentReader::read_int32_t(void *arg, uint8_t byte_size, int32_t min, int32_t max, uint8_t base)
 {
   char *vstr;
-  int8_t len = readString(&vstr, false);
+  int8_t len = readToken_(&vstr);
   if (!len)
     return 0;
   int32_t lv;
@@ -61,16 +70,13 @@ int8_t ArgumentReader::read_int32_t(void *arg, uint8_t byte_size, int32_t min, i
   if (lv < min || lv > max)
     return -len;
   memcpy(arg, &lv, byte_size); // assume little endian
-  // if (byte_size & 1) (*(uint8_t *)arg) = lv;
-  // else if (byte_size & 2) (*(uint16_t *)arg) = lv;
-  // else if (byte_size & 4) (*(uint32_t *)arg) = lv;
   return len;
 }
 
 int8_t ArgumentReader::read_uint32_t(uint32_t *arg, uint32_t min, uint32_t max, uint8_t base)
 {
   char *vstr;
-  int8_t len = readString(&vstr, false);
+  int8_t len = readToken_(&vstr);
   if (!len)
     return 0;
   uint32_t ul;
@@ -120,7 +126,7 @@ int8_t ArgumentReader::readHex(uint32_t *arg, uint32_t min, uint32_t max)
 int8_t ArgumentReader::readEnum(uint8_t *arg, PGM_P options, char delimiter)
 {
   char *enumstr;
-  int8_t len = readString(&enumstr, false);
+  int8_t len = readToken_(&enumstr);
   if (!len)
     return 0;
   PGM_P start = options;
@@ -187,9 +193,6 @@ int ArgumentReader::readString(char **arg, bool uppercase, char separator)
     cmdptr_++;
   }
   return len;
-  // most of other read functions assume max 127 length, except for readToEnd and readString
-  // ensure maxlen is 127 to fit into uint8_t
-  // return len > 127 ? 127 : len;
 }
 
 int ArgumentReader::readString(char **arg, bool uppercase)

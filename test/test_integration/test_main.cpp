@@ -59,7 +59,10 @@ handler(TEST, "Used for unit testing. <month>")
 handler(A, "Short command no dot")
 {
     int16_t code;
-    if (!request.readInt(&code))
+    int8_t res = request.readInt(&code);
+    if (res < 0)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    if (!res)
         return 0;
     return code;
 }
