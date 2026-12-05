@@ -30,8 +30,8 @@ SOFTWARE.
 //
 // Modifies the input buffer by setting null terminations to the end of each argument
 // Begins with a char* and reads first argument incrementing the pointer
-// Long,Int,Enum and String arguments are supported
-// Multiple separators (like spaces) are counted as one, however ',' s also
+// Integer, hex, fixed-point decimal, enum and string arguments are supported
+// Multiple separators (like spaces) are counted as one
 //
 // By Serkan KAYGIN
 //********************************
@@ -39,9 +39,24 @@ SOFTWARE.
 #include <Arduino.h>
 
 /**
- * @brief Command line parser which reads arguments sequentially.
- * Supports strings, numbers, enumerations.
- * Decimal, binary and hexadecimal integers are accepted.
+ * @brief Reads the arguments of a command line one after the other.
+ *
+ * A command handler gets one as its first parameter. Arguments are separated by
+ * spaces; several spaces count as one.
+ *
+ * The number and enum readers return an `int8_t`:
+ * - more than 0: the argument was read (the value is its length in characters),
+ * - 0: there is no further argument; the output variable is not changed,
+ * - less than 0: the argument is not valid (not a number, out of range, unknown
+ *   word); the output variable is not changed.
+ *
+ * So a required argument is checked with `<= 0` and an optional one with `< 0`.
+ *
+ * Integers may be written in decimal or with the prefix `0x` (hex), `0b` (binary)
+ * or `0o` (octal), with an optional sign.
+ *
+ * Nothing is copied: strings are pointers into the line buffer and stay valid
+ * only until the handler returns.
  */
 class ArgumentReader
 {
@@ -53,21 +68,69 @@ private:
     int8_t read_int32_t(void *arg, uint8_t byte_size, int32_t min, int32_t max, uint8_t base = 0);
 
 public:
+    /** @param separator the character between arguments */
     ArgumentReader(char separator = ' ');
+    /** Starts reading at the beginning of a zero-terminated line. The line is modified while it is read. */
     void begin(byte *cmdlinebuf);
+    /**
+     * @brief Reads a fixed-point decimal number as a scaled integer.
+     *
+     * With 2 decimal places `1.5` gives 150 and `1` gives 100. Digits beyond
+     * @p decimal_places are cut off. Only decimal notation is accepted.
+     * @param decimal_places number of digits after the point that are kept
+     * @param arg            receives value x 10^decimal_places
+     * @param min, max       accepted range of the scaled value
+     */
     int8_t readDecimal(uint8_t decimal_places, int32_t *arg, int32_t min = (int32_t)0x80000000, int32_t max = 0x7fffffff);
+    /**
+     * @brief Reads an integer. There is one overload per integer type; the default
+     *        range is the full range of the type.
+     * @param arg      receives the value
+     * @param min, max accepted range
+     */
     int8_t readInt(uint32_t *arg, uint32_t min = 0, uint32_t max = 0xffffffff);
+    /** @copydoc readInt(uint32_t *, uint32_t, uint32_t) */
     int8_t readInt(int32_t *arg, int32_t min = (int32_t)0x80000000, int32_t max = 0x7fffffff);
+    /** @copydoc readInt(uint32_t *, uint32_t, uint32_t) */
     int8_t readInt(uint16_t *arg, uint16_t min = 0, uint16_t max = 65535);
+    /** @copydoc readInt(uint32_t *, uint32_t, uint32_t) */
     int8_t readInt(int16_t *arg, int16_t min = -32768, int16_t max = 32767);
+    /** @copydoc readInt(uint32_t *, uint32_t, uint32_t) */
     int8_t readInt(uint8_t *arg, uint8_t min = 0, uint8_t max = 255);
+    /** @copydoc readInt(uint32_t *, uint32_t, uint32_t) */
     int8_t readInt(int8_t *arg, int8_t min = -128, int8_t max = 127);
+    /**
+     * @brief Reads one word out of a list of words. Not case sensitive.
+     * @param arg       receives the index of the word in the list, starting at 0
+     * @param options   the list in flash, e.g. `PSTR("OFF|ON")`
+     * @param delimiter the character between the words of the list
+     */
     int8_t readEnum(uint8_t *arg, PGM_P options, char delimiter = '|');
+    /**
+     * @brief Reads a hexadecimal number, with or without the prefix `0x`.
+     *
+     * A value that starts with `0B` or `0b` is rejected, because that is read as
+     * the binary prefix: write `0x0B1` or `B1` instead of `0B1`.
+     */
     int8_t readHex(uint32_t *arg, uint32_t min = 0, uint32_t max = 0xffffffff);
+    /**
+     * @brief Reads one word, up to the next @p separator.
+     * @param arg       receives a pointer to the zero-terminated word in the line buffer
+     * @param uppercase true converts the word to upper case in place
+     * @param separator the character that ends the word; 0 reads to the end of the line
+     * @return length of the word; 0 when there is no further argument
+     */
     int readString(char **arg, bool uppercase, char separator);
+    /** Reads one word, up to the next space. See readString(char **, bool, char). */
     int readString(char **arg, bool uppercase = false);
+    /** Reads the rest of the line, spaces included. Returns its length; 0 when nothing is left. */
     int readToEnd(char **arg, bool uppercase = false);
+    /**
+     * @brief Prints the word that belongs to an index, the reverse of readEnum().
+     *        Prints nothing for an index that is not in the list.
+     */
     static void printEnum(Print &output, uint8_t value, PGM_P options, char delimiter = '|');
+    /** The not yet read part of the line. Reads nothing. */
     char *peek();
 };
 

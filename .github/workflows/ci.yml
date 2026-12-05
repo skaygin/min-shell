@@ -1,6 +1,6 @@
 # Checks every pull request to main: unit tests on Linux, AVR builds of the
-# tester firmware and the Basic example, the footprint size check, and an
-# ESP32 build (classic ESP32, Arduino-ESP32 core 3) of the tester and Basic.
+# tester firmware and the examples, the footprint size check, and an ESP32
+# build (classic ESP32, Arduino-ESP32 core 3) of the tester and the examples.
 # Builds and tests only; nothing is published.
 #
 # Unit tests and tester builds fail on any compiler warning in the library,
@@ -72,6 +72,11 @@ jobs:
         run: pio ci examples/Basic --lib src --board uno
       - name: Example Basic (Mega)
         run: pio ci examples/Basic --lib src --board megaatmega2560
+      - name: Example I2CRegisters (Uno)
+        run: pio ci examples/I2CRegisters --lib src --board uno
+      # needs a second serial port, which an Uno does not have
+      - name: Example TwoEndpoints (Mega)
+        run: pio ci examples/TwoEndpoints --lib src --board megaatmega2560
       - name: Build footprint sketches
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv
@@ -97,7 +102,9 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio run -e esp32dev
-      - name: Example Basic (ESP32, core 3)
-        run: >
-          pio ci examples/Basic --lib src --board esp32dev
-          --project-option "platform=platformio/espressif32@8.0.0"
+      - name: Examples (ESP32, core 3)
+        run: |
+          for ex in Basic I2CRegisters TwoEndpoints; do
+            pio ci "examples/$ex" --lib src --board esp32dev \
+              --project-option "platform=platformio/espressif32@8.0.0"
+          done

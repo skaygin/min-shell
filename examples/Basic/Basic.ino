@@ -1,7 +1,9 @@
 /*
   Basic MinShell example: control pins from the serial monitor.
 
-  Open the serial monitor at 9600 baud (line ending: newline) and type:
+  Open the serial monitor at 9600 baud and set its line ending to
+  "Carriage return" or "Both NL & CR". A line ends with a carriage return;
+  with "New Line" alone no command runs. Then type:
     HELP            lists the commands
     LED ON          turns the built-in LED on (LED OFF turns it off)
     MODE 13 OUT     makes pin 13 an output (pin 13 is the LED on Uno and Mega)
