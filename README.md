@@ -60,14 +60,14 @@ the transcript above is what a terminal with local echo shows.
 - **A command line in a finished product**, for service, production test or configuration.
 - **Trying things out.** A function becomes callable from the serial monitor in a few lines.
 - **Bringing up a new chip.** Expose register reads and writes as commands and explore the chip
-  by hand before writing a driver. See [examples/I2CRegisters](examples/I2CRegisters/I2CRegisters.ino).
+  by hand before writing a driver. See [examples/I2CRegisters](https://github.com/skaygin/min-shell/blob/main/examples/I2CRegisters/I2CRegisters.ino).
 - **More than one port.** The same commands work on every `Stream` you add: USB serial today, a
   Bluetooth serial module tomorrow, with one more line of code. See
-  [examples/TwoEndpoints](examples/TwoEndpoints/TwoEndpoints.ino).
+  [examples/TwoEndpoints](https://github.com/skaygin/min-shell/blob/main/examples/TwoEndpoints/TwoEndpoints.ino).
 
 ## Footprint
 
-Sizes in bytes on AVR, measured by the sketches in [test/footprint](test/footprint) with a pinned
+Sizes in bytes on AVR, measured by the sketches in [test/footprint](https://github.com/skaygin/min-shell/tree/main/test/footprint) with a pinned
 toolchain. CI fails when any of these numbers changes without the table being updated.
 
 | Sketch | Uno flash | Uno RAM | Mega flash | Mega RAM |
@@ -226,7 +226,7 @@ A second table can be set with `Shell.setAdminCommands(table)` and removed again
 `Shell.setAdminCommands(0)`; `HELP -a` lists it. Together with `Shell.setUserCommands(table)` this
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
-[test/tester/main.cpp](test/tester/main.cpp) shows one.
+[test/tester/main.cpp](https://github.com/skaygin/min-shell/blob/main/test/tester/main.cpp) shows one.
 
 A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`.
 

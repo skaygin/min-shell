@@ -37,7 +37,7 @@ python test/footprint/sizes.py            # sizes and the difference from baseli
 
 If a size changes on purpose, run `python test/footprint/sizes.py --update` and commit
 `test/footprint/baseline.csv` with the change, so the pull request shows the difference.
-Details are in [test/footprint/README.md](test/footprint/README.md).
+Details are in [test/footprint/README.md](https://github.com/skaygin/min-shell/blob/main/test/footprint/README.md).
 
 Desktop tests are not proof for code that touches pins, memory or storage. Say in the pull
 request what was run on a board and what was not.
