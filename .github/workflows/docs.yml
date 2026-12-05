@@ -1,0 +1,44 @@
+# Builds the API documentation with Doxygen and publishes it on GitHub Pages.
+# Started by hand: Actions tab > "API docs" > Run workflow. It publishes a
+# public web site (https://skaygin.github.io/min-shell) and nothing else.
+#
+# One-time setting before the first run: Settings > Pages > Build and
+# deployment > Source: "GitHub Actions". Without it the deploy step fails.
+
+name: API docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+      - name: Build the documentation
+        run: doxygen Doxyfile
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/api/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
