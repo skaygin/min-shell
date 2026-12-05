@@ -339,6 +339,29 @@ void test_read_cmdline(void)
     TEST_ASSERT_EQUAL_STRING(testout.getPrinted(), (""));
 }
 
+// A token of 128+ characters must be reported as bad (negative), never wrap into
+// "missing" (0) or "read" (positive); 200 and 256 characters used to do that.
+void test_read_long_token(void)
+{
+    const int lens[] = {127, 128, 200, 256, 300};
+    for (int len : lens)
+    {
+        byte cmdline[301];
+        memset(cmdline, '1', len);
+        cmdline[len] = 0;
+        int16_t num = 99;
+        arg.begin(&cmdline[0]);
+        int8_t res = arg.readInt(&num);
+        TEST_ASSERT_TRUE_MESSAGE(res < 0, "readInt on a long token");
+        TEST_ASSERT_EQUAL_INT16(99, num);
+        uint8_t enm = 7;
+        arg.begin(&cmdline[0]);
+        res = arg.readEnum(&enm, PSTR("A|B"));
+        TEST_ASSERT_TRUE_MESSAGE(res < 0, "readEnum on a long token");
+        TEST_ASSERT_EQUAL_UINT8(7, enm);
+    }
+}
+
 void test_read_cmdline_wrong_order(void)
 {
     char *str;
@@ -373,6 +396,7 @@ int main(int argc, char **argv)
     RUN_TEST(test_parse_decimal32);
     RUN_TEST(test_read_cmdline);
     RUN_TEST(test_read_cmdline_wrong_order);
+    RUN_TEST(test_read_long_token);
     RUN_TEST(test_shell);
     UNITY_END();
 
