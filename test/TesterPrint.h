@@ -1,5 +1,5 @@
-#ifndef _TESTER_PRINT_H_
-#define _TESTER_PRINT_H_
+#ifndef MINSHELL_TESTER_PRINT_H
+#define MINSHELL_TESTER_PRINT_H
 #include <Arduino.h>
 
 #define TESTERPRINTBUFSIZE 512
@@ -43,4 +43,4 @@ public:
     }
 };
 
-#endif //_TESTER_PRINT_H_
+#endif //MINSHELL_TESTER_PRINT_H

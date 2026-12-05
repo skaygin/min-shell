@@ -1,5 +1,5 @@
-#ifndef _TESTER_STREAM_H_
-#define _TESTER_STREAM_H_
+#ifndef MINSHELL_TESTER_STREAM_H
+#define MINSHELL_TESTER_STREAM_H
 #include <MinShell.h>
 
 #define INBUFSIZE 90
@@ -87,9 +87,9 @@ public:
     virtual size_t write(uint8_t c)
     {
         // Serial.write(c);
-        if (responselen >= 1024)
+        if (responselen >= RESPONSEBUFSIZE)
         {
-            responsebuf[1024] = '!';
+            responsebuf[RESPONSEBUFSIZE] = '!';
             return 0;
         }
         *(responseptr++) = c;
@@ -106,4 +106,4 @@ public:
     }
 };
 
-#endif //_TESTER_STREAM_H_
+#endif //MINSHELL_TESTER_STREAM_H

@@ -33,7 +33,7 @@ SOFTWARE.
 SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
     uint8_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -42,7 +42,7 @@ SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 SHELL_COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
 {
     int8_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -51,7 +51,7 @@ SHELL_COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
 SHELL_COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
 {
     uint16_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -60,7 +60,7 @@ SHELL_COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
 SHELL_COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
 {
     int16_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -69,7 +69,7 @@ SHELL_COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
 SHELL_COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
 {
     int32_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -78,7 +78,7 @@ SHELL_COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
 SHELL_COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>")
 {
     uint32_t v;
-    if (request.readInt(&v) < 0)
+    if (request.readInt(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -87,7 +87,7 @@ SHELL_COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>"
 SHELL_COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
 {
     int32_t v;
-    if (request.readDecimal(2, &v) < 0)
+    if (request.readDecimal(2, &v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
@@ -96,7 +96,7 @@ SHELL_COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
 SHELL_COMMAND_HANDLER(HEX, request, response, "Conversion for hexadecimal. <value>")
 {
     uint32_t v;
-    if (request.readHex(&v) < 0)
+    if (request.readHex(&v) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
