@@ -8,7 +8,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        example: [src/main.cpp]
+        example: [examples/Basic/Basic.ino]
 
     steps:
       - uses: actions/checkout@v2
@@ -36,6 +36,6 @@ jobs:
           unzip /tmp/ashell.zip -d /tmp
 
       - name: Run PlatformIO
-        run: pio ci --lib="/tmp/min-shell-main/lib/ArduinoShell/src" --board=uno
+        run: pio ci --lib="/tmp/min-shell-main" --board=uno
         env:
           PLATFORMIO_CI_SRC: ${{ matrix.example }}

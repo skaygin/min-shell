@@ -52,9 +52,9 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 
 ## Where things are today
 
-- Library sources: `lib/ArduinoShell/src/` (`Shell.h` is the main include)
-- Tester firmware: `src/main.cpp`
-- Tests: `test/test_unit` (desktop, `native` environment) and `test/test_integration` (needs a physical Mega)
+- Library sources: `src/` (standard Arduino/PlatformIO library layout). Public headers: `MinShell.h` (core + HELP, FREEMEM, RESET), `MinShellCore.h` (core only), `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE); internals in `src/shell/` and `src/shellcmd/`
+- Examples: `examples/` (built with `pio ci examples/<Name> --lib . --board uno`)
+- Tester firmware: `test/tester/main.cpp` (`pio run -e mega`)
+- Tests: `test/test_unit` (desktop, `pio test -e native`) and `test/test_integration` (needs a physical Mega, `pio test -e mega`)
+- `platformio.ini` is for developing the library only: it compiles `src/` as project sources, not as a library dependency (reason in the file)
 - Package manifests: `library.json` and `library.properties` at the repo root; their versions must match
-
-This layout is expected to change.
