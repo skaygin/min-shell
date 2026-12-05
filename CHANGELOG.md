@@ -1,0 +1,37 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org/). While the version is below 1.0.0,
+a new minor version may change the API.
+
+## 0.9.0 (unreleased)
+
+First published version. The library existed before under the name ArduinoShell (up to 0.8.0),
+but was never released to a registry.
+
+### Changed
+
+- Renamed to **MinShell**. The headers are `MinShell.h` (shell, HELP, RESET), `MinShellCore.h`
+  (shell only) and `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE).
+- The repository has the standard Arduino library layout: sources in `src/`, sketches in `examples/`.
+- The library uses no heap. On an Uno this saves about 620 bytes of flash and 7 bytes of RAM in a
+  sketch that does not use `malloc` itself.
+
+### Added
+
+- ESP32 support at build level: classic ESP32 and ESP32-S3, Arduino-ESP32 core 2, 3 and 4.
+  Not yet run on an ESP32 board.
+- Examples `Basic`, `I2CRegisters` and `TwoEndpoints`.
+- Flash and RAM sizes are measured for Uno and Mega on every change (`test/footprint`).
+- API documentation comments.
+
+### Removed
+
+- The built-in `FREEMEM` command. The README shows how to write it as a command of your own.
+
+### Fixed
+
+- `PIN` and `APIN` accepted a missing or invalid pin number.
+- `EEREAD` and `EEWRITE` check address, length and hex digits, and `EEWRITE` writes nothing when
+  any part of the line is wrong.
+- A number or enum argument of 128 or more characters could be taken as valid or as missing.
+- `Shell.exec()` with a flash string of the full line length was not terminated.
