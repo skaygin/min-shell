@@ -1,0 +1,57 @@
+# Builds the tester firmware and the Basic example for every supported
+# Arduino-ESP32 core (2, 3 and 4) on both boards (classic ESP32, ESP32-S3).
+# Started by hand, before a release: Actions tab > "ESP32 all cores" >
+# Run workflow. Builds only; nothing is published.
+#
+# No package cache: the three platforms together are larger than the cache
+# GitHub gives a repository, and this workflow runs rarely.
+#
+# The platform versions must match [esp32_core2|3|4] in platformio.ini.
+
+name: ESP32 all cores
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLATFORMIO_VERSION: "6.2.0"
+
+jobs:
+  esp32:
+    name: core ${{ matrix.core }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - core: 2
+            platform: platformio/espressif32@6.13.0
+            envs: -e esp32dev_core2 -e esp32s3_core2
+          - core: 3
+            platform: platformio/espressif32@8.0.0
+            envs: -e esp32dev -e esp32s3
+          - core: 4
+            platform: platformio/espressif32@9.0.0
+            envs: -e esp32dev_core4 -e esp32s3_core4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Tester firmware (ESP32, ESP32-S3)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: -Wall -Wextra -Werror
+        run: pio run ${{ matrix.envs }}
+      - name: Example Basic (ESP32)
+        run: >
+          pio ci examples/Basic --lib src --board esp32dev
+          --project-option "platform=${{ matrix.platform }}"
+      - name: Example Basic (ESP32-S3)
+        run: >
+          pio ci examples/Basic --lib src --board esp32-s3-devkitc-1
+          --project-option "platform=${{ matrix.platform }}"

@@ -1,11 +1,16 @@
 # Checks every pull request to main: unit tests on Linux, AVR builds of the
-# tester firmware and the Basic example, and the footprint size check.
+# tester firmware and the Basic example, the footprint size check, and an
+# ESP32 build (classic ESP32, Arduino-ESP32 core 3) of the tester and Basic.
 # Builds and tests only; nothing is published.
 #
 # Unit tests and tester builds fail on any compiler warning in the library,
 # the test shim and test/tester code (-Werror via PLATFORMIO_BUILD_SRC_FLAGS;
 # framework and Unity sources are not affected). Local builds show warnings
-# without failing.
+# without failing. On ESP32 the check is weaker: the platform's own flags stop
+# several warnings from failing the build. The code shared with AVR and the
+# desktop is fully checked there.
+#
+# All ESP32 cores and boards are built by esp32-all.yml, started by hand.
 
 name: CI
 
@@ -71,3 +76,28 @@ jobs:
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv
         run: python test/footprint/sizes.py
+
+  # ESP32 sizes are printed in the build log and not compared with a baseline:
+  # they change with every core release. The platform version must match
+  # [esp32_core3] in platformio.ini.
+  esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-esp32-core3-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Tester firmware (ESP32, core 3)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e esp32dev
+      - name: Example Basic (ESP32, core 3)
+        run: >
+          pio ci examples/Basic --lib src --board esp32dev
+          --project-option "platform=platformio/espressif32@8.0.0"
