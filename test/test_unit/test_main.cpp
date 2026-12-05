@@ -23,7 +23,7 @@ SOFTWARE.
 */
 #include <Arduino.h>
 #include <unity.h>
-#include <Shell.h>
+#include <MinShell.h>
 #include "../TesterPrint.h"
 #include <shell/Int32Parser.h>
 

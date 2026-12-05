@@ -24,14 +24,14 @@ SOFTWARE.
 #include <Arduino.h>
 #include <EEPROM.h>
 #include <unity.h>
-#include <Shell.h>
+#include <MinShell.h>
 #include "../TesterStream.h"
 
 TesterStream tester;
 TesterStream tester2;
 ArgumentReader arg;
 
-// pio ci src/main.cpp  --lib="./lib/ArduinoShell/src" --board=nanoatmega168 --board=uno --board=megaatmega2560 --board=leonardo
+// pio ci test/tester/main.cpp --lib="." --board=nanoatmega168 --board=uno --board=megaatmega2560 --board=leonardo
 
 #define handler(C, HSTR) COMMAND_HANDLER(C, request, response, HSTR)
 

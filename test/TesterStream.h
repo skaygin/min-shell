@@ -1,6 +1,6 @@
 #ifndef _TESTER_STREAM_H_
 #define _TESTER_STREAM_H_
-#include <Shell.h>
+#include <MinShell.h>
 
 #define INBUFSIZE 90
 #define RESPONSEBUFSIZE 512 // note: this should be longer than help text (longest response)

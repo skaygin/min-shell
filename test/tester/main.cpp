@@ -21,10 +21,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+// Tester firmware: built by `pio run`. Left out of test builds, which are compiled
+// together with this folder (test_build_src) and have their own setup/loop.
+#ifndef PIO_UNIT_TESTING
+
 #include <Arduino.h>
 
-#include <Shell.h>
-#include <ShellCmd.h>
+#include <MinShell.h>
+#include <MinShellCmd.h>
 
 COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
@@ -181,3 +185,5 @@ int main()
     return 0;
 }
 #endif
+
+#endif // PIO_UNIT_TESTING
