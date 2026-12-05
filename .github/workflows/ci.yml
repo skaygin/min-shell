@@ -41,6 +41,10 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e native
+      - name: Tester desktop build (warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
+        run: pio run -e native
 
   avr:
     runs-on: ubuntu-latest

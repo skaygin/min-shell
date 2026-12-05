@@ -7,6 +7,7 @@
 #include "EEPROM.h"
 
 EEPROMClass EEPROM;
+NativeSerial Serial;
 
 void pinMode(uint8_t, uint8_t) {}
 void digitalWrite(uint8_t, uint8_t) {}

@@ -159,7 +159,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
 void setup()
 {
     Serial.begin(9600);
-#ifndef ENV_NATIVE
+#ifndef MINSHELL_NATIVE
     while (!Serial)
         ; // wait for serial port to connect. Needed for native USB
 #endif
@@ -175,8 +175,8 @@ void loop()
     Shell.tick();
 }
 
-#ifdef __AVR_Native__
-// in native mode, debug the program with single loop
+#ifdef MINSHELL_NATIVE
+// desktop build (pio run -e native, shim in test/native/): run one loop, for debugging
 int main()
 {
     setup();
