@@ -21,26 +21,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_H
-#define _SHELL_H
+#ifndef MINSHELL_SHELL_CMD_RESET_H
+#define MINSHELL_SHELL_CMD_RESET_H
+#include "ShellCommon.h"
 
-// TODO:
-// - Unit tests to be reviewed
-// - Python terminal for acceptance tests
-// - Otomatically generate deployments for Arduino and PlatformIO
-/*
-- Examples
-    - Basic : all built-in commands with admin, plus LED command
-    - Tiny : no help just a single command
-    - DynamicCommands : login
-    - MultiEndpoints : both serial and software serial
-    - AdvancedMultiShell : two endpoint to distinct shells
-    - Bluetooth : Two endpoints, one bluetooth, other serial, forwards AT commands
-    - Telnet : Needs ethernet, both serial and telnet works
-    - Advanced : Shell Framing Layer
-*/
-#include "ShellCore.h"
-#include "shell/ShellCmdHELP.h"
-#include "shell/ShellCmdFREEMEM.h"
-#include "shell/ShellCmdRESET.h"
-#endif //_SHELL_H
+SHELL_DECLARE_COMMAND_HANDLER(RESET, "Resets the device.");
+
+#endif //MINSHELL_SHELL_CMD_RESET_H

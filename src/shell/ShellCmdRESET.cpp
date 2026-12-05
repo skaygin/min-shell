@@ -21,10 +21,23 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CMD_FREEMEM_H_
-#define _SHELL_CMD_FREEMEM_H_
-#include <ShellCommon.h>
+#include "ShellCmdRESET.h"
+#ifdef __AVR__
+#include <avr/wdt.h>
+#endif
 
-DECLARE_COMMAND_HANDLER(FREEMEM, "Displays free memory.");
+SHELL_IMPLEMENT_COMMAND_HANDLER(RESET, request, response)
+{
+#ifdef __AVR__
 
-#endif //_SHELL_CMD_FREEMEM_H_
+    wdt_disable();
+    wdt_enable(WDTO_15MS);
+    delay(100);
+    wdt_disable();
+    response.println(F("WDT reset failed."));
+    delay(100);
+    void (*swreset)(void) = 0;
+    swreset();
+#endif
+    return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION; // should never come here
+}

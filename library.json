@@ -13,8 +13,26 @@
     "type": "git",
     "url": "https://github.com/skaygin/min-shell.git"
   },
+  "license": "MIT",
   "frameworks": "arduino",
   "platforms": [
     "atmelavr"
-  ]
+  ],
+  "headers": [
+    "MinShell.h",
+    "MinShellCore.h",
+    "MinShellCmd.h"
+  ],
+  "export": {
+    "exclude": [
+      "test",
+      ".work",
+      ".github",
+      ".claude",
+      "docs",
+      "platformio.ini",
+      "CLAUDE.md",
+      "Doxyfile"
+    ]
+  }
 }

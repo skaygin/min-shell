@@ -21,11 +21,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_COMMON_H
-#define _SHELL_COMMON_H
+#ifndef MINSHELL_SHELL_COMMON_H
+#define MINSHELL_SHELL_COMMON_H
 
 #include <Arduino.h>
-#include "shell/ArgumentReader.h"
+#include "ArgumentReader.h"
 
 // zero returned on successful execution
 #define SHELL_RESPONSE_OK 0
@@ -51,15 +51,15 @@ struct ShellCommandStruct
     PGM_P helptext;
 };
 
-#define DECLARE_COMMAND_HANDLER(C, HELPSTR)             \
+#define SHELL_DECLARE_COMMAND_HANDLER(C, HELPSTR)             \
     const char _shell_pstr_cmd_##C[] PROGMEM = #C;      \
     const char _shell_pstr_hlp_##C[] PROGMEM = HELPSTR; \
     extern int8_t _shell_handle_##C(ArgumentReader &, Print &)
 
-#define IMPLEMENT_COMMAND_HANDLER(C, REQ, RESP) \
+#define SHELL_IMPLEMENT_COMMAND_HANDLER(C, REQ, RESP) \
     int8_t _shell_handle_##C(ArgumentReader &REQ, Print &RESP)
 
-#define COMMAND_HANDLER(C, REQ, RESP, HELPSTR)          \
+#define SHELL_COMMAND_HANDLER(C, REQ, RESP, HELPSTR)          \
     const char _shell_pstr_cmd_##C[] PROGMEM = #C;      \
     const char _shell_pstr_hlp_##C[] PROGMEM = HELPSTR; \
     int8_t _shell_handle_##C(ArgumentReader &REQ, Print &RESP)
@@ -74,4 +74,4 @@ struct ShellCommandStruct
 #define END_SHELL_COMMANDS \
     (ShellCommandStruct){0, 0, 0},
 
-#endif //_SHELL_COMMON_H
+#endif //MINSHELL_SHELL_COMMON_H

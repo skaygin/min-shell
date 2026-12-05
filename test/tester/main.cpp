@@ -21,12 +21,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+// Tester firmware: built by `pio run`. Left out of test builds, which are compiled
+// together with this folder (test_build_src) and have their own setup/loop.
+#ifndef PIO_UNIT_TESTING
+
 #include <Arduino.h>
 
-#include <Shell.h>
-#include <ShellCmd.h>
+#include <MinShell.h>
+#include <MinShellCmd.h>
 
-COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
+SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
     uint8_t v;
     if (request.readInt(&v) < 0)
@@ -35,7 +39,7 @@ COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
+SHELL_COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
 {
     int8_t v;
     if (request.readInt(&v) < 0)
@@ -44,7 +48,7 @@ COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
+SHELL_COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
 {
     uint16_t v;
     if (request.readInt(&v) < 0)
@@ -53,7 +57,7 @@ COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
+SHELL_COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
 {
     int16_t v;
     if (request.readInt(&v) < 0)
@@ -62,7 +66,7 @@ COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
+SHELL_COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
 {
     int32_t v;
     if (request.readInt(&v) < 0)
@@ -71,7 +75,7 @@ COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>")
+SHELL_COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>")
 {
     uint32_t v;
     if (request.readInt(&v) < 0)
@@ -80,7 +84,7 @@ COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
+SHELL_COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
 {
     int32_t v;
     if (request.readDecimal(2, &v) < 0)
@@ -89,7 +93,7 @@ COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
     return 0;
 }
 
-COMMAND_HANDLER(HEX, request, response, "Conversion for hexadecimal. <value>")
+SHELL_COMMAND_HANDLER(HEX, request, response, "Conversion for hexadecimal. <value>")
 {
     uint32_t v;
     if (request.readHex(&v) < 0)
@@ -98,10 +102,10 @@ COMMAND_HANDLER(HEX, request, response, "Conversion for hexadecimal. <value>")
     return 0;
 }
 
-DECLARE_COMMAND_HANDLER(LOGIN, "Logs in and enables user commands.");
-DECLARE_COMMAND_HANDLER(LOGOUT, "Logs out and disables user commands.");
+SHELL_DECLARE_COMMAND_HANDLER(LOGIN, "Logs in and enables user commands.");
+SHELL_DECLARE_COMMAND_HANDLER(LOGOUT, "Logs out and disables user commands.");
 
-COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
+SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
 {
     response.print(F("Tester Version 1.0"));
     return 0;
@@ -137,7 +141,7 @@ DECLARE_SHELL_COMMANDS(admin_commands){
     SHELL_COMMAND(EEWRITE),
     END_SHELL_COMMANDS};
 
-IMPLEMENT_COMMAND_HANDLER(LOGIN, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(LOGIN, request, response)
 {
     Shell.setUserCommands(user_commands);
     Shell.setAdminCommands(admin_commands);
@@ -145,7 +149,7 @@ IMPLEMENT_COMMAND_HANDLER(LOGIN, request, response)
     return 0;
 }
 
-IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
 {
     Shell.setUserCommands(login_commands);
     Shell.setAdminCommands(0);
@@ -181,3 +185,5 @@ int main()
     return 0;
 }
 #endif
+
+#endif // PIO_UNIT_TESTING

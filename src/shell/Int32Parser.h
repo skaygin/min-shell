@@ -21,10 +21,19 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CMD_HELP_H_
-#define _SHELL_CMD_HELP_H_
-#include <ShellCommon.h>
+#ifndef MINSHELL_SHELL_INT32_PARSER_H
+#define MINSHELL_SHELL_INT32_PARSER_H
 
-DECLARE_COMMAND_HANDLER(HELP, "Provides Help information for commands. [-a] [<cmd>]");
+#include <Arduino.h>
 
-#endif //_SHELL_CMD_HELP_H_
+// Positional numeral with a specified base(radix) 2-36,
+// Decimal is an example to this with radix 10.
+// Has fractions after radix point, -128 means no radix point allowed and scaling is one
+// Base and Exp are scaling factors, scaling = 1/base^exp in fixed point arithmetic
+bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp = -128);
+
+bool parseUInt32(const char *str_literal, uint32_t *out, uint8_t base = 0);
+bool parseInt32(const char *str_literal, int32_t *out, uint8_t base = 0);
+bool parseDecimal32(const char *str_literal, int32_t *out, uint8_t decimal_places);
+
+#endif //MINSHELL_SHELL_INT32_PARSER_H

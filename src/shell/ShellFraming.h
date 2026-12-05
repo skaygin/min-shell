@@ -21,19 +21,41 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _INT32_PARSER_H_
-#define _INT32_PARSER_H_
+#ifndef MINSHELL_SHELL_FRAMING_H
+#define MINSHELL_SHELL_FRAMING_H
 
 #include <Arduino.h>
+//********************************
+// Two way command framing for Command Shell Library
+// Version 1.0
+//
+//
+// By Serkan KAYGIN
+//********************************
 
-// Positional numeral with a specified base(radix) 2-36,
-// Decimal is an example to this with radix 10.
-// Has fractions after radix point, -128 means no radix point allowed and scaling is one
-// Base and Exp are scaling factors, scaling = 1/base^exp in fixed point arithmetic
-bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp = -128);
+// notes to implementers:
+//   in receive function, writing 0 (zero) to input Print resets the receive buffer
+//   designed to be used with SOH (start of header)
 
-bool parseUInt32(const char *str_literal, uint32_t *out, uint8_t base = 0);
-bool parseInt32(const char *str_literal, int32_t *out, uint8_t base = 0);
-bool parseDecimal32(const char *str_literal, int32_t *out, uint8_t decimal_places);
+// receive function returns one of these results
+const int8_t SHELL_FRAME_NOT_RECEIVED = 0;
+const int8_t SHELL_FRAME_RECEIVED = 1;
+const int8_t SHELL_BAD_FRAME_RECEIVED = -1;
 
-#endif //_INT32_PARSER_H_
+class ShellFraming
+{
+public:
+    // REQUEST
+    virtual void resetReceive() {} // clear buffers, reset checksum
+    virtual int8_t receive(Print *in, char c) = 0;
+    // RESPONSE
+    virtual void beginSend(Print *out) {} // send frame header
+    virtual void send(Print *out, char c) // send data, updates checksum
+    {
+        // default implementation just forwards
+        out->write(c);
+    }
+    virtual void endSend(Print *out) {} // send frame trailer, checksum etc.
+};
+
+#endif //MINSHELL_SHELL_FRAMING_H

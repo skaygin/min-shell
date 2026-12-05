@@ -21,18 +21,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include "ShellCmdFREEMEM.h"
+#ifndef MINSHELL_SHELLCMD_PIN_H
+#define MINSHELL_SHELLCMD_PIN_H
+#include "../shell/ShellCommon.h"
 
-IMPLEMENT_COMMAND_HANDLER(FREEMEM, request, response)
-{
-#ifdef __AVR__
-    extern int __heap_start, *__brkval;
-    uint16_t ram = (uint16_t)(RAMEND - RAMSTART + 1);
-    response.print((int)&ram - (__brkval == 0 ? (int)&__heap_start : (int)__brkval));
-    response.write('/');
-    response.print(ram);
-    return 0;
-#else
-    return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION;
-#endif
-}
+SHELL_DECLARE_COMMAND_HANDLER(PIN, "Performs digital R/W operation or configures a pin. <pin> [LOW|HIGH|INPUT|OUTPUT|PULLUP]");
+SHELL_DECLARE_COMMAND_HANDLER(APIN, "Performs R/W on analog pin. <pin> [<value>]");
+
+#endif //MINSHELL_SHELLCMD_PIN_H

@@ -21,10 +21,30 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CORE_H
-#define _SHELL_CORE_H
+#include "ShellCmdHELP.h"
+#include "../MinShellCore.h"
 
-#include <Arduino.h>
-#include "shell/ShellController.h"
-
-#endif //_SHELL_CORE_H
+SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
+{
+    char *cmd;
+    bool isadmin = false;
+    if (!request.readString(&cmd))
+    {
+        cmd = 0;
+    }
+    else
+    {
+        if (strcasecmp_P(cmd, PSTR("-A")) == 0)
+        {
+            isadmin = true;
+            if (!request.readString(&cmd))
+            {
+                cmd = 0;
+            }
+        }
+    }
+    ShellController *ctx = ShellController::context();
+    if (ctx)
+        ctx->printHelp(response, isadmin, cmd);
+    return 0;
+}

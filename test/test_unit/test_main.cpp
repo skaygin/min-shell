@@ -23,14 +23,14 @@ SOFTWARE.
 */
 #include <Arduino.h>
 #include <unity.h>
-#include <Shell.h>
+#include <MinShell.h>
 #include "../TesterPrint.h"
 #include <shell/Int32Parser.h>
 
 ArgumentReader arg;
 TesterPrint testout;
 
-#define handler(C, HSTR) COMMAND_HANDLER(C, request, response, HSTR)
+#define handler(C, HSTR) SHELL_COMMAND_HANDLER(C, request, response, HSTR)
 
 handler(VER, "Displays firmware version.")
 {

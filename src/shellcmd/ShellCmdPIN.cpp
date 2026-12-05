@@ -21,30 +21,45 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include "ShellCmdHELP.h"
-#include <ShellCore.h>
+#include "ShellCmdPIN.h"
 
-IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 {
-    char *cmd;
-    bool isadmin = false;
-    if (!request.readString(&cmd))
+    int16_t pin;
+    if (!request.readInt(&pin))
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    uint8_t value;
+    PGM_P options = PSTR("LOW|HIGH|INPUT|OUTPUT|PULLUP");
+    int8_t ret = request.readEnum(&value, options);
+    if (ret < 0)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    if (ret)
     {
-        cmd = 0;
+        if (value < 2) // low,high
+            digitalWrite(pin, value);
+        else // input,output,pullup
+            pinMode(pin, value - 2);
     }
     else
-    {
-        if (strcasecmp_P(cmd, PSTR("-A")) == 0)
-        {
-            isadmin = true;
-            if (!request.readString(&cmd))
-            {
-                cmd = 0;
-            }
-        }
-    }
-    ShellController *ctx = ShellController::context();
-    if (ctx)
-        ctx->printHelp(response, isadmin, cmd);
+        value = digitalRead(pin);
+    response.print(pin);
+    response.write(' ');
+    ArgumentReader::printEnum(response, value, options);
+    return 0;
+}
+
+SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
+{
+    int16_t pin;
+    if (!request.readInt(&pin))
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    int16_t value;
+    if (!request.readInt(&value))
+        value = analogRead(pin);
+    else
+        analogWrite(pin, value);
+    response.print(pin);
+    response.write(' ');
+    response.print(value);
     return 0;
 }

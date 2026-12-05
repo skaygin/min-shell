@@ -21,45 +21,57 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include "ShellCmdPIN.h"
+#include "ShellCmdEEPROM.h"
+#include <EEPROM.h>
 
-IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
 {
-    int16_t pin;
-    if (!request.readInt(&pin))
+    int16_t address;
+    if (request.readInt(&address) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    uint8_t value;
-    PGM_P options = PSTR("LOW|HIGH|INPUT|OUTPUT|PULLUP");
-    int8_t ret = request.readEnum(&value, options);
-    if (ret < 0)
+    if (address < 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    if (ret)
+    int16_t count = 256;
+    request.readInt(&count);
+    if (count <= 0 || count > 1024)
+        count = 1024;
+    while (count)
     {
-        if (value < 2) // low,high
-            digitalWrite(pin, value);
-        else // input,output,pullup
-            pinMode(pin, value - 2);
+        int value = EEPROM.read(address);
+        if (value < 16)
+            response.write('0');
+        response.print(value, HEX);
+        count--;
+        address++;
     }
-    else
-        value = digitalRead(pin);
-    response.print(pin);
-    response.write(' ');
-    ArgumentReader::printEnum(response, value, options);
     return 0;
 }
 
-IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
+int8_t hexupcase2int(char c)
 {
-    int16_t pin;
-    if (!request.readInt(&pin))
+    if (c >= 'A')
+        return (c - ('A' - 10)) & 0x0f;
+    return (c - '0') & 0x0f;
+}
+
+SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
+{
+    int16_t address;
+    if (request.readInt(&address) <= 0)
         return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    int16_t value;
-    if (!request.readInt(&value))
-        value = analogRead(pin);
-    else
-        analogWrite(pin, value);
-    response.print(pin);
-    response.write(' ');
-    response.print(value);
+    if (address < 0)
+        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+    char *hexstr;
+    while (request.readString(&hexstr, true))
+    {
+        while (*hexstr)
+        {
+            int8_t value = hexupcase2int(*(hexstr++));
+            if (*hexstr)
+                value = (value << 4) | hexupcase2int(*(hexstr++));
+            EEPROM.write(address, value);
+            address++;
+        }
+    }
     return 0;
 }

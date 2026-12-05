@@ -21,41 +21,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_FRAMING_H_
-#define _SHELL_FRAMING_H_
+#ifndef MINSHELL_CORE_H
+#define MINSHELL_CORE_H
 
 #include <Arduino.h>
-//********************************
-// Two way command framing for Command Shell Library
-// Version 1.0
-//
-//
-// By Serkan KAYGIN
-//********************************
+#include "shell/ShellController.h"
 
-// notes to implementers:
-//   in receive function, writing 0 (zero) to input Print resets the receive buffer
-//   designed to be used with SOH (start of header)
-
-// receive function returns one of these results
-const int8_t SHELL_FRAME_NOT_RECEIVED = 0;
-const int8_t SHELL_FRAME_RECEIVED = 1;
-const int8_t SHELL_BAD_FRAME_RECEIVED = -1;
-
-class ShellFraming
-{
-public:
-    // REQUEST
-    virtual void resetReceive() {} // clear buffers, reset checksum
-    virtual int8_t receive(Print *in, char c) = 0;
-    // RESPONSE
-    virtual void beginSend(Print *out) {} // send frame header
-    virtual void send(Print *out, char c) // send data, updates checksum
-    {
-        // default implementation just forwards
-        out->write(c);
-    }
-    virtual void endSend(Print *out) {} // send frame trailer, checksum etc.
-};
-
-#endif //_SHELL_FRAMING_H_
+#endif //MINSHELL_CORE_H

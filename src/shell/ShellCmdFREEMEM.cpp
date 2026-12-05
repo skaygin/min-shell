@@ -21,33 +21,18 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#ifndef _SHELL_CMD_REPOSITORY_H
-#define _SHELL_CMD_REPOSITORY_H
+#include "ShellCmdFREEMEM.h"
 
-#include "shellcmd/ShellCmdPIN.h"
-#include "shellcmd/ShellCmdEEPROM.h"
-
-/*
-//todo:
-//reads atmel registers at memory addr range 0x00 to 0xff
-int8_t __run__ATMELREG(ArgumentReader &request, Print &response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(FREEMEM, request, response)
 {
-  int16_t addr;
-  if (!request.readInt(&addr))
-    return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-  uint8_t *regptr = (uint8_t *)addr;
-  int16_t value;
-  if (request.readInt(&value))
-  {
-    *regptr = value;
-  }
-  else
-  {
-    value = *regptr;
-    response.print(value);
-  }
-  return 0;
+#ifdef __AVR__
+    extern int __heap_start, *__brkval;
+    uint16_t ram = (uint16_t)(RAMEND - RAMSTART + 1);
+    response.print((int)&ram - (__brkval == 0 ? (int)&__heap_start : (int)__brkval));
+    response.write('/');
+    response.print(ram);
+    return 0;
+#else
+    return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION;
+#endif
 }
-*/
-
-#endif //_SHELL_CMD_REPOSITORY_H
