@@ -30,8 +30,8 @@ SOFTWARE.
 //
 // Modifies the input buffer by setting null terminations to the end of each argument
 // Begins with a char* and reads first argument incrementing the pointer
-// Long,Int,Enum and String arguments are supported
-// Multiple separators (like spaces) are counted as one, however ',' s also
+// Integer, hex, fixed-point decimal, enum and string arguments are supported
+// Multiple separators (like spaces) are counted as one
 //
 // By Serkan KAYGIN
 //********************************
