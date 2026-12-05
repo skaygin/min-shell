@@ -1,7 +1,7 @@
 {
-  "name": "ArduinoShell",
+  "name": "MinShell",
   "version": "0.8.0",
-  "keywords": "shell,cli,command,arduino",
+  "keywords": "shell,cli,command,serial,arduino",
   "description": "A small footprint and feature rich software library for Arduino compatible boards to provide CLI (command line interface) for the firmware easily and reliably.",
   "authors": [
     {
@@ -11,7 +11,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/skaygin/arduino-shell.git"
+    "url": "https://github.com/skaygin/min-shell.git"
   },
   "frameworks": "arduino",
   "platforms": [

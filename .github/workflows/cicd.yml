@@ -32,10 +32,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade platformio
-          wget https://github.com/skaygin/arduino-shell/archive/refs/heads/main.zip -O /tmp/ashell.zip
+          wget https://github.com/skaygin/min-shell/archive/refs/heads/main.zip -O /tmp/ashell.zip
           unzip /tmp/ashell.zip -d /tmp
 
       - name: Run PlatformIO
-        run: pio ci --lib="/tmp/ArduinoShell-main/lib/ArduinoShell/src" --board=uno
+        run: pio ci --lib="/tmp/min-shell-main/lib/ArduinoShell/src" --board=uno
         env:
           PLATFORMIO_CI_SRC: ${{ matrix.example }}

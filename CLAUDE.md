@@ -1,4 +1,4 @@
-# ArduinoShell
+# MinShell (formerly ArduinoShell)
 
 A small-footprint serial command shell library for Arduino boards. Firmware registers commands in a table; the library reads lines from one or more `Stream` endpoints, parses arguments and calls the handlers.
 
