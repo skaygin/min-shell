@@ -29,6 +29,9 @@ SOFTWARE.
 
 #include <MinShell.h>
 #include <MinShellCmd.h>
+#ifdef ARDUINO_ARCH_ESP32
+#include <EEPROM.h>
+#endif
 
 SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
@@ -159,9 +162,12 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
 void setup()
 {
     Serial.begin(9600);
-#ifndef ENV_NATIVE
+#ifndef MINSHELL_NATIVE
     while (!Serial)
         ; // wait for serial port to connect. Needed for native USB
+#endif
+#ifdef ARDUINO_ARCH_ESP32
+    EEPROM.begin(1024); // EEREAD and EEWRITE use the size given here
 #endif
     Shell.begin(login_commands, F(">>"));
     Shell.addEndpoint(Serial);
@@ -175,8 +181,8 @@ void loop()
     Shell.tick();
 }
 
-#ifdef __AVR_Native__
-// in native mode, debug the program with single loop
+#ifdef MINSHELL_NATIVE
+// desktop build (pio run -e native, shim in test/native/): run one loop, for debugging
 int main()
 {
     setup();

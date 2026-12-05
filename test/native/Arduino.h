@@ -16,6 +16,9 @@
 
 #include "avr/pgmspace.h"
 
+// lets test and tester code tell the desktop build apart from a board build
+#define MINSHELL_NATIVE 1
+
 #define HIGH 0x1
 #define LOW 0x0
 
@@ -39,5 +42,21 @@ void delay(unsigned long ms);
 #include "WString.h"
 #include "Print.h"
 #include "Stream.h"
+
+// Serial for the desktop build of the tester (pio run -e native): output is
+// discarded, there is never input. Defined in ArduinoStubs.cpp.
+class NativeSerial : public Stream
+{
+public:
+    void begin(unsigned long) {}
+    void end() {}
+    int available() override { return 0; }
+    int read() override { return -1; }
+    int peek() override { return -1; }
+    size_t write(uint8_t) override { return 1; }
+    using Print::write;
+    operator bool() { return true; }
+};
+extern NativeSerial Serial;
 
 #endif // MINSHELL_NATIVE_ARDUINO_H

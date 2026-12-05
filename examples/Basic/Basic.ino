@@ -14,6 +14,12 @@
 */
 #include <MinShell.h>
 
+// Some boards do not name their LED, e.g. classic ESP32 dev boards, where it is
+// usually on GPIO 2. Change the number to match your board.
+#ifndef LED_BUILTIN
+#define LED_BUILTIN 2
+#endif
+
 // Argument readers return > 0 when an argument was read, 0 when it is missing
 // and < 0 when it is not valid.
 

@@ -38,7 +38,16 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
         if (value < 2) // low,high
             digitalWrite(pin, value);
         else // input,output,pullup
+        {
+#if INPUT == 0 && OUTPUT == 1 && INPUT_PULLUP == 2
+            // AVR: the option index is the mode constant, no table needed
             pinMode(pin, value - 2);
+#else
+            // e.g. ESP32: INPUT 0x01, OUTPUT 0x03, INPUT_PULLUP 0x05
+            static const uint8_t modes[] = {INPUT, OUTPUT, INPUT_PULLUP};
+            pinMode(pin, modes[value - 2]);
+#endif
+        }
     }
     else
         value = digitalRead(pin);
