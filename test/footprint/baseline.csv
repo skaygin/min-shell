@@ -1,0 +1,11 @@
+env,flash,ram
+mega_bare,662,9
+mega_builtin,5490,336
+mega_full,8694,336
+mega_one,4248,334
+mega_serial,1814,184
+uno_bare,444,9
+uno_builtin,5098,336
+uno_full,7570,336
+uno_one,3880,334
+uno_serial,1468,184
