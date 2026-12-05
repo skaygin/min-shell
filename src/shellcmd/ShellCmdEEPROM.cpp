@@ -28,7 +28,7 @@ SOFTWARE.
 #ifdef E2END
 #define SHELL_EEPROM_SIZE (E2END + 1)
 #else
-#define SHELL_EEPROM_SIZE 1024 // native test build: its fake EEPROM has no length()
+#define SHELL_EEPROM_SIZE 1024 // native test build: same size as test/native/EEPROM.h
 #endif
 
 // EEREAD <addr> [<count>]: count defaults to 256; reading stops at the end of the EEPROM

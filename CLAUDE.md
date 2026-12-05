@@ -42,7 +42,7 @@ The owner is in charge; Claude assists.
 1. **Never push to a remote.** Local commits, branches and tags are fine. The owner pushes.
 2. **No co-author trailer** in commit messages, and no other AI attribution lines.
 3. **Stay inside this repository.** Do not create, change or delete anything outside it. That includes the system temp folder and Claude's memory folder in the user profile. Use `.work/` (git-ignored) for notes, downloads and scratch files. Editing `.gitignore` is allowed.
-4. **Sibling folder `../arduino-native` is read-only.** It is the owner's ArduinoNative library, used by the native tests through the PlatformIO registry, not through that folder.
+4. **Sibling folder `../arduino-native` is read-only.** It is the owner's ArduinoNative library, which the native tests no longer use (replaced by the shim in `test/native/`).
 5. **Use subagents and skills** for reading, summarising and routine work, on Opus, Sonnet or Haiku. Reserve the most capable model for critical or architectural decisions.
 6. **Ask before hard-to-reverse or outward-facing steps**: restructuring the repo, renaming the library, anything that touches a registry or the GitHub repository settings.
 
@@ -57,6 +57,6 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 - Tester firmware: `test/tester/main.cpp` (`pio run -e mega`, or `-e uno`)
 - Footprint: `test/footprint/` holds five size sketches built for Uno and Mega with a pinned AVR toolchain (`pio run -d test/footprint`, then `python test/footprint/sizes.py`). `test/footprint/baseline.csv` is the size reference; a change that alters any size updates it in the same commit (`sizes.py --update`)
 - CI: `.github/workflows/ci.yml` runs on pull requests to `main` and on pushes to it: native unit tests, tester and `examples/Basic` for Uno and Mega, footprint check (fails when any size differs from `baseline.csv`). Publishes nothing
-- Tests: `test/test_unit` (desktop, `pio test -e native`) and `test/test_integration` (needs a physical Mega, `pio test -e mega`)
+- Tests: `test/test_unit` (desktop, `pio test -e native`) and `test/test_integration` (needs a physical Mega, `pio test -e mega`). The native build gets its Arduino API from the shim in `test/native/` (Print/Stream copied from ArduinoCore-avr, LGPL headers kept)
 - `platformio.ini` is for developing the library only: it compiles `src/` as project sources, not as a library dependency (reason in the file)
 - Package manifests: `library.json` and `library.properties` at the repo root; their versions must match
