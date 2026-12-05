@@ -29,6 +29,9 @@ SOFTWARE.
 
 #include <MinShell.h>
 #include <MinShellCmd.h>
+#ifdef ARDUINO_ARCH_ESP32
+#include <EEPROM.h>
+#endif
 
 SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
@@ -162,6 +165,9 @@ void setup()
 #ifndef MINSHELL_NATIVE
     while (!Serial)
         ; // wait for serial port to connect. Needed for native USB
+#endif
+#ifdef ARDUINO_ARCH_ESP32
+    EEPROM.begin(1024); // EEREAD and EEWRITE use the size given here
 #endif
     Shell.begin(login_commands, F(">>"));
     Shell.addEndpoint(Serial);

@@ -24,8 +24,13 @@ SOFTWARE.
 #include "ShellCmdEEPROM.h"
 #include <EEPROM.h>
 
-// EEPROM size, a compile-time constant on AVR (same value as EEPROM.length())
-#ifdef E2END
+// EEPROM size, a compile-time constant on AVR (same value as EEPROM.length()).
+// ESP32 emulates the EEPROM in flash: the sketch calls EEPROM.begin(size) in setup()
+// and that size is used here. Without begin() it is 0 and both commands answer
+// "bad argument". Sizes above 32767 are not supported (addresses are int16_t).
+#if defined(ARDUINO_ARCH_ESP32)
+#define SHELL_EEPROM_SIZE ((int16_t)EEPROM.length())
+#elif defined(E2END)
 #define SHELL_EEPROM_SIZE (E2END + 1)
 #else
 #define SHELL_EEPROM_SIZE 1024 // native test build: same size as test/native/EEPROM.h
@@ -92,5 +97,9 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
         uint8_t value = hexDigit(*data++) << 4;
         EEPROM.write(address++, value | hexDigit(*data++));
     }
+#ifdef ARDUINO_ARCH_ESP32
+    if (!EEPROM.commit()) // nothing reaches the flash before commit()
+        return SHELL_RESPONSE_ERR_IO_ERROR;
+#endif
     return 0;
 }
