@@ -63,34 +63,29 @@ const char CR = 13;
 const char LF = 10;
 const char DEL = 0x7F;
 
-class DefaultFraming : public ShellFraming
+void ShellController::DefaultFraming::begin(const __FlashStringHelper *prompt)
 {
-private:
-  const __FlashStringHelper *prompt_;
+  prompt_ = prompt;
+}
 
-public:
-  void begin(const __FlashStringHelper *prompt)
+void ShellController::DefaultFraming::endSend(Print *out)
+{
+  out->println();
+  if (prompt_)
+    out->print(prompt_);
+}
+
+int8_t ShellController::DefaultFraming::receive(Print *in, char c)
+{
+  // Supports both newlines of platformio (CRLF) and putty(CR)
+  if (c == CR)
+    return 1;
+  if (c != LF) // LF ignored
   {
-    prompt_ = prompt;
+    in->write(c & 0x7f);
   }
-  virtual void endSend(Print *out)
-  {
-    out->println();
-    if (prompt_)
-      out->print(prompt_);
-  }
-  virtual int8_t receive(Print *in, char c)
-  {
-    // Supports both newlines of platformio (CRLF) and putty(CR)
-    if (c == CR)
-      return 1;
-    if (c != LF) // LF ignored
-    {
-      in->write(c & 0x7f);
-    }
-    return 0;
-  }
-};
+  return 0;
+}
 
 //******************* ShellController Implementation ****************************
 
@@ -105,9 +100,7 @@ ShellController::ShellController()
 {
   user_command_start_P_ = 0;
   admin_command_start_P_ = 0;
-  request_ = new ArgumentReader();
-  default_cmd_framing_ = new DefaultFraming();
-  framing_layer_ = default_cmd_framing_;
+  framing_layer_ = &default_cmd_framing_;
   pending_framing_ = 0;
   print_mode_ = PRINTMODE_IGNORE;
   memset(endpoints_, 0, sizeof(endpoints_));
@@ -115,7 +108,7 @@ ShellController::ShellController()
 
 void ShellController::begin(const ShellCommandStruct user_commands[], const __FlashStringHelper *prompt)
 {
-  ((DefaultFraming *)default_cmd_framing_)->begin(prompt);
+  default_cmd_framing_.begin(prompt);
   request_buf_ptr_ = &request_buf_[0];
   setUserCommands(user_commands);
 }
@@ -132,7 +125,7 @@ void ShellController::setAdminCommands(const ShellCommandStruct admin_commands[]
 
 void ShellController::setFraming(ShellFraming *framing)
 {
-  this->pending_framing_ = framing ? framing : default_cmd_framing_;
+  this->pending_framing_ = framing ? framing : &default_cmd_framing_;
 }
 
 void ShellController::addEndpoint(Stream &stream)
@@ -341,8 +334,8 @@ CommandHandlerFunc ShellController::getFunctionByCommandStruct_P_(ShellCommandSt
 int8_t ShellController::call(byte *command_line, Print &response)
 {
   char *cmdstart;
-  request_->begin(command_line);
-  request_->readString(&cmdstart, true);
+  request_.begin(command_line);
+  request_.readString(&cmdstart, true);
   // _request_buf_ptr points the first parameter (or null)
   ShellCommandStruct *cmd = findCommandDefinition(cmdstart);
   if (!cmd)
@@ -350,7 +343,7 @@ int8_t ShellController::call(byte *command_line, Print &response)
   else
   {
     CommandHandlerFunc func = getFunctionByCommandStruct_P_(cmd);
-    int8_t ret = func(*request_, response);
+    int8_t ret = func(request_, response);
     if (ret >= SHELL_RESPONSE_ERROR_COUNT)
       ret = SHELL_RESPONSE_ERR_UNKNOWN_ERROR;
     return ret;

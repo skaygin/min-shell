@@ -41,6 +41,5 @@ SOFTWARE.
 */
 #include "MinShellCore.h"
 #include "shell/ShellCmdHELP.h"
-#include "shell/ShellCmdFREEMEM.h"
 #include "shell/ShellCmdRESET.h"
 #endif //MINSHELL_H

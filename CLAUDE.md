@@ -52,7 +52,7 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 
 ## Where things are today
 
-- Library sources: `src/` (standard Arduino/PlatformIO library layout). Public headers: `MinShell.h` (core + HELP, FREEMEM, RESET), `MinShellCore.h` (core only), `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE); internals in `src/shell/` and `src/shellcmd/`
+- Library sources: `src/` (standard Arduino/PlatformIO library layout). Public headers: `MinShell.h` (core + HELP, RESET), `MinShellCore.h` (core only), `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE); internals in `src/shell/` and `src/shellcmd/`
 - Examples: `examples/` (built with `pio ci examples/<Name> --lib src --board uno`)
 - Tester firmware: `test/tester/main.cpp` (`pio run -e mega`, or `-e uno`)
 - Footprint: `test/footprint/` holds five size sketches built for Uno and Mega with a pinned AVR toolchain (`pio run -d test/footprint`, then `python test/footprint/sizes.py`). `test/footprint/baseline.csv` is the size reference; a change that alters any size updates it in the same commit (`sizes.py --update`)

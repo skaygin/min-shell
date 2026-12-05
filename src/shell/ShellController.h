@@ -70,11 +70,23 @@ const char *const response_error_strings[SHELL_RESPONSE_ERROR_COUNT] PROGMEM =
 class ShellController : public Print
 {
 private:
+    // Default framing: one command per line, optional prompt after each response
+    class DefaultFraming : public ShellFraming
+    {
+    private:
+        const __FlashStringHelper *prompt_;
+
+    public:
+        void begin(const __FlashStringHelper *prompt);
+        virtual void endSend(Print *out);
+        virtual int8_t receive(Print *in, char c);
+    };
+
     uint8_t print_mode_; // share this instance of ShellController as Print for RAM optimization
     ShellFraming *framing_layer_;
-    ShellFraming *default_cmd_framing_;
+    DefaultFraming default_cmd_framing_; // member object, not heap: the library uses no heap
     ShellFraming *pending_framing_;
-    ArgumentReader *request_;
+    ArgumentReader request_;
     Stream *endpoints_[SHELL_MAX_ENDPOINTS];
     Stream *requesting_endpoint_;
     PGM_P user_command_start_P_;
