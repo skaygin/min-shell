@@ -2,7 +2,7 @@
 
 A small-footprint serial command shell library for Arduino boards. Firmware registers commands in a table; the library reads lines from one or more `Stream` endpoints, parses arguments and calls the handlers.
 
-Originally AVR only. ESP32 support is a goal and is not implemented yet.
+Originally AVR only. ESP32 is supported at build level: classic ESP32 and ESP32-S3 compile on Arduino-ESP32 core 2, 3 and 4. It has not been run on an ESP32 board yet.
 
 This file is deliberately short. The project is being revived after a long pause, and layout, build commands and conventions will be added here as each is settled and verified.
 
@@ -54,9 +54,10 @@ If `.work/00-HANDOFF.md` exists, read it first. It holds the assessment of the p
 
 - Library sources: `src/` (standard Arduino/PlatformIO library layout). Public headers: `MinShell.h` (core + HELP, RESET), `MinShellCore.h` (core only), `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE); internals in `src/shell/` and `src/shellcmd/`
 - Examples: `examples/` (built with `pio ci examples/<Name> --lib src --board uno`)
-- Tester firmware: `test/tester/main.cpp` (`pio run -e mega`, or `-e uno`)
+- Tester firmware: `test/tester/main.cpp` (`pio run -e mega`, or `-e uno`; ESP32: `-e esp32dev`, `-e esp32s3`)
+- ESP32: one pinned PlatformIO platform per Arduino-ESP32 core in `platformio.ini`. Core 3 is the main target (`esp32dev`, `esp32s3`); core 2 and 4 have the suffix `_core2` / `_core4`. Platform differences are `#if`s inside the command files (PIN, EEPROM, RESET); there is no platform header. The ESP32 platform's own flags weaken `-Werror`, which is accepted: shared code is fully checked on AVR and the desktop
 - Footprint: `test/footprint/` holds five size sketches built for Uno and Mega with a pinned AVR toolchain (`pio run -d test/footprint`, then `python test/footprint/sizes.py`). `test/footprint/baseline.csv` is the size reference; a change that alters any size updates it in the same commit (`sizes.py --update`)
-- CI: `.github/workflows/ci.yml` runs on pull requests to `main` and on pushes to it: native unit tests, tester and `examples/Basic` for Uno and Mega, footprint check (fails when any size differs from `baseline.csv`). Publishes nothing
+- CI: `.github/workflows/ci.yml` runs on pull requests to `main` and on pushes to it: native unit tests, tester and `examples/Basic` for Uno and Mega, footprint check (fails when any size differs from `baseline.csv`), tester and `examples/Basic` for classic ESP32 on core 3 (sizes printed, not compared). `.github/workflows/esp32-all.yml` builds all ESP32 cores and both boards and is started by hand before a release. Both publish nothing
 - Tests: `test/test_unit` (desktop, `pio test -e native`) and `test/test_integration` (needs a physical Mega, `pio test -e mega`). The native build gets its Arduino API from the shim in `test/native/` (Print/Stream copied from ArduinoCore-avr, LGPL headers kept)
 - `platformio.ini` is for developing the library only: it compiles `src/` as project sources, not as a library dependency (reason in the file)
 - Package manifests: `library.json` and `library.properties` at the repo root; their versions must match
