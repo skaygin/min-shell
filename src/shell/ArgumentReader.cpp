@@ -61,9 +61,6 @@ int8_t ArgumentReader::read_int32_t(void *arg, uint8_t byte_size, int32_t min, i
   if (lv < min || lv > max)
     return -len;
   memcpy(arg, &lv, byte_size); // assume little endian
-  // if (byte_size & 1) (*(uint8_t *)arg) = lv;
-  // else if (byte_size & 2) (*(uint16_t *)arg) = lv;
-  // else if (byte_size & 4) (*(uint32_t *)arg) = lv;
   return len;
 }
 
