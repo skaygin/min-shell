@@ -38,6 +38,8 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(RESET, request, response)
     delay(100);
     void (*swreset)(void) = 0;
     swreset();
+#elif defined(ARDUINO_ARCH_ESP32)
+    ESP.restart();
 #endif
     return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION; // should never come here
 }
