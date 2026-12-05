@@ -23,7 +23,7 @@ SOFTWARE.
 */
 #include "ShellCmdPIN.h"
 
-IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 {
     int16_t pin;
     if (!request.readInt(&pin))
@@ -48,7 +48,7 @@ IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
     return 0;
 }
 
-IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
 {
     int16_t pin;
     if (!request.readInt(&pin))

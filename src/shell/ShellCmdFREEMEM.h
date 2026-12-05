@@ -25,6 +25,6 @@ SOFTWARE.
 #define MINSHELL_SHELL_CMD_FREEMEM_H
 #include "ShellCommon.h"
 
-DECLARE_COMMAND_HANDLER(FREEMEM, "Displays free memory.");
+SHELL_DECLARE_COMMAND_HANDLER(FREEMEM, "Displays free memory.");
 
 #endif //MINSHELL_SHELL_CMD_FREEMEM_H

@@ -25,6 +25,6 @@ SOFTWARE.
 #define MINSHELL_SHELL_CMD_HELP_H
 #include "ShellCommon.h"
 
-DECLARE_COMMAND_HANDLER(HELP, "Provides Help information for commands. [-a] [<cmd>]");
+SHELL_DECLARE_COMMAND_HANDLER(HELP, "Provides Help information for commands. [-a] [<cmd>]");
 
 #endif //MINSHELL_SHELL_CMD_HELP_H

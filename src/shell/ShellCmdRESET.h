@@ -25,6 +25,6 @@ SOFTWARE.
 #define MINSHELL_SHELL_CMD_RESET_H
 #include "ShellCommon.h"
 
-DECLARE_COMMAND_HANDLER(RESET, "Resets the device.");
+SHELL_DECLARE_COMMAND_HANDLER(RESET, "Resets the device.");
 
 #endif //MINSHELL_SHELL_CMD_RESET_H

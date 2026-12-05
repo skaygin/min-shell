@@ -24,7 +24,7 @@ SOFTWARE.
 #include "ShellCmdEEPROM.h"
 #include <EEPROM.h>
 
-IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
 {
     int16_t address;
     if (request.readInt(&address) <= 0)
@@ -54,7 +54,7 @@ int8_t hexupcase2int(char c)
     return (c - '0') & 0x0f;
 }
 
-IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
 {
     int16_t address;
     if (request.readInt(&address) <= 0)

@@ -33,7 +33,7 @@ ArgumentReader arg;
 
 // pio ci test/tester/main.cpp --lib="." --board=nanoatmega168 --board=uno --board=megaatmega2560 --board=leonardo
 
-#define handler(C, HSTR) COMMAND_HANDLER(C, request, response, HSTR)
+#define handler(C, HSTR) SHELL_COMMAND_HANDLER(C, request, response, HSTR)
 
 handler(VER, "Displays firmware version.")
 {

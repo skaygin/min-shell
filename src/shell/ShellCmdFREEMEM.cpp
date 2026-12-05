@@ -23,7 +23,7 @@ SOFTWARE.
 */
 #include "ShellCmdFREEMEM.h"
 
-IMPLEMENT_COMMAND_HANDLER(FREEMEM, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(FREEMEM, request, response)
 {
 #ifdef __AVR__
     extern int __heap_start, *__brkval;

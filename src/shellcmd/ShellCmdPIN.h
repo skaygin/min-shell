@@ -25,7 +25,7 @@ SOFTWARE.
 #define MINSHELL_SHELLCMD_PIN_H
 #include "../shell/ShellCommon.h"
 
-DECLARE_COMMAND_HANDLER(PIN, "Performs digital R/W operation or configures a pin. <pin> [LOW|HIGH|INPUT|OUTPUT|PULLUP]");
-DECLARE_COMMAND_HANDLER(APIN, "Performs R/W on analog pin. <pin> [<value>]");
+SHELL_DECLARE_COMMAND_HANDLER(PIN, "Performs digital R/W operation or configures a pin. <pin> [LOW|HIGH|INPUT|OUTPUT|PULLUP]");
+SHELL_DECLARE_COMMAND_HANDLER(APIN, "Performs R/W on analog pin. <pin> [<value>]");
 
 #endif //MINSHELL_SHELLCMD_PIN_H

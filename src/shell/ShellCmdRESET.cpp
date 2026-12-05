@@ -26,7 +26,7 @@ SOFTWARE.
 #include <avr/wdt.h>
 #endif
 
-IMPLEMENT_COMMAND_HANDLER(RESET, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(RESET, request, response)
 {
 #ifdef __AVR__
 

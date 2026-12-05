@@ -24,7 +24,7 @@ SOFTWARE.
 #include "ShellCmdHELP.h"
 #include "../MinShellCore.h"
 
-IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
+SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
 {
     char *cmd;
     bool isadmin = false;

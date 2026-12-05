@@ -30,7 +30,7 @@ SOFTWARE.
 ArgumentReader arg;
 TesterPrint testout;
 
-#define handler(C, HSTR) COMMAND_HANDLER(C, request, response, HSTR)
+#define handler(C, HSTR) SHELL_COMMAND_HANDLER(C, request, response, HSTR)
 
 handler(VER, "Displays firmware version.")
 {
