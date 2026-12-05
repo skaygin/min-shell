@@ -356,6 +356,7 @@ void ShellController::exec(const __FlashStringHelper *command_line, Print &out)
 {
   byte *start = &request_buf_[0];
   strncpy_P((char *)start, (PGM_P)command_line, SHELL_MAX_REQUEST_LEN);
+  request_buf_[SHELL_MAX_REQUEST_LEN] = 0; // strncpy does not terminate a long string
   exec(start, out);
 }
 
