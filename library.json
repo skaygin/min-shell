@@ -16,7 +16,8 @@
   "license": "MIT",
   "frameworks": "arduino",
   "platforms": [
-    "atmelavr"
+    "atmelavr",
+    "espressif32"
   ],
   "headers": [
     "MinShell.h",
