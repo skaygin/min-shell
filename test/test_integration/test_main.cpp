@@ -279,7 +279,7 @@ void tearDown(void)
     // clean stuff up here
 }
 
-int main(int argc, char **argv)
+int main()
 {
     // NOTE!!! Wait for >2 secs
     // if board doesn't support software reset via Serial.DTR/RTS

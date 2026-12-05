@@ -56,13 +56,19 @@ struct ShellCommandStruct
     const char _shell_pstr_hlp_##C[] PROGMEM = HELPSTR; \
     extern int8_t _shell_handle_##C(ArgumentReader &, Print &)
 
+// A handler need not use both parameters: they are marked unused so that
+// -Wextra stays quiet about it. Compile-time only; generates no code.
+#define SHELL_UNUSED_ __attribute__((unused))
+
+// C must not be passed on to another macro here: a command name such as DEC or
+// HEX is itself an Arduino macro and would be expanded.
 #define SHELL_IMPLEMENT_COMMAND_HANDLER(C, REQ, RESP) \
-    int8_t _shell_handle_##C(ArgumentReader &REQ, Print &RESP)
+    int8_t _shell_handle_##C(ArgumentReader &REQ SHELL_UNUSED_, Print &RESP SHELL_UNUSED_)
 
 #define SHELL_COMMAND_HANDLER(C, REQ, RESP, HELPSTR)          \
     const char _shell_pstr_cmd_##C[] PROGMEM = #C;      \
     const char _shell_pstr_hlp_##C[] PROGMEM = HELPSTR; \
-    int8_t _shell_handle_##C(ArgumentReader &REQ, Print &RESP)
+    int8_t _shell_handle_##C(ArgumentReader &REQ SHELL_UNUSED_, Print &RESP SHELL_UNUSED_)
 
 #define DECLARE_SHELL_COMMANDS(name) \
     const ShellCommandStruct name[] PROGMEM
