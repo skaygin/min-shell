@@ -1,4 +1,4 @@
-# Builds the tester firmware and the Basic example for every supported
+# Builds the tester firmware and the examples for every supported
 # Arduino-ESP32 core (2, 3 and 4) on both boards (classic ESP32, ESP32-S3).
 # Started by hand, before a release: Actions tab > "ESP32 all cores" >
 # Run workflow. Builds only; nothing is published.
@@ -47,11 +47,11 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: -Wall -Wextra -Werror
         run: pio run ${{ matrix.envs }}
-      - name: Example Basic (ESP32)
-        run: >
-          pio ci examples/Basic --lib src --board esp32dev
-          --project-option "platform=${{ matrix.platform }}"
-      - name: Example Basic (ESP32-S3)
-        run: >
-          pio ci examples/Basic --lib src --board esp32-s3-devkitc-1
-          --project-option "platform=${{ matrix.platform }}"
+      - name: Examples (ESP32, ESP32-S3)
+        run: |
+          for board in esp32dev esp32-s3-devkitc-1; do
+            for ex in Basic I2CRegisters TwoEndpoints; do
+              pio ci "examples/$ex" --lib src --board "$board" \
+                --project-option "platform=${{ matrix.platform }}"
+            done
+          done
