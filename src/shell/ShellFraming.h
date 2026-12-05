@@ -49,13 +49,13 @@ public:
     virtual void resetReceive() {} // clear buffers, reset checksum
     virtual int8_t receive(Print *in, char c) = 0;
     // RESPONSE
-    virtual void beginSend(Print *out) {} // send frame header
+    virtual void beginSend(Print * /*out*/) {} // send frame header
     virtual void send(Print *out, char c) // send data, updates checksum
     {
         // default implementation just forwards
         out->write(c);
     }
-    virtual void endSend(Print *out) {} // send frame trailer, checksum etc.
+    virtual void endSend(Print * /*out*/) {} // send frame trailer, checksum etc.
 };
 
 #endif //MINSHELL_SHELL_FRAMING_H

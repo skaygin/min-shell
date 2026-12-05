@@ -1,6 +1,11 @@
 # Checks every pull request to main: unit tests on Linux, AVR builds of the
 # tester firmware and the Basic example, and the footprint size check.
 # Builds and tests only; nothing is published.
+#
+# Unit tests and tester builds fail on any compiler warning in the library,
+# the test shim and test/tester code (-Werror via PLATFORMIO_BUILD_SRC_FLAGS;
+# framework and Unity sources are not affected). Local builds show warnings
+# without failing.
 
 name: CI
 
@@ -16,6 +21,7 @@ permissions:
 
 env:
   PLATFORMIO_VERSION: "6.2.0"
+  WARNINGS_AS_ERRORS: "-Wall -Wextra -Werror"
 
 jobs:
   unit-tests:
@@ -31,7 +37,9 @@ jobs:
           key: pio-native-${{ hashFiles('platformio.ini') }}
       - name: Install PlatformIO
         run: pip install "platformio==${PLATFORMIO_VERSION}"
-      - name: Unit tests
+      - name: Unit tests (warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e native
 
   avr:
@@ -47,7 +55,9 @@ jobs:
           key: pio-avr-${{ hashFiles('platformio.ini', 'test/footprint/platformio.ini') }}
       - name: Install PlatformIO
         run: pip install "platformio==${PLATFORMIO_VERSION}"
-      - name: Tester firmware (Uno, Mega)
+      - name: Tester firmware (Uno, Mega; warnings are errors)
+        env:
+          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio run -e uno -e mega
       - name: Example Basic (Uno)
         run: pio ci examples/Basic --lib src --board uno

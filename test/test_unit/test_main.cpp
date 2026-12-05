@@ -384,7 +384,7 @@ void test_shell(void)
     // Shell.exec(F("VER"), testout);
 }
 
-int main(int argc, char **argv)
+int main()
 {
     Shell.begin(user_commands, F("~"));
     // Shell.addEndpoint(tester);
