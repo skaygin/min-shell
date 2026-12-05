@@ -1,0 +1,59 @@
+# Checks every pull request to main: unit tests on Linux, AVR builds of the
+# tester firmware and the Basic example, and the footprint size check.
+# Builds and tests only; nothing is published.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLATFORMIO_VERSION: "6.2.0"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Unit tests
+        run: pio test -e native
+
+  avr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-avr-${{ hashFiles('platformio.ini', 'test/footprint/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==${PLATFORMIO_VERSION}"
+      - name: Tester firmware (Uno, Mega)
+        run: pio run -e uno -e mega
+      - name: Example Basic (Uno)
+        run: pio ci examples/Basic --lib src --board uno
+      - name: Example Basic (Mega)
+        run: pio ci examples/Basic --lib src --board megaatmega2560
+      - name: Build footprint sketches
+        run: pio run -d test/footprint
+      - name: Footprint sizes against baseline.csv
+        run: python test/footprint/sizes.py
