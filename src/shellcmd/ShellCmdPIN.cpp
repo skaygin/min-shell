@@ -23,10 +23,13 @@ SOFTWARE.
 */
 #include "ShellCmdPIN.h"
 
+// A pin number the board does not have is not passed on: the cores do not check it.
+#define SHELL_LAST_PIN_ (NUM_DIGITAL_PINS - 1)
+
 SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 {
-    int16_t pin;
-    if (request.readInt(&pin) <= 0)
+    uint8_t pin;
+    if (request.readInt(&pin, 0, SHELL_LAST_PIN_) <= 0)
         return SHELL_ERR_BAD_ARGUMENT;
     uint8_t value;
     PGM_P options = PSTR("LOW|HIGH|INPUT|OUTPUT|PULLUP");
@@ -51,8 +54,8 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
 {
-    int16_t pin;
-    if (request.readInt(&pin) <= 0)
+    uint8_t pin;
+    if (request.readInt(&pin, 0, SHELL_LAST_PIN_) <= 0)
         return SHELL_ERR_BAD_ARGUMENT;
     int16_t value;
     int8_t ret = request.readInt(&value);
