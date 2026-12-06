@@ -312,6 +312,14 @@ To keep RAM use low, all endpoints share one line buffer and one set of command 
 - a table switch (such as a login) applies to all ports;
 - adding a fifth endpoint is ignored without an error.
 
+A network connection is a `Stream` too.
+[examples/Advanced/Telnet](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Telnet/Telnet.ino) puts the
+shell on TCP port 23, over an Ethernet shield on an Uno or Mega and over Wi-Fi on an ESP32, with
+one sketch.
+[examples/Advanced/WebConsole](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/WebConsole/WebConsole.ino)
+is a terminal in a web page on an ESP32: each typed line is run with `Shell.exec`, which writes
+the answer into the HTTP response. The library itself has no network code.
+
 ## Framing
 
 The shell is made for a person at a terminal. What goes over the wire is fixed:
