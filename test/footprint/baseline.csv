@@ -1,11 +1,13 @@
 env,flash,ram
 mega_bare,662,9
 mega_builtin,4276,309
+mega_formatter,4020,316
 mega_full,7702,309
 mega_one,3314,307
 mega_serial,1814,184
 uno_bare,444,9
 uno_builtin,3910,309
+uno_formatter,3666,316
 uno_full,6606,309
 uno_one,2960,307
 uno_serial,1468,184

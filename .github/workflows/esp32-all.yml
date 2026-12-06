@@ -50,7 +50,7 @@ jobs:
       - name: Examples (ESP32, ESP32-S3)
         run: |
           for board in esp32dev esp32-s3-devkitc-1; do
-            for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing; do
+            for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing Advanced/Formatter; do
               pio ci "examples/$ex" --lib src --board "$board" \
                 --project-option "platform=${{ matrix.platform }}"
             done

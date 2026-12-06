@@ -1,6 +1,6 @@
 # Footprint sketches
 
-Five small sketches that measure what MinShell costs in flash and RAM on an Arduino Uno and an Arduino Mega.
+Six small sketches that measure what MinShell costs in flash and RAM on an Arduino Uno and an Arduino Mega.
 
 | Sketch | What it contains |
 |---|---|
@@ -9,6 +9,7 @@ Five small sketches that measure what MinShell costs in flash and RAM on an Ardu
 | `one` | shell core with one command (`MinShellCore.h`) |
 | `builtin` | plus HELP, RESET (`MinShell.h`) |
 | `full` | plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) |
+| `formatter` | shell core with one command that writes its answer with the formatter (`MinShellFormatter.h`) |
 
 `baseline.csv` holds the reference sizes in bytes: flash = `.text` + `.data`, RAM = `.data` + `.bss` (static RAM only; the stack is not counted).
 
@@ -17,7 +18,7 @@ Five small sketches that measure what MinShell costs in flash and RAM on an Ardu
 From the repository root:
 
 ```sh
-pio run -d test/footprint                 # build all ten sketches
+pio run -d test/footprint                 # build all twelve sketches
 python test/footprint/sizes.py            # print sizes and the difference from baseline.csv
 ```
 
