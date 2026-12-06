@@ -74,9 +74,9 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 3,256 | 327 | 3,628 | 327 |
+| Shell with one command (`MinShellCore.h`) | 3,260 | 327 | 3,632 | 327 |
 | plus HELP and RESET (`MinShell.h`) | 4,182 | 329 | 4,568 | 329 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) | 6,890 | 329 | 8,006 | 329 |
+| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) | 6,878 | 329 | 7,998 | 329 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -133,7 +133,7 @@ Arguments are separated by spaces and read in order.
 
 | Reader | Accepts | Example input |
 |---|---|---|
-| `readInt(&v, min, max)` | integer into `uint8_t`, `int8_t`, `uint16_t`, `int16_t`, `uint32_t` or `int32_t`; decimal, `0x` hex, `0b` binary, `0o` octal | `42` `-7` `0x2A` `0b101` |
+| `readInt(&v, min, max)` | integer into `uint8_t`, `int8_t`, `uint16_t`, `int16_t`, `uint32_t` or `int32_t`; decimal or `0x` hex | `42` `-7` `0x2A` |
 | `readHex(&v, min, max)` | hex into `uint32_t`, with or without `0x` | `2A` `0x2A` |
 | `readDecimal(places, &v, min, max)` | fixed-point number into `int32_t`, scaled by 10^places | `1.5` with 3 places gives 1500 |
 | `readEnum(&v, PSTR("OFF\|ON"))` | one of the listed words, not case sensitive; gives its index | `on` gives 1 |
@@ -173,8 +173,8 @@ Things to know:
 - Strings are not copied. `readString` and `readToEnd` return pointers into the shell's line
   buffer, valid only until the handler returns.
 - There is no floating point. `readDecimal` gives a scaled integer; extra digits are cut off.
-- `readHex` rejects a value that starts with `0B` or `0b` (for example `0B1`), because that is
-  read as the binary prefix. Write it as `0x0B1` or `B1`.
+
+[examples/Arguments](https://github.com/skaygin/min-shell/blob/main/examples/Arguments/Arguments.ino) has one command for each reader.
 
 ## Responses
 
@@ -202,6 +202,13 @@ output easy to read for a person and easy to check for a program.
 The shell itself answers `ERR:Unknown command` and `ERR:Command too long`. An empty line is not
 an error; it gives a new prompt. The prompt is printed after each answer, not at start-up.
 
+In a handler, check the arguments first and print afterwards. What a handler prints before it
+returns an error stays in the answer, in front of `ERR:`, and a program that looks for `ERR:` at
+the start of the answer no longer finds it.
+
+[examples/CustomErrors](https://github.com/skaygin/min-shell/blob/main/examples/CustomErrors/CustomErrors.ino) shows the built-in codes and a code
+of its own in use.
+
 ## Built-in commands
 
 Add the ones you want to your table. `MinShell.h` declares HELP and RESET; include
@@ -210,7 +217,7 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 | Command | Does | Answer |
 |---|---|---|
 | `HELP` | lists the commands with their summaries | the list |
-| `HELP <cmd>` | shows summary and syntax of one command | two lines |
+| `HELP <cmd>` | shows summary and syntax of one command | two lines; `ERR:Unknown command` when there is no such command |
 | `RESET` | restarts the board (watchdog on AVR, `ESP.restart()` on ESP32) | none |
 | `PIN <pin>` | reads a digital pin | `13 HIGH` |
 | `PIN <pin> LOW\|HIGH` | writes a digital pin | `13 HIGH` |
@@ -221,14 +228,18 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 | `EEWRITE <addr> <hexbytes>` | writes EEPROM bytes, e.g. `EEWRITE 16 00FF12` | none |
 
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
+[examples/BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) is a sketch with all of them.
 
 A second table can be set with `Shell.setAdminCommands(table)` and removed again with
 `Shell.setAdminCommands(0)`; `HELP -a` lists it. Together with `Shell.setUserCommands(table)` this
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
-[test/tester/main.cpp](https://github.com/skaygin/min-shell/blob/main/test/tester/main.cpp) shows one.
+[examples/Login](https://github.com/skaygin/min-shell/blob/main/examples/Login/Login.ino) shows one, and
+[examples/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/ServiceMode/ServiceMode.ino) enables service commands with a
+jumper at start-up.
 
-A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`.
+A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. See
+[examples/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/ScriptedStartup/ScriptedStartup.ino).
 
 ## Several endpoints
 
@@ -243,6 +254,37 @@ To keep RAM use low, all endpoints share one line buffer and one set of command 
 - send one command at a time; lines typed on two ports at the same moment get mixed;
 - a table switch (such as a login) applies to all ports;
 - adding a fifth endpoint is ignored without an error.
+
+## Framing
+
+How a command line and its answer are packed on the wire is the job of the framing. The default
+is the one described above, made for a person at a terminal: a line ends with a carriage return,
+the answer ends with CR LF and the prompt.
+
+For a program on the other end you can install a framing of your own, for example frames with a
+start character and a checksum. Derive a class from `ShellFraming`:
+
+| Method | Called | Job |
+|---|---|---|
+| `receive(in, c)` | for every received character | write the characters of the command line to `in`; return `SHELL_FRAME_RECEIVED` when the line is complete, `SHELL_BAD_FRAME_RECEIVED` for a damaged frame (answered with `ERR:Bad frame`), otherwise `SHELL_FRAME_NOT_RECEIVED` |
+| `beginSend(out)` | before an answer | send a header |
+| `send(out, c)` | for every character of the answer | forward it, update a checksum |
+| `endSend(out)` | after an answer | send checksum, trailer, line end |
+
+Only `receive` must be written; the others have defaults that add nothing. Install the framing
+with `Shell.setFraming(&myFraming)`; `Shell.setFraming(0)` brings the default back. The commands
+do not change. [examples/Framing](https://github.com/skaygin/min-shell/blob/main/examples/Framing/Framing.ino) has a
+complete framing with a checksum, switched on and off by a command.
+
+Things to know:
+
+- One framing serves all endpoints.
+- A new framing takes effect after the next answer. Called from a command, that is the answer to
+  this command, which still goes out in the old framing. Called in `setup()`, the first command
+  is still read and answered in the default framing.
+- A framing object costs RAM only for its own members and is not linked when you do not use one.
+- The answer of `Shell.exec(line, Serial)`, called by the sketch itself, is not passed through
+  `send()`.
 
 ## Limits and build flags
 

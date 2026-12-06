@@ -10,7 +10,7 @@
     REG 0x68 0x6B 0   writes 0 to register 0x6B
     HELP              lists the commands
 
-  Numbers can be decimal, hex (0x68), binary (0b1101000) or octal (0o150).
+  Numbers can be decimal or hex (0x68).
 
   Once the chip does what you want, turn the sequence you found into a command
   of its own, next to REG, and it stays available in the finished firmware.

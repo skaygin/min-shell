@@ -44,7 +44,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
         }
     }
     ShellController *ctx = ShellController::context();
-    if (ctx)
-        ctx->printHelp(response, isadmin, cmd);
-    return 0;
+    if (!ctx)
+        return 0;
+    return ctx->printHelp(response, isadmin, cmd);
 }

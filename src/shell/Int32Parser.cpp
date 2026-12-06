@@ -134,14 +134,11 @@ bool parse_signed_autobase_(const char *str, void *out, uint32_t maxneg, uint32_
     if (c == '0')
     {
         char c2 = *(str + 1) & ~0x20; // to uppercase, zero remains
-        if (c2 == 'X')
+        if (c2 == 'X') // the only prefix: in hex, 0B.. is the digits 0 and B
+        {
             b = 16;
-        else if (c2 == 'B')
-            b = 2;
-        else if (c2 == 'O')
-            b = 8;
-        if (b)
             str += 2;
+        }
     }
     if (b && base && base != b)
         return false;
