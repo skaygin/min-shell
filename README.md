@@ -77,6 +77,7 @@ toolchain. CI fails when any of these numbers changes without the table being up
 | Shell with one command (`MinShellCore.h`) | 2,960 | 307 | 3,314 | 307 |
 | plus HELP and RESET (`MinShell.h`) | 3,910 | 309 | 4,276 | 309 |
 | plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,606 | 309 | 7,702 | 309 |
+| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,666 | 316 | 4,020 | 316 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -242,6 +243,60 @@ jumper at start-up.
 
 A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. See
 [examples/Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino).
+
+## Output formats
+
+A handler normally prints its answer itself. When the same answer has to suit a person, a program
+and a spreadsheet, include `MinShellFormatter.h` as well. The handler then says what the answer
+contains, and a format chosen at run time decides how it is printed:
+
+```cpp
+#include <MinShellFormatter.h>
+
+uint8_t format = SHELL_FORMAT_TXT; // changed by a command of the sketch, for example
+
+SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
+{
+    Output.begin(response, format);
+    Output.beginObject();
+    Output.beginMember(F("id"));
+    Output.write((uint16_t)0x2A01, HEX);
+    Output.beginMember(F("uptime"));
+    Output.write(millis() / 1000);
+    Output.beginMember(F("led"));
+    Output.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
+    Output.endObject();
+    return SHELL_OK;
+}
+```
+
+| Format | Answer |
+|---|---|
+| `SHELL_FORMAT_TXT` | `{id:0x2A01,uptime:12,led:"OFF"}` |
+| `SHELL_FORMAT_JSON` | `{"id":"0x2A01","uptime":12,"led":"OFF"}` |
+| `SHELL_FORMAT_CSV` | `0x2A01,12,OFF` |
+| `SHELL_FORMAT_TAB` | the same with a tab instead of the comma |
+
+`beginArray()` and `endArray()` enclose a list of values or objects. `write()` takes integers up
+to 32 bits (with `HEX` as second argument: `0x` and two digits for every byte of the type), a
+text in flash (`F("...")`) and `bool`; `writeNull()` writes `null`.
+
+Things to know:
+
+- To stay small the formatter checks nothing. Every `beginObject()` needs its `endObject()`, and
+  a member name is followed by exactly one value, object or array. A wrong order gives a wrong
+  text, not an error.
+- TAB and CSV print the values only, without names and without a header line. Every further
+  object starts a new line, so an array of objects becomes a table. A tab or comma inside a text
+  is not escaped.
+- JSON has no hex numbers; a hex value is written as a string.
+- There is no floating point and no text from RAM.
+- It costs about 450 bytes of flash and 5 bytes of RAM on an Uno compared with printing the same
+  answer by hand, and about 100 bytes more for every further handler that uses it. A sketch
+  that does not include the header pays nothing.
+
+[examples/Advanced/Formatter](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Formatter/Formatter.ino) has a
+command that switches the format, an object and a table.
 
 ## Several endpoints
 

@@ -82,6 +82,17 @@ example has one, at the same size as before. For this the wire behaviour of the 
 and tested: CR runs a line, LF is ignored, NUL empties the line, an answer ends with CR LF and
 the prompt, and `flush()` is called on the endpoint after each answer.
 
+## The output formatter is optional and does not check its use
+
+`MinShellFormatter.h` prints one answer as TXT, JSON, TAB or CSV. It is a header of its own and
+uses nothing of the shell, so a sketch that does not include it pays nothing. Its whole state is
+one "separator due" flag: there is no nesting stack and no check of the call order, and a wrong
+order gives a wrong text without an error. A checking version with a state stack and error texts
+was measured at about 2.4 KB more flash on an Uno. In TAB and CSV only the values are printed and
+every further object starts a new line, so that an array of objects becomes a table; a header
+line would need a second pass or a buffer. A binary format with a checksum and YAML were left
+out as unused.
+
 ## Names of the second table and of the calls a sketch makes
 
 The second command table is the "advanced" table (`setAdvancedCommands`, `HELP -a`), not an

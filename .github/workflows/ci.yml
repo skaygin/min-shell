@@ -72,9 +72,9 @@ jobs:
         run: pio ci examples/Basic --lib src --board uno
       - name: Example Basic (Mega)
         run: pio ci examples/Basic --lib src --board megaatmega2560
-      - name: Examples Arguments, CustomErrors, BuiltinCommands, Login, ServiceMode, ScriptedStartup, Framing (Uno)
+      - name: Examples Arguments, CustomErrors, BuiltinCommands, Login, ServiceMode, ScriptedStartup, Framing, Formatter (Uno)
         run: |
-          for ex in Arguments CustomErrors BuiltinCommands Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/Framing; do
+          for ex in Arguments CustomErrors BuiltinCommands Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/Framing Advanced/Formatter; do
             pio ci "examples/$ex" --lib src --board uno
           done
       - name: Example I2CRegisters (Uno)
@@ -109,7 +109,7 @@ jobs:
         run: pio run -e esp32dev
       - name: Examples (ESP32, core 3)
         run: |
-          for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing; do
+          for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing Advanced/Formatter; do
             pio ci "examples/$ex" --lib src --board esp32dev \
               --project-option "platform=platformio/espressif32@8.0.0"
           done

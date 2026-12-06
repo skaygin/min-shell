@@ -61,8 +61,10 @@ SOFTWARE.
 // Internal, not for sketches. Index of the text that answers a negative handler
 // return value, and the number of entries in response_error_strings: a handler
 // return value of SHELL_ERR_COUNT_ or above is answered with `ERR:Unknown error`.
+/** @cond */
 const int8_t SHELL_ERR_CUSTOM_PREFIX_ = 0;
 #define SHELL_ERR_COUNT_ 7
+/** @endcond */
 
 const char PSTR_SHELL_ERR_CUSTOM_PREFIX[] PROGMEM = "Custom-Error";
 const char PSTR_SHELL_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";

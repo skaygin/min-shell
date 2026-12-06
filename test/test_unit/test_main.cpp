@@ -24,6 +24,7 @@ SOFTWARE.
 #include <Arduino.h>
 #include <unity.h>
 #include <MinShell.h>
+#include <MinShellFormatter.h>
 #include "../TesterPrint.h"
 #include "../TesterStream.h"
 #include <shell/Int32Parser.h>
@@ -451,6 +452,135 @@ void test_line_protocol(void)
     TEST_ASSERT_EQUAL_UINT8(5, tester.flushcount);
 }
 
+// One answer of each shape, written with the formatter.
+static void formatStatus(uint8_t format)
+{
+    Output.begin(testout, format);
+    Output.beginObject();
+    Output.beginMember(F("status"));
+    Output.write((uint16_t)0x0040, HEX);
+    Output.beginMember(F("output"));
+    Output.write(F("ON"));
+    Output.beginMember(F("count"));
+    Output.write((int16_t)-123);
+    Output.beginMember(F("ok"));
+    Output.write(true);
+    Output.beginMember(F("next"));
+    Output.writeNull();
+    Output.endObject();
+}
+
+static void formatData(uint8_t format)
+{
+    Output.begin(testout, format);
+    Output.beginObject();
+    Output.beginMember(F("id"));
+    Output.write((uint8_t)7);
+    Output.beginMember(F("values"));
+    Output.beginArray();
+    for (uint8_t i = 1; i <= 3; i++)
+        Output.write((uint16_t)(i * 100));
+    Output.endArray();
+    Output.beginMember(F("empty"));
+    Output.beginArray();
+    Output.endArray();
+    Output.endObject();
+}
+
+static void formatScan(uint8_t format)
+{
+    Output.begin(testout, format);
+    Output.beginArray();
+    for (uint8_t i = 0; i < 3; i++)
+    {
+        Output.beginObject();
+        Output.beginMember(F("pos"));
+        Output.write(i);
+        Output.beginMember(F("name"));
+        Output.write(F("a \"b\" \\ c"));
+        Output.beginMember(F("level"));
+        Output.write(100000UL * (i + 1));
+        Output.endObject();
+    }
+    Output.endArray();
+}
+
+void test_formatter_txt(void)
+{
+    formatStatus(SHELL_FORMAT_TXT);
+    TEST_ASSERT_EQUAL_STRING("{status:0x0040,output:\"ON\",count:-123,ok:true,next:null}", testout.getPrinted());
+    formatData(SHELL_FORMAT_TXT);
+    TEST_ASSERT_EQUAL_STRING("{id:7,values:[100,200,300],empty:[]}", testout.getPrinted());
+    formatScan(SHELL_FORMAT_TXT);
+    TEST_ASSERT_EQUAL_STRING("[{pos:0,name:\"a \\\"b\\\" \\\\ c\",level:100000},"
+                             "{pos:1,name:\"a \\\"b\\\" \\\\ c\",level:200000},"
+                             "{pos:2,name:\"a \\\"b\\\" \\\\ c\",level:300000}]",
+                             testout.getPrinted());
+    // the format is optional, and a single value needs no object
+    Output.begin(testout);
+    Output.write(F("ON"));
+    TEST_ASSERT_EQUAL_STRING("\"ON\"", testout.getPrinted());
+}
+
+void test_formatter_json(void)
+{
+    formatStatus(SHELL_FORMAT_JSON);
+    TEST_ASSERT_EQUAL_STRING("{\"status\":\"0x0040\",\"output\":\"ON\",\"count\":-123,\"ok\":true,\"next\":null}", testout.getPrinted());
+    formatData(SHELL_FORMAT_JSON);
+    TEST_ASSERT_EQUAL_STRING("{\"id\":7,\"values\":[100,200,300],\"empty\":[]}", testout.getPrinted());
+    formatScan(SHELL_FORMAT_JSON);
+    TEST_ASSERT_EQUAL_STRING("[{\"pos\":0,\"name\":\"a \\\"b\\\" \\\\ c\",\"level\":100000},"
+                             "{\"pos\":1,\"name\":\"a \\\"b\\\" \\\\ c\",\"level\":200000},"
+                             "{\"pos\":2,\"name\":\"a \\\"b\\\" \\\\ c\",\"level\":300000}]",
+                             testout.getPrinted());
+}
+
+void test_formatter_tab_csv(void)
+{
+    // values only; names, braces and quotes are left out
+    formatStatus(SHELL_FORMAT_CSV);
+    TEST_ASSERT_EQUAL_STRING("0x0040,ON,-123,true,null", testout.getPrinted());
+    formatStatus(SHELL_FORMAT_TAB);
+    TEST_ASSERT_EQUAL_STRING("0x0040\tON\t-123\ttrue\tnull", testout.getPrinted());
+    // an array of values stays in the row
+    formatData(SHELL_FORMAT_CSV);
+    TEST_ASSERT_EQUAL_STRING("7,100,200,300", testout.getPrinted());
+    // every further object is a new row; text is not escaped
+    formatScan(SHELL_FORMAT_CSV);
+    TEST_ASSERT_EQUAL_STRING("0,a \"b\" \\ c,100000\r\n1,a \"b\" \\ c,200000\r\n2,a \"b\" \\ c,300000", testout.getPrinted());
+    formatScan(SHELL_FORMAT_TAB);
+    TEST_ASSERT_EQUAL_STRING("0\ta \"b\" \\ c\t100000\r\n1\ta \"b\" \\ c\t200000\r\n2\ta \"b\" \\ c\t300000", testout.getPrinted());
+}
+
+void test_formatter_integers(void)
+{
+    // decimal: every integer type, at its limits
+    Output.begin(testout, SHELL_FORMAT_CSV);
+    Output.write((int8_t)-128);
+    Output.write((uint8_t)255);
+    Output.write((int16_t)-32768);
+    Output.write((uint16_t)65535);
+    Output.write((int32_t)-2147483647 - 1);
+    Output.write((uint32_t)4294967295UL);
+    Output.write(0);
+    TEST_ASSERT_EQUAL_STRING("-128,255,-32768,65535,-2147483648,4294967295,0", testout.getPrinted());
+    // hex: two digits for every byte of the type, also for a negative value
+    Output.begin(testout, SHELL_FORMAT_TXT);
+    Output.beginArray();
+    Output.write((uint8_t)0x0f, HEX);
+    Output.write((int8_t)-1, HEX);
+    Output.write((uint16_t)0x12, HEX);
+    Output.write((int16_t)-2, HEX);
+    Output.write((uint32_t)0xABCDEF, HEX);
+    Output.write((int32_t)-1, HEX);
+    Output.endArray();
+    TEST_ASSERT_EQUAL_STRING("[0x0F,0xFF,0x0012,0xFFFE,0x00ABCDEF,0xFFFFFFFF]", testout.getPrinted());
+    // JSON has no hex numbers: they are strings
+    Output.begin(testout, SHELL_FORMAT_JSON);
+    Output.write((uint8_t)0x1f, HEX);
+    TEST_ASSERT_EQUAL_STRING("\"0x1F\"", testout.getPrinted());
+}
+
 void test_shell(void)
 {
     // TEST_ASSERT_EQUAL_INT8(0, Shell.call("ver", testout));
@@ -473,6 +603,10 @@ int main()
     RUN_TEST(test_read_hex);
     RUN_TEST(test_help_unknown_command);
     RUN_TEST(test_line_protocol);
+    RUN_TEST(test_formatter_txt);
+    RUN_TEST(test_formatter_json);
+    RUN_TEST(test_formatter_tab_csv);
+    RUN_TEST(test_formatter_integers);
     RUN_TEST(test_shell);
     UNITY_END();
 
