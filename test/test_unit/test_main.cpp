@@ -45,11 +45,11 @@ handler(BAD, "Returns a code that is not an error code.")
     return 50;
 }
 
-DECLARE_SHELL_COMMANDS(user_commands){
+SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(BAD),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setUp(void)
 {
@@ -333,13 +333,13 @@ void test_read_cmdline(void)
     TEST_ASSERT_EQUAL_INT8(2, res);
     TEST_ASSERT_EQUAL_UINT8(2, enm);
 
-    arg.printEnum(testout, 0, options);
+    shellPrintEnum(testout, 0, options);
     TEST_ASSERT_EQUAL_STRING(testout.getPrinted(), ("A"));
-    arg.printEnum(testout, 2, options);
+    shellPrintEnum(testout, 2, options);
     TEST_ASSERT_EQUAL_STRING(testout.getPrinted(), ("ON"));
-    arg.printEnum(testout, 3, options);
+    shellPrintEnum(testout, 3, options);
     TEST_ASSERT_EQUAL_STRING(testout.getPrinted(), ("OFF"));
-    arg.printEnum(testout, 4, options);
+    shellPrintEnum(testout, 4, options);
     TEST_ASSERT_EQUAL_STRING(testout.getPrinted(), (""));
 }
 
@@ -414,8 +414,8 @@ void test_help_unknown_command(void)
     byte unknown[] = "HELP xyz";
     Shell.exec(unknown, testout);
     TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
-    byte unknown_admin[] = "HELP -a ver"; // there is no admin table
-    Shell.exec(unknown_admin, testout);
+    byte unknown_advanced[] = "HELP -a ver"; // there is no advanced table
+    Shell.exec(unknown_advanced, testout);
     TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
     // a handler's own return value of 7 or more is still an unknown error
     byte bad[] = "BAD";

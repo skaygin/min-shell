@@ -26,22 +26,22 @@ SOFTWARE.
 #define F_P(x) (reinterpret_cast<const __FlashStringHelper *>(x))
 
 // These error codes should be sequential in DESCENDING order, start should be 0x7f
-const int8_t SHELL_RESPONSE_ERR_UNKNOWN_ERROR = 127;
-const int8_t SHELL_RESPONSE_ERR_BAD_COMMAND = 126;
-const int8_t SHELL_RESPONSE_ERR_COMMAND_TOO_LONG = 125;
+const int8_t SHELL_ERR_UNKNOWN_ERROR = 127;
+const int8_t SHELL_ERR_BAD_COMMAND = 126;
+const int8_t SHELL_ERR_COMMAND_TOO_LONG = 125;
 // remember to increment count if new system commands are defined
-#define SHELL_RESPONSE_SYSTEM_ERROR_COUNT 3
+#define SHELL_SYSTEM_ERR_COUNT_ 3
 
-const char PSTR_SHELL_RESPONSE_ERR_UNKNOWN_ERROR[] PROGMEM = "Unknown error";
-const char PSTR_SHELL_RESPONSE_ERR_BAD_COMMAND[] PROGMEM = "Unknown command";
-const char PSTR_SHELL_RESPONSE_ERR_COMMAND_TOO_LONG[] PROGMEM = "Command too long";
+const char PSTR_SHELL_ERR_UNKNOWN_ERROR[] PROGMEM = "Unknown error";
+const char PSTR_SHELL_ERR_BAD_COMMAND[] PROGMEM = "Unknown command";
+const char PSTR_SHELL_ERR_COMMAND_TOO_LONG[] PROGMEM = "Command too long";
 
 // THIS ORDER IS IMPORTANT, MUST FOLLOW THE ORDER IN CORRESPONDING DEFINITIONS
-const char *const system_error_strings[SHELL_RESPONSE_SYSTEM_ERROR_COUNT] PROGMEM =
+const char *const system_error_strings[SHELL_SYSTEM_ERR_COUNT_] PROGMEM =
     {
-        PSTR_SHELL_RESPONSE_ERR_UNKNOWN_ERROR,
-        PSTR_SHELL_RESPONSE_ERR_BAD_COMMAND,
-        PSTR_SHELL_RESPONSE_ERR_COMMAND_TOO_LONG,
+        PSTR_SHELL_ERR_UNKNOWN_ERROR,
+        PSTR_SHELL_ERR_BAD_COMMAND,
+        PSTR_SHELL_ERR_COMMAND_TOO_LONG,
 };
 
 // ShellController inherits Print to optimize RAM space, has the following operation modes
@@ -65,27 +65,27 @@ ShellController *ShellController::context()
 
 ShellController::ShellController()
 {
-  user_command_start_P_ = 0;
-  admin_command_start_P_ = 0;
+  commands_P_ = 0;
+  advanced_commands_P_ = 0;
   print_mode_ = PRINTMODE_IGNORE;
   memset(endpoints_, 0, sizeof(endpoints_));
 }
 
-void ShellController::begin(const ShellCommandStruct user_commands[], const __FlashStringHelper *prompt)
+void ShellController::begin(const ShellCommand commands[], const __FlashStringHelper *prompt)
 {
   prompt_ = prompt;
   request_buf_ptr_ = &request_buf_[0];
-  setUserCommands(user_commands);
+  setCommands(commands);
 }
 
-void ShellController::setUserCommands(const ShellCommandStruct user_commands[])
+void ShellController::setCommands(const ShellCommand commands[])
 {
-  user_command_start_P_ = (PGM_P)user_commands;
+  commands_P_ = (PGM_P)commands;
 }
 
-void ShellController::setAdminCommands(const ShellCommandStruct admin_commands[])
+void ShellController::setAdvancedCommands(const ShellCommand advanced_commands[])
 {
-  admin_command_start_P_ = (PGM_P)admin_commands;
+  advanced_commands_P_ = (PGM_P)advanced_commands;
 }
 
 void ShellController::addEndpoint(Stream &stream)
@@ -119,7 +119,7 @@ void ShellController::removeEndpoint(Stream &stream)
   }
 }
 
-Stream *ShellController::getRequestingEndpoint()
+Stream *ShellController::requestingEndpoint()
 {
   return requesting_endpoint_;
 }
@@ -140,7 +140,7 @@ size_t ShellController::write(uint8_t c)
     }
     else
     {
-      if ((request_buf_ptr_ - bufstart) < SHELL_MAX_REQUEST_LEN)
+      if ((request_buf_ptr_ - bufstart) < SHELL_MAX_COMMAND_LEN)
         *request_buf_ptr_ = c;
       request_buf_ptr_++; // increase cmdptr but do not alter buffer, this allows backspace
     }
@@ -154,17 +154,17 @@ size_t ShellController::write(uint8_t c)
 }
 
 // assumes that bufptr point to the start char of command, spaces are converted to null, cmdptr points to the parameters
-ShellCommandStruct *ShellController::findCommandStruct_P_(PGM_P command_start_P, char *chptr)
+ShellCommand *ShellController::findCommandStruct_P_(PGM_P command_start_P, char *chptr)
 {
   PGM_P cmd = command_start_P;
-  while (cmd) // admin commands can be null
+  while (cmd) // advanced commands can be null
   {
     PGM_P cmdp = (PGM_P)pgm_read_ptr_near(cmd);
     if (!cmdp) // check if final command
       break;
     if (strcasecmp_P(chptr, cmdp) == 0)
-      return (ShellCommandStruct *)cmd;
-    cmd += sizeof(ShellCommandStruct);
+      return (ShellCommand *)cmd;
+    cmd += sizeof(ShellCommand);
   }
   return 0;
 }
@@ -172,7 +172,7 @@ ShellCommandStruct *ShellController::findCommandStruct_P_(PGM_P command_start_P,
 int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char *cmd)
 {
   // cmd == 0 means ALL, help for SPECIFIC command otherwise
-  if (command_start_P) // admin commands might not be set
+  if (command_start_P) // advanced commands might not be set
     while (true)
     {
       PGM_P cmdp = (PGM_P)pgm_read_ptr_near(command_start_P);
@@ -186,13 +186,13 @@ int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char
         {
           // print command with spaces padded to the hend
           out.print(F_P(cmdp));
-          int len = SHELL_HELP_ALIGN_MAX_COMMAND_LEN - strlen_P((PGM_P)cmdp);
+          int len = SHELL_HELP_NAME_WIDTH - strlen_P((PGM_P)cmdp);
           while (len-- > 0)
             out.write(' ');
           out.write(' ');
         }
         // Both ALL and SPECIFIC
-        PGM_P hlptxtp = (PGM_P)pgm_read_ptr_near(command_start_P + sizeof(PGM_P) + sizeof(CommandHandlerFunc));
+        PGM_P hlptxtp = (PGM_P)pgm_read_ptr_near(command_start_P + sizeof(PGM_P) + sizeof(ShellCommandHandler));
         // write until dot (included)
         char c;
         do
@@ -208,21 +208,21 @@ int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char
         {
           out.print(F_P(cmdp));    // writes command (without spaces)
           out.print(F_P(hlptxtp)); // writes remaining chars after dot
-          return SHELL_RESPONSE_OK; // SPECIFIC returns after found
+          return SHELL_OK; // SPECIFIC returns after found
         }
       }
-      command_start_P += sizeof(ShellCommandStruct);
+      command_start_P += sizeof(ShellCommand);
     }
   // ALL
   if (cmd)
-    return SHELL_RESPONSE_ERR_BAD_COMMAND; // answered with ERR:Unknown command
+    return SHELL_ERR_BAD_COMMAND; // answered with ERR:Unknown command
   out.println(F("\r\nFor more information on commands use HELP <cmd>."));
-  return SHELL_RESPONSE_OK;
+  return SHELL_OK;
 }
 
-int8_t ShellController::printHelp(Print &out, bool admin, char *cmd)
+int8_t ShellController::printHelp(Print &out, bool advanced, char *cmd)
 {
-  return printHelp_(out, admin ? admin_command_start_P_ : user_command_start_P_, cmd);
+  return printHelp_(out, advanced ? advanced_commands_P_ : commands_P_, cmd);
 }
 
 void ShellController::printError_(Print &out, int8_t errorcode)
@@ -230,15 +230,15 @@ void ShellController::printError_(Print &out, int8_t errorcode)
   out.print(F("ERR:"));
   int8_t index = errorcode;
   if (errorcode < 0)
-    index = SHELL_RESPONSE_ERR_CUSTOM_PREFIX;
-  else if (errorcode < SHELL_RESPONSE_ERROR_COUNT)
+    index = SHELL_ERR_CUSTOM_PREFIX_;
+  else if (errorcode < SHELL_ERR_COUNT_)
     index = errorcode;
   else
   {
     // system error
     index = 127 - errorcode;
-    if (index >= SHELL_RESPONSE_SYSTEM_ERROR_COUNT)
-      index = 127 - SHELL_RESPONSE_ERR_UNKNOWN_ERROR;
+    if (index >= SHELL_SYSTEM_ERR_COUNT_)
+      index = 127 - SHELL_ERR_UNKNOWN_ERROR;
     out.print(F_P(pgm_read_ptr_near(&(system_error_strings[index]))));
     return;
   }
@@ -268,23 +268,23 @@ void ShellController::endResponse_(Print *out, int8_t error_code)
   print_mode_ = PRINTMODE_IGNORE;
 }
 
-ShellCommandStruct *ShellController::findCommandDefinition(char *command)
+ShellCommand *ShellController::findCommandDefinition(char *command)
 {
-  ShellCommandStruct *cmddef = findCommandStruct_P_((PGM_P)user_command_start_P_, command);
+  ShellCommand *cmddef = findCommandStruct_P_((PGM_P)commands_P_, command);
   if (!cmddef)
-    cmddef = findCommandStruct_P_((PGM_P)admin_command_start_P_, command);
+    cmddef = findCommandStruct_P_((PGM_P)advanced_commands_P_, command);
   return cmddef;
 }
 
-CommandHandlerFunc ShellController::findCommandFunction(char *command)
+ShellCommandHandler ShellController::findCommandFunction(char *command)
 {
-  ShellCommandStruct *cmddef = findCommandDefinition(command);
+  ShellCommand *cmddef = findCommandDefinition(command);
   return cmddef ? getFunctionByCommandStruct_P_(cmddef) : 0;
 }
 
-CommandHandlerFunc ShellController::getFunctionByCommandStruct_P_(ShellCommandStruct *cmd)
+ShellCommandHandler ShellController::getFunctionByCommandStruct_P_(ShellCommand *cmd)
 {
-  return (CommandHandlerFunc)((PGM_P)pgm_read_ptr_near(&(cmd->handler)));
+  return (ShellCommandHandler)((PGM_P)pgm_read_ptr_near(&(cmd->handler)));
 }
 
 int8_t ShellController::call(byte *command_line, Print &response)
@@ -293,16 +293,16 @@ int8_t ShellController::call(byte *command_line, Print &response)
   request_.begin(command_line);
   request_.readString(&cmdstart, true);
   // _request_buf_ptr points the first parameter (or null)
-  ShellCommandStruct *cmd = findCommandDefinition(cmdstart);
+  ShellCommand *cmd = findCommandDefinition(cmdstart);
   if (!cmd)
-    return SHELL_RESPONSE_ERR_BAD_COMMAND;
+    return SHELL_ERR_BAD_COMMAND;
   else
   {
-    CommandHandlerFunc func = getFunctionByCommandStruct_P_(cmd);
+    ShellCommandHandler func = getFunctionByCommandStruct_P_(cmd);
     int8_t ret = func(request_, response);
     // HELP passes on "unknown command" for the command it was asked about
-    if (ret >= SHELL_RESPONSE_ERROR_COUNT && ret != SHELL_RESPONSE_ERR_BAD_COMMAND)
-      ret = SHELL_RESPONSE_ERR_UNKNOWN_ERROR;
+    if (ret >= SHELL_ERR_COUNT_ && ret != SHELL_ERR_BAD_COMMAND)
+      ret = SHELL_ERR_UNKNOWN_ERROR;
     return ret;
   }
 }
@@ -317,12 +317,12 @@ void ShellController::exec(byte *command_line, Print &out)
 void ShellController::exec(const __FlashStringHelper *command_line, Print &out)
 {
   byte *start = &request_buf_[0];
-  strncpy_P((char *)start, (PGM_P)command_line, SHELL_MAX_REQUEST_LEN);
-  request_buf_[SHELL_MAX_REQUEST_LEN] = 0; // strncpy does not terminate a long string
+  strncpy_P((char *)start, (PGM_P)command_line, SHELL_MAX_COMMAND_LEN);
+  request_buf_[SHELL_MAX_COMMAND_LEN] = 0; // strncpy does not terminate a long string
   exec(start, out);
 }
 
-char *ShellController::available(bool greedy)
+char *ShellController::pollLine(bool greedy)
 {
   byte *bufstart = &request_buf_[0];
   print_mode_ = PRINTMODE_REQUESTING;
@@ -343,9 +343,9 @@ char *ShellController::available(bool greedy)
       {
         requesting_endpoint_ = s;
         int8_t errcode = 0;
-        if ((request_buf_ptr_ - bufstart) > SHELL_MAX_REQUEST_LEN)
+        if ((request_buf_ptr_ - bufstart) > SHELL_MAX_COMMAND_LEN)
         {
-          errcode = SHELL_RESPONSE_ERR_COMMAND_TOO_LONG;
+          errcode = SHELL_ERR_COMMAND_TOO_LONG;
         }
         else
         {
@@ -369,7 +369,7 @@ char *ShellController::available(bool greedy)
 
 void ShellController::tick(bool greedy)
 {
-  byte *cmdp = (byte *)available(greedy); // sets _requesting_stream internally
+  byte *cmdp = (byte *)pollLine(greedy); // sets _requesting_stream internally
   if (cmdp)
   {
     exec(cmdp, *this); //_response_out

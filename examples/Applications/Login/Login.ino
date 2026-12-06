@@ -13,7 +13,7 @@
     LOGIN 1234    Logged in.
     LED ON        ON
     HELP          lists LED, LOGOUT and HELP
-    HELP -a       lists the admin table: RESET
+    HELP -a       lists the advanced table: RESET
     LOGOUT        Logged out.
 
   Things to know:
@@ -42,50 +42,50 @@ SHELL_COMMAND_HANDLER(LED, request, response, "Switches the built-in LED. <ON|OF
 {
     uint8_t on;
     if (request.readEnum(&on, STATES) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
-    ArgumentReader::printEnum(response, on, STATES);
-    return SHELL_RESPONSE_OK;
+    shellPrintEnum(response, on, STATES);
+    return SHELL_OK;
 }
 
 // The table before the login.
-DECLARE_SHELL_COMMANDS(login_commands){
+SHELL_COMMANDS(login_commands){
     SHELL_COMMAND(LOGIN),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 // The table after the login.
-DECLARE_SHELL_COMMANDS(user_commands){
+SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(LED),
     SHELL_COMMAND(LOGOUT),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 // A second table that is searched after the first one. Its commands work like
 // the others, but HELP lists them only as HELP -a. Good for service commands.
-DECLARE_SHELL_COMMANDS(admin_commands){
+SHELL_COMMANDS(advanced_commands){
     SHELL_COMMAND(RESET),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(LOGIN, request, response)
 {
     char *password;
     if (request.readString(&password) == 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (strcmp_P(password, PASSWORD) != 0)
-        return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION;
-    Shell.setUserCommands(user_commands);
-    Shell.setAdminCommands(admin_commands);
+        return SHELL_ERR_ILLEGAL_OPERATION;
+    Shell.setCommands(user_commands);
+    Shell.setAdvancedCommands(advanced_commands);
     response.print(F("Logged in."));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
 {
-    Shell.setUserCommands(login_commands);
-    Shell.setAdminCommands(0); // 0 removes the second table
+    Shell.setCommands(login_commands);
+    Shell.setAdvancedCommands(0); // 0 removes the second table
     response.print(F("Logged out."));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 void setup()

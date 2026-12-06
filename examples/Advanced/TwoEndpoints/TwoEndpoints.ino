@@ -30,23 +30,23 @@
 SHELL_COMMAND_HANDLER(UPTIME, request, response, "Prints the seconds since start.")
 {
     response.print(millis() / 1000);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 SHELL_COMMAND_HANDLER(ECHO, request, response, "Prints the text back. <text>")
 {
     char *text;
     if (request.readToEnd(&text) <= 0) // the rest of the line, spaces included
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(text);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(UPTIME),
     SHELL_COMMAND(ECHO),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

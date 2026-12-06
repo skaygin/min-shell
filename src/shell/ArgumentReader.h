@@ -124,13 +124,18 @@ public:
     int readString(char **arg, bool uppercase = false);
     /** Reads the rest of the line, spaces included. Returns its length; 0 when nothing is left. */
     int readToEnd(char **arg, bool uppercase = false);
-    /**
-     * @brief Prints the word that belongs to an index, the reverse of readEnum().
-     *        Prints nothing for an index that is not in the list.
-     */
-    static void printEnum(Print &output, uint8_t value, PGM_P options, char delimiter = '|');
     /** The not yet read part of the line. Reads nothing. */
     char *peek();
 };
+
+/**
+ * @brief Prints the word that belongs to an index, the reverse of ArgumentReader::readEnum().
+ *        Prints nothing for an index that is not in the list.
+ * @param output    where to print, usually the handler's response
+ * @param value     index of the word in the list, starting at 0
+ * @param options   the list in flash, e.g. `PSTR("OFF|ON")`
+ * @param delimiter the character between the words of the list
+ */
+void shellPrintEnum(Print &output, uint8_t value, PGM_P options, char delimiter = '|');
 
 #endif //MINSHELL_SHELL_ARGUMENT_READER_H

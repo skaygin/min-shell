@@ -22,7 +22,7 @@
   "headers": [
     "MinShell.h",
     "MinShellCore.h",
-    "MinShellCmd.h"
+    "MinShellCommands.h"
   ],
   "export": {
     "exclude": [

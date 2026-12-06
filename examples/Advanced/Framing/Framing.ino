@@ -43,7 +43,7 @@ ChecksumStream port(Serial); // the shell talks to "port", "port" talks to Seria
 SHELL_COMMAND_HANDLER(VER, request, response, "Prints the version.")
 {
     response.print(F("Framing 1.0"));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 const char STATES[] PROGMEM = "OFF|ON";
@@ -52,10 +52,10 @@ SHELL_COMMAND_HANDLER(LED, request, response, "Switches the built-in LED. <ON|OF
 {
     uint8_t on;
     if (request.readEnum(&on, STATES) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
-    ArgumentReader::printEnum(response, on, STATES);
-    return SHELL_RESPONSE_OK;
+    shellPrintEnum(response, on, STATES);
+    return SHELL_OK;
 }
 
 const char FRAMINGS[] PROGMEM = "TEXT|CHECKED";
@@ -66,18 +66,18 @@ SHELL_COMMAND_HANDLER(FRAMING, request, response, "Selects the framing. <TEXT|CH
 {
     uint8_t framing;
     if (request.readEnum(&framing, FRAMINGS) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     port.setFramed(framing);
-    ArgumentReader::printEnum(response, framing, FRAMINGS);
-    return SHELL_RESPONSE_OK;
+    shellPrintEnum(response, framing, FRAMINGS);
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(LED),
     SHELL_COMMAND(FRAMING),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

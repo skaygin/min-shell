@@ -27,7 +27,7 @@ SOFTWARE.
 SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
 {
     char *cmd;
-    bool isadmin = false;
+    bool advanced = false;
     if (!request.readString(&cmd))
     {
         cmd = 0;
@@ -36,7 +36,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
     {
         if (strcasecmp_P(cmd, PSTR("-A")) == 0)
         {
-            isadmin = true;
+            advanced = true;
             if (!request.readString(&cmd))
             {
                 cmd = 0;
@@ -46,5 +46,5 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
     ShellController *ctx = ShellController::context();
     if (!ctx)
         return 0;
-    return ctx->printHelp(response, isadmin, cmd);
+    return ctx->printHelp(response, advanced, cmd);
 }

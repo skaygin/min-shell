@@ -8,11 +8,11 @@ SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
     return 0;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(RESET),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

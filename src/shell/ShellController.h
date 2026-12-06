@@ -32,17 +32,20 @@ SOFTWARE.
  * @brief The shell itself (ShellController, global object Shell) and its build flags.
  *
  * The `SHELL_*` flags below are defaults. To change one, define it for the whole
- * build (e.g. `-D SHELL_MAX_REQUEST_LEN=40`); a `#define` in the sketch has no effect.
+ * build (e.g. `-D SHELL_MAX_COMMAND_LEN=40`); a `#define` in the sketch has no effect.
  */
 
 /** Longest command line in characters, command name included. A longer line is answered with `ERR:Command too long`. Costs one byte of RAM per character. */
-#if !defined(SHELL_MAX_REQUEST_LEN)
-#define SHELL_MAX_REQUEST_LEN 80
+#if defined(SHELL_MAX_REQUEST_LEN)
+#error "SHELL_MAX_REQUEST_LEN is now SHELL_MAX_COMMAND_LEN"
+#endif
+#if !defined(SHELL_MAX_COMMAND_LEN)
+#define SHELL_MAX_COMMAND_LEN 80
 #endif
 
 /** Width of the command-name column in the HELP list. */
-#if !defined(SHELL_HELP_ALIGN_MAX_COMMAND_LEN)
-#define SHELL_HELP_ALIGN_MAX_COMMAND_LEN 9
+#if !defined(SHELL_HELP_NAME_WIDTH)
+#define SHELL_HELP_NAME_WIDTH 9
 #endif
 
 /** Largest number of endpoints (streams). Costs one pointer of RAM each. */
@@ -55,24 +58,30 @@ SOFTWARE.
 #define SHELL_BACKSPACE_CHAR 8
 #endif
 
-const char PSTR_SHELL_RESPONSE_ERR_CUSTOM_PREFIX[] PROGMEM = "Custom-Error";
-const char PSTR_SHELL_RESPONSE_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";
-const char PSTR_SHELL_RESPONSE_ERR_TIMEOUT[] PROGMEM = "Operation timed out";
-const char PSTR_SHELL_RESPONSE_ILLEGAL_STATE[] PROGMEM = "Illegal state";
-const char PSTR_SHELL_RESPONSE_ERR_IO_ERROR[] PROGMEM = "I/O error";
-const char PSTR_SHELL_RESPONSE_ERR_COMMUNICATION_FAULT[] PROGMEM = "Communication fault";
-const char PSTR_SHELL_RESPONSE_ERR_ILLEGAL_OPERATION[] PROGMEM = "Illegal operation";
+// Internal, not for sketches. Index of the text that answers a negative handler
+// return value, and the number of entries in response_error_strings: a handler
+// return value of SHELL_ERR_COUNT_ or above is answered with `ERR:Unknown error`.
+const int8_t SHELL_ERR_CUSTOM_PREFIX_ = 0;
+#define SHELL_ERR_COUNT_ 7
+
+const char PSTR_SHELL_ERR_CUSTOM_PREFIX[] PROGMEM = "Custom-Error";
+const char PSTR_SHELL_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";
+const char PSTR_SHELL_ERR_TIMEOUT[] PROGMEM = "Operation timed out";
+const char PSTR_SHELL_ERR_ILLEGAL_STATE[] PROGMEM = "Illegal state";
+const char PSTR_SHELL_ERR_IO[] PROGMEM = "I/O error";
+const char PSTR_SHELL_ERR_COMMUNICATION[] PROGMEM = "Communication fault";
+const char PSTR_SHELL_ERR_ILLEGAL_OPERATION[] PROGMEM = "Illegal operation";
 
 // THIS ORDER IS IMPORTANT, MUST FOLLOW THE ORDER IN CORRESPONDING DEFINITIONS
-const char *const response_error_strings[SHELL_RESPONSE_ERROR_COUNT] PROGMEM =
+const char *const response_error_strings[SHELL_ERR_COUNT_] PROGMEM =
     {
-        PSTR_SHELL_RESPONSE_ERR_CUSTOM_PREFIX,
-        PSTR_SHELL_RESPONSE_ERR_BAD_ARGUMENT,
-        PSTR_SHELL_RESPONSE_ERR_TIMEOUT,
-        PSTR_SHELL_RESPONSE_ILLEGAL_STATE,
-        PSTR_SHELL_RESPONSE_ERR_IO_ERROR,
-        PSTR_SHELL_RESPONSE_ERR_COMMUNICATION_FAULT,
-        PSTR_SHELL_RESPONSE_ERR_ILLEGAL_OPERATION,
+        PSTR_SHELL_ERR_CUSTOM_PREFIX,
+        PSTR_SHELL_ERR_BAD_ARGUMENT,
+        PSTR_SHELL_ERR_TIMEOUT,
+        PSTR_SHELL_ERR_ILLEGAL_STATE,
+        PSTR_SHELL_ERR_IO,
+        PSTR_SHELL_ERR_COMMUNICATION,
+        PSTR_SHELL_ERR_ILLEGAL_OPERATION,
 };
 
 /**
@@ -112,16 +121,16 @@ private:
     ArgumentReader request_;
     Stream *endpoints_[SHELL_MAX_ENDPOINTS];
     Stream *requesting_endpoint_;
-    PGM_P user_command_start_P_;
-    PGM_P admin_command_start_P_;
-    byte request_buf_[SHELL_MAX_REQUEST_LEN + 1]; //+1 for null termination
+    PGM_P commands_P_;
+    PGM_P advanced_commands_P_;
+    byte request_buf_[SHELL_MAX_COMMAND_LEN + 1]; //+1 for null termination
     byte *request_buf_ptr_;
-    static ShellCommandStruct *findCommandStruct_P_(PGM_P command_start_P, char *cmd);
-    static CommandHandlerFunc getFunctionByCommandStruct_P_(ShellCommandStruct *);
+    static ShellCommand *findCommandStruct_P_(PGM_P command_start_P, char *cmd);
+    static ShellCommandHandler getFunctionByCommandStruct_P_(ShellCommand *);
     static int8_t printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
     void printError_(Print &out, int8_t errorcode);
     void beginResponse_(Print *out);
-    void endResponse_(Print *out, int8_t error_code = SHELL_RESPONSE_OK);
+    void endResponse_(Print *out, int8_t error_code = SHELL_OK);
 
 public:
     /** The shell that is running a command at this moment, or 0 outside a handler. */
@@ -132,14 +141,14 @@ public:
     ShellController();
     /**
      * @brief Sets the command table and the prompt. Call it first, before any other method.
-     * @param user_commands table made with #DECLARE_SHELL_COMMANDS
-     * @param prompt        text printed after every answer, e.g. `F(">")`; 0 for none
+     * @param commands table made with #SHELL_COMMANDS
+     * @param prompt   text printed after every answer, e.g. `F(">")`; 0 for none
      */
-    void begin(const ShellCommandStruct user_commands[], const __FlashStringHelper *prompt = 0);
+    void begin(const ShellCommand commands[], const __FlashStringHelper *prompt = 0);
     /** Replaces the command table, for example after a login. Applies to all endpoints. */
-    void setUserCommands(const ShellCommandStruct user_commands[]);
-    /** Sets a second table, searched after the user table and listed by `HELP -a`. 0 removes it. */
-    void setAdminCommands(const ShellCommandStruct admin_commands[]);
+    void setCommands(const ShellCommand commands[]);
+    /** Sets a second table, the advanced commands: searched after the command table and listed by `HELP -a`, not by `HELP`. 0 removes it. */
+    void setAdvancedCommands(const ShellCommand advanced_commands[]);
     /**
      * @brief Adds a stream that commands are read from and answered to.
      *
@@ -150,16 +159,16 @@ public:
     /** Removes a stream added with addEndpoint(). */
     void removeEndpoint(Stream &stream);
     /** The stream the running command came from. Valid only inside a handler called from tick(); 0 otherwise. */
-    Stream *getRequestingEndpoint();
+    Stream *requestingEndpoint();
     /**
      * @brief Prints the help list, or the help of one command. Used by the HELP command.
-     * @param out   where to print
-     * @param admin true for the admin table, false for the user table
-     * @param cmd   command name, or 0 for the list of all commands
-     * @return #SHELL_RESPONSE_OK, or the code for `ERR:Unknown command` when @p cmd is
+     * @param out      where to print
+     * @param advanced true for the advanced table, false for the command table
+     * @param cmd      command name, or 0 for the list of all commands
+     * @return #SHELL_OK, or the code for `ERR:Unknown command` when @p cmd is
      *         not in the table; a handler returns it unchanged
      */
-    int8_t printHelp(Print &out, bool admin, char *cmd = 0);
+    int8_t printHelp(Print &out, bool advanced, char *cmd = 0);
 
     /**
      * @brief Reads pending input from all endpoints and runs a command when a line is complete.
@@ -169,34 +178,33 @@ public:
      */
     void tick(bool greedy = true);
     /**
-     * @brief Runs a command line and returns the handler's result. Prints no error text,
-     *        no line end and no prompt.
-     * @param command_line zero-terminated line; it is modified (arguments are cut in place)
-     * @param response     where the handler's output goes
-     * @return #SHELL_RESPONSE_OK or an error code; 126 when the command is unknown
-     */
-    int8_t call(byte *command_line, Print &response);
-    /**
      * @brief Runs a command line and writes a complete answer (output or `ERR:` text,
      *        line end, prompt) to @p out.
-     * @param command_line zero-terminated line; it is modified
+     * @param command_line zero-terminated line; it is modified (arguments are cut in place)
      * @param out          where the answer goes
      */
     void exec(byte *command_line, Print &out);
-    /** Same as exec(byte *, Print &) for a line in flash, e.g. `Shell.exec(F("VER"), Serial)`. At most #SHELL_MAX_REQUEST_LEN characters are used. */
+    /** Same as exec(byte *, Print &) for a line in flash, e.g. `Shell.exec(F("VER"), Serial)`. At most #SHELL_MAX_COMMAND_LEN characters are used. */
     void exec(const __FlashStringHelper *command_line, Print &out);
 
     /**
-     * @brief Reads pending input like tick() but does not run the command.
+     * @brief Reads pending input like tick() but does not run the command. Does not wait.
+     * @param greedy see tick()
      * @return the complete line when one has arrived (it stays valid until the next call), otherwise 0
      */
-    char *available(bool greedy);
-    /** Looks a command up by name, first in the user table, then in the admin table. 0 when not found. */
-    ShellCommandStruct *findCommandDefinition(char *command);
+    char *pollLine(bool greedy);
+    /** Looks a command up by name, first in the command table, then in the advanced table. 0 when not found. */
+    ShellCommand *findCommandDefinition(char *command);
     /** The handler of a command, or 0 when the command is not found. */
-    CommandHandlerFunc findCommandFunction(char *command);
+    ShellCommandHandler findCommandFunction(char *command);
     /** Used internally (the shell is its own Print for input and output). Not for sketches. */
     virtual size_t write(uint8_t c);
+    // Internal, not for sketches: the part of exec() that finds and runs the handler.
+    // Returns the handler's result (126 when the command is unknown) and prints no
+    // error text, no line end and no prompt. Public only for the tests.
+    /** @cond */
+    int8_t call(byte *command_line, Print &response);
+    /** @endcond */
 };
 
 /** The shell object used by sketches. */

@@ -27,9 +27,9 @@ SHELL_COMMAND_HANDLER(SUM, request, response, "Adds two integers. <a> <b>")
 {
     int16_t a, b;
     if (request.readInt(&a) <= 0 || request.readInt(&b) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print((int32_t)a + b);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 // An optional integer with its own range: LEVEL 101 is answered with an error.
@@ -37,9 +37,9 @@ SHELL_COMMAND_HANDLER(LEVEL, request, response, "Sets or prints the level. [<0..
 {
     static uint8_t level = 50;
     if (request.readInt(&level, 0, 100) < 0) // missing is fine: level keeps its value
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(level);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 // A hex number, at most FFFF here. readHex always gives a uint32_t.
@@ -47,10 +47,10 @@ SHELL_COMMAND_HANDLER(MASK, request, response, "Prints a hex number. <hex, up to
 {
     uint32_t mask;
     if (request.readHex(&mask, 0, 0xFFFF) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(F("0x"));
     response.print(mask, HEX);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 // A decimal number without floating point: with 3 decimal places 3.3 is read
@@ -59,10 +59,10 @@ SHELL_COMMAND_HANDLER(VOLT, request, response, "Reads a voltage. <volts, 0 to 5>
 {
     int32_t millivolts;
     if (request.readDecimal(3, &millivolts, 0, 5000) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(millivolts);
     response.print(F(" mV"));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 // One word out of a list, kept in flash. The words are numbered from 0, and
@@ -73,9 +73,9 @@ SHELL_COMMAND_HANDLER(COLOR, request, response, "Sets or prints the colour. [RED
 {
     static uint8_t color = 0;
     if (request.readEnum(&color, COLORS) < 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
-    ArgumentReader::printEnum(response, color, COLORS);
-    return SHELL_RESPONSE_OK;
+        return SHELL_ERR_BAD_ARGUMENT;
+    shellPrintEnum(response, color, COLORS);
+    return SHELL_OK;
 }
 
 // One word. The pointer goes into the shell's line buffer: use the text before
@@ -85,12 +85,12 @@ SHELL_COMMAND_HANDLER(TAG, request, response, "Prints a word in upper case and i
     char *word;
     int len = request.readString(&word, true); // true: convert to upper case
     if (len == 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(word);
     response.print(F(" ("));
     response.print(len);
     response.write(')');
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 // The rest of the line as one string.
@@ -98,12 +98,12 @@ SHELL_COMMAND_HANDLER(SAY, request, response, "Prints the text back. <text>")
 {
     char *text;
     if (request.readToEnd(&text) == 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(text);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(SUM),
     SHELL_COMMAND(LEVEL),
     SHELL_COMMAND(MASK),
@@ -112,7 +112,7 @@ DECLARE_SHELL_COMMANDS(commands){
     SHELL_COMMAND(TAG),
     SHELL_COMMAND(SAY),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

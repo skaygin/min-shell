@@ -8,7 +8,7 @@ Five small sketches that measure what MinShell costs in flash and RAM on an Ardu
 | `serial` | serial echo, no shell (the comparison point) |
 | `one` | shell core with one command (`MinShellCore.h`) |
 | `builtin` | plus HELP, RESET (`MinShell.h`) |
-| `full` | plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) |
+| `full` | plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) |
 
 `baseline.csv` holds the reference sizes in bytes: flash = `.text` + `.data`, RAM = `.data` + `.bss` (static RAM only; the stack is not counted).
 

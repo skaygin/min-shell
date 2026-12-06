@@ -14,15 +14,15 @@ SHELL_COMMAND_HANDLER(ADD, request, response, "Adds two numbers. <a> <b>")
 {
     int16_t a, b;
     if (request.readInt(&a) <= 0 || request.readInt(&b) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print((long)a + b);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(ADD),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {
@@ -76,7 +76,7 @@ toolchain. CI fails when any of these numbers changes without the table being up
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
 | Shell with one command (`MinShellCore.h`) | 2,960 | 307 | 3,314 | 307 |
 | plus HELP and RESET (`MinShell.h`) | 3,910 | 309 | 4,276 | 309 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) | 6,606 | 309 | 7,702 | 309 |
+| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,606 | 309 | 7,702 | 309 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -99,7 +99,7 @@ and ESP32 (see [ESP32 notes](#esp32-notes)).
 SHELL_COMMAND_HANDLER(NAME, request, response, "Summary sentence. <arg> [<optional arg>]")
 {
     // read arguments from request, print the result to response
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 ```
 
@@ -107,16 +107,16 @@ SHELL_COMMAND_HANDLER(NAME, request, response, "Summary sentence. <arg> [<option
 - `request` is an `ArgumentReader`, `response` is a `Print`. You choose both names.
 - The help text has two parts, split at the first full stop: the summary shown by `HELP`, and the
   syntax shown by `HELP NAME`.
-- The return value is `SHELL_RESPONSE_OK` (0) or an error code (see [Responses](#responses)).
+- The return value is `SHELL_OK` (0) or an error code (see [Responses](#responses)).
 
 Commands are listed in a table that stays in flash, and the table is given to `Shell.begin()`
 together with an optional prompt:
 
 ```cpp
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(NAME),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 ```
 
 In `setup()` call `Shell.begin(commands, F(">"))` first, then `Shell.addEndpoint(stream)` for each
@@ -155,17 +155,17 @@ SHELL_COMMAND_HANDLER(TONE, request, response, "Plays a tone. <pin> <Hz> [<secon
     uint16_t hz;
     int32_t ms = 500;                                   // default when <seconds> is missing
     if (request.readInt(&pin, 2, 13) <= 0)              // required, 2..13
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (request.readInt(&hz, 31, 20000) <= 0)           // required
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (request.readDecimal(3, &ms, 1, 60000) < 0)      // optional: "1.5" gives 1500
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     tone(pin, hz, ms);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 ```
 
-`ArgumentReader::printEnum(response, index, options)` prints the word for an index, so the same
+`shellPrintEnum(response, index, options)` prints the word for an index, so the same
 option string serves for reading and for printing.
 
 Things to know:
@@ -190,13 +190,13 @@ output easy to read for a person and easy to check for a program.
 
 | Return value | Answer |
 |---|---|
-| `SHELL_RESPONSE_OK` (0) | no error text |
-| `SHELL_RESPONSE_ERR_BAD_ARGUMENT` (1) | `ERR:Bad or missing argument` |
-| `SHELL_RESPONSE_ERR_TIMEOUT` (2) | `ERR:Operation timed out` |
-| `SHELL_RESPONSE_ERR_ILLEGAL_STATE` (3) | `ERR:Illegal state` |
-| `SHELL_RESPONSE_ERR_IO_ERROR` (4) | `ERR:I/O error` |
-| `SHELL_RESPONSE_ERR_COMMUNICATION_FAULT` (5) | `ERR:Communication fault` |
-| `SHELL_RESPONSE_ERR_ILLEGAL_OPERATION` (6) | `ERR:Illegal operation` |
+| `SHELL_OK` (0) | no error text |
+| `SHELL_ERR_BAD_ARGUMENT` (1) | `ERR:Bad or missing argument` |
+| `SHELL_ERR_TIMEOUT` (2) | `ERR:Operation timed out` |
+| `SHELL_ERR_ILLEGAL_STATE` (3) | `ERR:Illegal state` |
+| `SHELL_ERR_IO` (4) | `ERR:I/O error` |
+| `SHELL_ERR_COMMUNICATION` (5) | `ERR:Communication fault` |
+| `SHELL_ERR_ILLEGAL_OPERATION` (6) | `ERR:Illegal operation` |
 | any negative number, e.g. `-3` | `ERR:Custom-Error-3` |
 
 The shell itself answers `ERR:Unknown command` and `ERR:Command too long`. An empty line is not
@@ -212,7 +212,7 @@ of its own in use.
 ## Built-in commands
 
 Add the ones you want to your table. `MinShell.h` declares HELP and RESET; include
-`MinShellCmd.h` as well for the others. `MinShellCore.h` gives the shell without any of them.
+`MinShellCommands.h` as well for the others. `MinShellCore.h` gives the shell without any of them.
 
 | Command | Does | Answer |
 |---|---|---|
@@ -230,8 +230,10 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
 [examples/BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) is a sketch with all of them.
 
-A second table can be set with `Shell.setAdminCommands(table)` and removed again with
-`Shell.setAdminCommands(0)`; `HELP -a` lists it. Together with `Shell.setUserCommands(table)` this
+`Shell.setCommands(table)` replaces the command table at run time. A second table, the advanced
+commands, can be set with `Shell.setAdvancedCommands(table)` and removed again with
+`Shell.setAdvancedCommands(0)`; its commands run like the others, but `HELP` does not list them,
+only `HELP -a` does. The shell checks nothing itself: the sketch decides when a table is set. This
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
 [examples/Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) shows one, and
@@ -290,9 +292,9 @@ Things to know:
 
 | Flag | Default | Meaning |
 |---|---:|---|
-| `SHELL_MAX_REQUEST_LEN` | 80 | longest line in characters, command name included; one byte of RAM each |
+| `SHELL_MAX_COMMAND_LEN` | 80 | longest command line in characters, command name and arguments included; one byte of RAM each. The answer has no length limit |
 | `SHELL_MAX_ENDPOINTS` | 4 | number of streams; one pointer of RAM each |
-| `SHELL_HELP_ALIGN_MAX_COMMAND_LEN` | 9 | width of the name column in `HELP` |
+| `SHELL_HELP_NAME_WIDTH` | 9 | width of the name column in `HELP` |
 | `SHELL_BACKSPACE_CHAR` | 8 | the character that deletes the last one; 0 switches it off |
 
 A longer line is answered with `ERR:Command too long` and not run. With the default, the longest
@@ -302,7 +304,7 @@ number or enum argument is still limited to 127 characters.
 The flags must be set for the whole build, for example in PlatformIO:
 
 ```ini
-build_flags = -D SHELL_MAX_REQUEST_LEN=40
+build_flags = -D SHELL_MAX_COMMAND_LEN=40
 ```
 
 A `#define` in the sketch has no effect, because the library is compiled separately. The Arduino
@@ -318,7 +320,7 @@ SHELL_COMMAND_HANDLER(FREEMEM, request, response, "Prints the free RAM in bytes.
     extern int __heap_start, *__brkval;
     int top; // a local variable: its address is the top of the stack
     response.print((int)&top - (__brkval ? (int)__brkval : (int)&__heap_start));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 ```
 

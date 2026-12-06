@@ -27,12 +27,12 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
 {
     int16_t pin;
     if (request.readInt(&pin) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     uint8_t value;
     PGM_P options = PSTR("LOW|HIGH|INPUT|OUTPUT|PULLUP");
     int8_t ret = request.readEnum(&value, options);
     if (ret < 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (ret)
     {
         if (value < 2) // low,high
@@ -45,7 +45,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
         value = digitalRead(pin);
     response.print(pin);
     response.write(' ');
-    ArgumentReader::printEnum(response, value, options);
+    shellPrintEnum(response, value, options);
     return 0;
 }
 
@@ -53,11 +53,11 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
 {
     int16_t pin;
     if (request.readInt(&pin) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     int16_t value;
     int8_t ret = request.readInt(&value);
     if (ret < 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (!ret)
         value = analogRead(pin);
     else

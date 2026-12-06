@@ -37,19 +37,19 @@ SHELL_COMMAND_HANDLER(SCAN, request, response, "Lists the I2C addresses that ans
             response.write(' ');
         }
     }
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 SHELL_COMMAND_HANDLER(REG, request, response, "Reads or writes a chip register. <addr> <reg> [<value>]")
 {
     uint8_t addr, reg, value;
     if (request.readInt(&addr, 0, 127) <= 0) // required, 7-bit address
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (request.readInt(&reg) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     int8_t got = request.readInt(&value); // optional: missing means read
     if (got < 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
 
     Wire.beginTransmission(addr);
     Wire.write(reg);
@@ -57,22 +57,22 @@ SHELL_COMMAND_HANDLER(REG, request, response, "Reads or writes a chip register. 
         Wire.write(value);
     // a read keeps the bus (no stop) between the register number and the data
     if (Wire.endTransmission(got > 0) != 0)
-        return SHELL_RESPONSE_ERR_COMMUNICATION_FAULT; // prints "ERR:Communication fault"
+        return SHELL_ERR_COMMUNICATION; // prints "ERR:Communication fault"
     if (got == 0)
     {
         if (Wire.requestFrom((int)addr, 1) != 1)
-            return SHELL_RESPONSE_ERR_COMMUNICATION_FAULT;
+            return SHELL_ERR_COMMUNICATION;
         value = Wire.read();
     }
     printHexByte(response, value);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(SCAN),
     SHELL_COMMAND(REG),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {
