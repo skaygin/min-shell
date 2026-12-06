@@ -4,7 +4,7 @@ A command shell for Arduino firmware that is built to stay small. You write one 
 command; MinShell reads lines from the serial port (or any other `Stream`), parses the arguments
 and prints the answer in a fixed format.
 
-On an Arduino Uno the shell with one command adds about 1.8 KB of flash and 143 bytes of RAM to a
+On an Arduino Uno the shell with one command adds about 1.5 KB of flash and 123 bytes of RAM to a
 sketch that already uses `Serial`. It uses no heap.
 
 ```cpp
@@ -60,10 +60,10 @@ the transcript above is what a terminal with local echo shows.
 - **A command line in a finished product**, for service, production test or configuration.
 - **Trying things out.** A function becomes callable from the serial monitor in a few lines.
 - **Bringing up a new chip.** Expose register reads and writes as commands and explore the chip
-  by hand before writing a driver. See [examples/I2CRegisters](https://github.com/skaygin/min-shell/blob/main/examples/I2CRegisters/I2CRegisters.ino).
+  by hand before writing a driver. See [examples/Applications/I2CRegisters](https://github.com/skaygin/min-shell/blob/main/examples/Applications/I2CRegisters/I2CRegisters.ino).
 - **More than one port.** The same commands work on every `Stream` you add: USB serial today, a
   Bluetooth serial module tomorrow, with one more line of code. See
-  [examples/TwoEndpoints](https://github.com/skaygin/min-shell/blob/main/examples/TwoEndpoints/TwoEndpoints.ino).
+  [examples/Advanced/TwoEndpoints](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/TwoEndpoints/TwoEndpoints.ino).
 
 ## Footprint
 
@@ -74,9 +74,9 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 3,260 | 327 | 3,632 | 327 |
-| plus HELP and RESET (`MinShell.h`) | 4,182 | 329 | 4,568 | 329 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) | 6,878 | 329 | 7,998 | 329 |
+| Shell with one command (`MinShellCore.h`) | 2,960 | 307 | 3,314 | 307 |
+| plus HELP and RESET (`MinShell.h`) | 3,910 | 309 | 4,276 | 309 |
+| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCmd.h`) | 6,606 | 309 | 7,702 | 309 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -234,12 +234,12 @@ A second table can be set with `Shell.setAdminCommands(table)` and removed again
 `Shell.setAdminCommands(0)`; `HELP -a` lists it. Together with `Shell.setUserCommands(table)` this
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
-[examples/Login](https://github.com/skaygin/min-shell/blob/main/examples/Login/Login.ino) shows one, and
-[examples/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/ServiceMode/ServiceMode.ino) enables service commands with a
+[examples/Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) shows one, and
+[examples/Applications/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ServiceMode/ServiceMode.ino) enables service commands with a
 jumper at start-up.
 
 A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. See
-[examples/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/ScriptedStartup/ScriptedStartup.ino).
+[examples/Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino).
 
 ## Several endpoints
 
@@ -257,34 +257,34 @@ To keep RAM use low, all endpoints share one line buffer and one set of command 
 
 ## Framing
 
-How a command line and its answer are packed on the wire is the job of the framing. The default
-is the one described above, made for a person at a terminal: a line ends with a carriage return,
-the answer ends with CR LF and the prompt.
+The shell is made for a person at a terminal. What goes over the wire is fixed:
 
-For a program on the other end you can install a framing of your own, for example frames with a
-start character and a checksum. Derive a class from `ShellFraming`:
+- a received CR runs the line, and LF is ignored;
+- a received NUL (character 0) empties the line collected so far;
+- every answer ends with CR LF, followed by the prompt when there is one;
+- after each answer the shell calls `flush()` on the endpoint the line came from.
 
-| Method | Called | Job |
-|---|---|---|
-| `receive(in, c)` | for every received character | write the characters of the command line to `in`; return `SHELL_FRAME_RECEIVED` when the line is complete, `SHELL_BAD_FRAME_RECEIVED` for a damaged frame (answered with `ERR:Bad frame`), otherwise `SHELL_FRAME_NOT_RECEIVED` |
-| `beginSend(out)` | before an answer | send a header |
-| `send(out, c)` | for every character of the answer | forward it, update a checksum |
-| `endSend(out)` | after an answer | send checksum, trailer, line end |
+A program on the other end may want more, for example frames with a start character and a
+checksum. The library has no framing interface for that, so that sketches which do not need one
+do not pay for it. Because any `Stream` can be an endpoint, a framing is a small `Stream` of your
+own between the port and the shell:
 
-Only `receive` must be written; the others have defaults that add nothing. Install the framing
-with `Shell.setFraming(&myFraming)`; `Shell.setFraming(0)` brings the default back. The commands
-do not change. [examples/Framing](https://github.com/skaygin/min-shell/blob/main/examples/Framing/Framing.ino) has a
-complete framing with a checksum, switched on and off by a command.
+- its `read()` takes the frame apart and hands the shell the command line and a CR, or a NUL
+  when the frame is damaged;
+- its `write()` and `flush()` pack the answer: `flush()` marks the end of the answer.
+
+[examples/Advanced/Framing](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Framing/Framing.ino) has a
+complete one, about 100 lines, with a checksum and a command that switches it on and off. The
+commands do not change.
 
 Things to know:
 
-- One framing serves all endpoints.
-- A new framing takes effect after the next answer. Called from a command, that is the answer to
-  this command, which still goes out in the old framing. Called in `setup()`, the first command
-  is still read and answered in the default framing.
-- A framing object costs RAM only for its own members and is not linked when you do not use one.
-- The answer of `Shell.exec(line, Serial)`, called by the sketch itself, is not passed through
-  `send()`.
+- The wrapper belongs to one endpoint. Another endpoint can stay plain text.
+- Start the shell without a prompt, or the prompt becomes part of every frame.
+- The shell keeps 7 bits of each received character and treats backspace, NUL, CR and LF as
+  described above, so a frame carries a text command line, not arbitrary bytes.
+- After `Shell.exec(line, stream)`, called by the sketch itself, the shell does not call
+  `flush()`; call it yourself when the stream is such a wrapper.
 
 ## Limits and build flags
 

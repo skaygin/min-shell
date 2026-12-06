@@ -29,14 +29,12 @@ SOFTWARE.
 const int8_t SHELL_RESPONSE_ERR_UNKNOWN_ERROR = 127;
 const int8_t SHELL_RESPONSE_ERR_BAD_COMMAND = 126;
 const int8_t SHELL_RESPONSE_ERR_COMMAND_TOO_LONG = 125;
-const int8_t SHELL_RESPONSE_ERR_BAD_FRAME = 124;
 // remember to increment count if new system commands are defined
-#define SHELL_RESPONSE_SYSTEM_ERROR_COUNT 4
+#define SHELL_RESPONSE_SYSTEM_ERROR_COUNT 3
 
 const char PSTR_SHELL_RESPONSE_ERR_UNKNOWN_ERROR[] PROGMEM = "Unknown error";
 const char PSTR_SHELL_RESPONSE_ERR_BAD_COMMAND[] PROGMEM = "Unknown command";
 const char PSTR_SHELL_RESPONSE_ERR_COMMAND_TOO_LONG[] PROGMEM = "Command too long";
-const char PSTR_SHELL_RESPONSE_ERR_BAD_FRAME[] PROGMEM = "Bad frame";
 
 // THIS ORDER IS IMPORTANT, MUST FOLLOW THE ORDER IN CORRESPONDING DEFINITIONS
 const char *const system_error_strings[SHELL_RESPONSE_SYSTEM_ERROR_COUNT] PROGMEM =
@@ -44,10 +42,7 @@ const char *const system_error_strings[SHELL_RESPONSE_SYSTEM_ERROR_COUNT] PROGME
         PSTR_SHELL_RESPONSE_ERR_UNKNOWN_ERROR,
         PSTR_SHELL_RESPONSE_ERR_BAD_COMMAND,
         PSTR_SHELL_RESPONSE_ERR_COMMAND_TOO_LONG,
-        PSTR_SHELL_RESPONSE_ERR_BAD_FRAME,
 };
-
-//*************** Framing **************
 
 // ShellController inherits Print to optimize RAM space, has the following operation modes
 const uint8_t PRINTMODE_IGNORE = 0;     // Ignores writes
@@ -58,29 +53,6 @@ const uint8_t PRINTMODE_RESPONDING = 2; // Forwarded to requesting stream (CLI)
 const char CR = 13;
 const char LF = 10;
 
-void ShellController::DefaultFraming::begin(const __FlashStringHelper *prompt)
-{
-  prompt_ = prompt;
-}
-
-void ShellController::DefaultFraming::endSend(Print *out)
-{
-  out->println();
-  if (prompt_)
-    out->print(prompt_);
-}
-
-int8_t ShellController::DefaultFraming::receive(Print *in, char c)
-{
-  // Supports both newlines of platformio (CRLF) and putty(CR)
-  if (c == CR)
-    return 1;
-  if (c != LF) // LF ignored
-  {
-    in->write(c & 0x7f);
-  }
-  return 0;
-}
 
 //******************* ShellController Implementation ****************************
 
@@ -95,15 +67,13 @@ ShellController::ShellController()
 {
   user_command_start_P_ = 0;
   admin_command_start_P_ = 0;
-  framing_layer_ = &default_cmd_framing_;
-  pending_framing_ = 0;
   print_mode_ = PRINTMODE_IGNORE;
   memset(endpoints_, 0, sizeof(endpoints_));
 }
 
 void ShellController::begin(const ShellCommandStruct user_commands[], const __FlashStringHelper *prompt)
 {
-  default_cmd_framing_.begin(prompt);
+  prompt_ = prompt;
   request_buf_ptr_ = &request_buf_[0];
   setUserCommands(user_commands);
 }
@@ -116,11 +86,6 @@ void ShellController::setUserCommands(const ShellCommandStruct user_commands[])
 void ShellController::setAdminCommands(const ShellCommandStruct admin_commands[])
 {
   admin_command_start_P_ = (PGM_P)admin_commands;
-}
-
-void ShellController::setFraming(ShellFraming *framing)
-{
-  this->pending_framing_ = framing ? framing : &default_cmd_framing_;
 }
 
 void ShellController::addEndpoint(Stream &stream)
@@ -183,7 +148,7 @@ size_t ShellController::write(uint8_t c)
   else if (print_mode_ == PRINTMODE_RESPONDING)
   {
     if (requesting_endpoint_)
-      framing_layer_->send(requesting_endpoint_, c);
+      requesting_endpoint_->write(c);
   }
   return 1;
 }
@@ -282,11 +247,10 @@ void ShellController::printError_(Print &out, int8_t errorcode)
     out.print(errorcode);
 }
 
-void ShellController::beginResponse_(Print *out)
+void ShellController::beginResponse_(Print *)
 {
   context_ = this;
   print_mode_ = PRINTMODE_RESPONDING;
-  framing_layer_->beginSend(out); //&_response_out
 }
 
 void ShellController::endResponse_(Print *out, int8_t error_code)
@@ -294,17 +258,14 @@ void ShellController::endResponse_(Print *out, int8_t error_code)
   if (error_code)
     printError_(*out, error_code);
   request_buf_ptr_ = &request_buf_[0];
-  framing_layer_->endSend(out); //&_response_out
+  out->println();
+  if (prompt_)
+    out->print(prompt_);
   if (requesting_endpoint_)
     requesting_endpoint_->flush(); // flush after command is executed, useful for buffered streams
   requesting_endpoint_ = 0;
   context_ = 0;
   print_mode_ = PRINTMODE_IGNORE;
-  if (pending_framing_)
-  {
-    framing_layer_ = pending_framing_;
-    pending_framing_ = 0;
-  }
 }
 
 ShellCommandStruct *ShellController::findCommandDefinition(char *command)
@@ -373,16 +334,16 @@ char *ShellController::available(bool greedy)
     while (s->available())
     {
       char c = s->read();
-      int8_t rcvres = framing_layer_->receive(this, c);
-      if (rcvres)
+      if (c != CR)
+      {
+        if (c != LF) // LF ignored
+          write(c & 0x7f);
+      }
+      else
       {
         requesting_endpoint_ = s;
         int8_t errcode = 0;
-        if (rcvres < 0)
-        {
-          errcode = SHELL_RESPONSE_ERR_BAD_FRAME;
-        }
-        else if ((request_buf_ptr_ - bufstart) > SHELL_MAX_REQUEST_LEN)
+        if ((request_buf_ptr_ - bufstart) > SHELL_MAX_REQUEST_LEN)
         {
           errcode = SHELL_RESPONSE_ERR_COMMAND_TOO_LONG;
         }

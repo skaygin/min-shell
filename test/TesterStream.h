@@ -45,6 +45,14 @@ public:
         }
     }
 
+    // one character, also NUL, which input() cannot carry
+    void inputChar(char c)
+    {
+        *(inhead++) = c;
+        if ((int)(inhead - &inbuf[0]) >= INBUFSIZE)
+            inhead = &inbuf[0];
+    }
+
     void execute(const __FlashStringHelper *txt, bool tick = true)
     {
         input(txt);
@@ -63,7 +71,8 @@ public:
         responsebuf[responselen] = 0;
         return ret;
     }
-    virtual void flush(){};
+    uint8_t flushcount = 0; // number of flush() calls: the shell flushes after each answer
+    virtual void flush() { flushcount++; }
 
     virtual int available()
     {

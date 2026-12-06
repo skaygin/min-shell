@@ -26,7 +26,6 @@ SOFTWARE.
 
 #include <Arduino.h>
 #include "ShellCommon.h"
-#include "ShellFraming.h"
 
 /**
  * @file ShellController.h
@@ -97,26 +96,19 @@ const char *const response_error_strings[SHELL_RESPONSE_ERROR_COUNT] PROGMEM =
  * @endcode
  *
  * Uses no heap. All endpoints share one line buffer and one set of command tables.
+ *
+ * What goes over the wire is fixed, so that a program, or a Stream of your own placed
+ * between the port and the shell (see the Framing example), can rely on it:
+ * - A received CR runs the line. LF is ignored.
+ * - A received NUL (0) empties the line collected so far.
+ * - Every answer ends with CR LF, followed by the prompt when there is one.
+ * - After each answer the shell calls `flush()` on the endpoint the line came from.
  */
 class ShellController : public Print
 {
 private:
-    // Default framing: one command per line, optional prompt after each response
-    class DefaultFraming : public ShellFraming
-    {
-    private:
-        const __FlashStringHelper *prompt_;
-
-    public:
-        void begin(const __FlashStringHelper *prompt);
-        virtual void endSend(Print *out);
-        virtual int8_t receive(Print *in, char c);
-    };
-
     uint8_t print_mode_; // share this instance of ShellController as Print for RAM optimization
-    ShellFraming *framing_layer_;
-    DefaultFraming default_cmd_framing_; // member object, not heap: the library uses no heap
-    ShellFraming *pending_framing_;
+    const __FlashStringHelper *prompt_;
     ArgumentReader request_;
     Stream *endpoints_[SHELL_MAX_ENDPOINTS];
     Stream *requesting_endpoint_;
@@ -203,11 +195,6 @@ public:
     ShellCommandStruct *findCommandDefinition(char *command);
     /** The handler of a command, or 0 when the command is not found. */
     CommandHandlerFunc findCommandFunction(char *command);
-    /**
-     * @brief Replaces the line framing for all endpoints. Takes effect after the answer
-     *        to the running command. 0 restores the default (a line ends with CR).
-     */
-    void setFraming(ShellFraming *framing);
     /** Used internally (the shell is its own Print for input and output). Not for sketches. */
     virtual size_t write(uint8_t c);
 };

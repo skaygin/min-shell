@@ -25,10 +25,12 @@ SOFTWARE.
 #include <unity.h>
 #include <MinShell.h>
 #include "../TesterPrint.h"
+#include "../TesterStream.h"
 #include <shell/Int32Parser.h>
 
 ArgumentReader arg;
 TesterPrint testout;
+TesterStream tester;
 
 #define handler(C, HSTR) SHELL_COMMAND_HANDLER(C, request, response, HSTR)
 
@@ -421,6 +423,34 @@ void test_help_unknown_command(void)
     TEST_ASSERT_EQUAL_STRING("ERR:Unknown error\r\n~", testout.getPrinted());
 }
 
+void test_line_protocol(void)
+{
+    // what an endpoint sees on the wire; a Stream placed between the port and the shell
+    // (examples: Framing) relies on it
+    Shell.addEndpoint(tester);
+    // CR runs the line; the answer ends with CR LF and the prompt; flush() follows
+    tester.execute(F("VER\r"));
+    TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_UINT8(1, tester.flushcount);
+    // LF is ignored: before, inside and after a line
+    tester.execute(F("\nV\nER\r\n"));
+    TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_UINT8(2, tester.flushcount);
+    // NUL empties the line collected so far
+    tester.input(F("XYZ"));
+    tester.inputChar(0);
+    tester.execute(F("VER\r"));
+    TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
+    // an error is answered in the same way
+    tester.execute(F("XYZ\r"));
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_UINT8(4, tester.flushcount);
+    // an empty line is answered with the line end and the prompt
+    tester.execute(F("\r"));
+    TEST_ASSERT_EQUAL_STRING("\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_UINT8(5, tester.flushcount);
+}
+
 void test_shell(void)
 {
     // TEST_ASSERT_EQUAL_INT8(0, Shell.call("ver", testout));
@@ -442,6 +472,7 @@ int main()
     RUN_TEST(test_read_long_token);
     RUN_TEST(test_read_hex);
     RUN_TEST(test_help_unknown_command);
+    RUN_TEST(test_line_protocol);
     RUN_TEST(test_shell);
     UNITY_END();
 

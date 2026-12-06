@@ -72,3 +72,12 @@ of the library and is excluded from the PlatformIO package.
 
 CR ends a line and LF is ignored, so CR and CR LF both work without the shell having to remember
 the previous character. A terminal that sends LF only must be set to send CR.
+
+## No framing interface in the library
+
+The library had an interface for packing lines and answers into frames (`ShellFraming`). Every
+sketch paid about 300 bytes of flash and 20 bytes of RAM for it on an Uno, and few need it. A
+framing is now a `Stream` in the sketch, placed between the port and the shell; the Framing
+example has one, at the same size as before. For this the wire behaviour of the shell is fixed
+and tested: CR runs a line, LF is ignored, NUL empties the line, an answer ends with CR LF and
+the prompt, and `flush()` is called on the endpoint after each answer.
