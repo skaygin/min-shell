@@ -126,7 +126,14 @@ private:
     PGM_P commands_P_;
     PGM_P advanced_commands_P_;
     byte request_buf_[SHELL_MAX_COMMAND_LEN + 1]; //+1 for null termination
-    byte *request_buf_ptr_;
+    // Characters received for the current line, also those past the end of the buffer
+    // (so that backspace works on a long line). It stops at its largest value, and a
+    // line that got there stays too long.
+#if SHELL_MAX_COMMAND_LEN < 255
+    uint8_t request_len_;
+#else
+    uint16_t request_len_;
+#endif
     static ShellCommand *findCommandStruct_P_(PGM_P command_start_P, char *cmd);
     static ShellCommandHandler getFunctionByCommandStruct_P_(ShellCommand *);
     static int8_t printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
@@ -137,10 +144,9 @@ private:
 public:
     /** The shell that is running a command at this moment, or 0 outside a handler. */
     static ShellController *context();
-    // The constructor does not set every member: the library is used through the global
-    // Shell, whose static storage starts zeroed. Call begin() before any other method;
-    // another instance must also call begin() first (saves flash, see CLAUDE.md).
-    ShellController();
+    // There is no constructor, to save flash: the library is used through the global
+    // Shell, whose static storage starts zeroed. Another instance must be global or
+    // static too.
     /**
      * @brief Sets the command table and the prompt. Call it first, before any other method.
      * @param commands table made with #SHELL_COMMANDS
