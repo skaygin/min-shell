@@ -82,6 +82,9 @@ jobs:
       # needs a second serial port, which an Uno does not have
       - name: Example TwoEndpoints (Mega)
         run: pio ci examples/Advanced/TwoEndpoints --lib src --board megaatmega2560
+      # needs the Arduino Ethernet library (W5100, W5200 or W5500 shield)
+      - name: Example Telnet (Uno)
+        run: pio ci examples/Advanced/Telnet --lib src --board uno --project-option "lib_deps=arduino-libraries/Ethernet@2.0.2"
       - name: Build footprint sketches
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv
@@ -109,7 +112,7 @@ jobs:
         run: pio run -e esp32dev
       - name: Examples (ESP32, core 3)
         run: |
-          for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing Advanced/Formatter; do
+          for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ServiceMode Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing Advanced/Formatter Advanced/Telnet; do
             pio ci "examples/$ex" --lib src --board esp32dev \
               --project-option "platform=platformio/espressif32@8.0.0"
           done
