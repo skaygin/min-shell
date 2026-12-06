@@ -41,10 +41,10 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
 {
     int16_t address;
     if (request.readInt(&address) <= 0 || address < 0 || address >= SHELL_EEPROM_SIZE)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     int16_t count = 256;
     if (request.readInt(&count) < 0 || count <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     while (count-- && address < SHELL_EEPROM_SIZE)
     {
         uint8_t value = EEPROM.read(address++);
@@ -72,7 +72,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
 {
     int16_t address;
     if (request.readInt(&address) <= 0 || address < 0 || address >= SHELL_EEPROM_SIZE)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     char *hexstr;
     char *data = 0;
     int16_t end = address;
@@ -80,16 +80,16 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
     while ((len = request.readString(&hexstr, true)))
     {
         if (len & 1)
-            return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+            return SHELL_ERR_BAD_ARGUMENT;
         if (!data)
             data = hexstr;
         for (char *p = hexstr; *p; p++)
             if (hexDigit(*p) > 15)
-                return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+                return SHELL_ERR_BAD_ARGUMENT;
         end += len / 2;
     }
     if (!data || end > SHELL_EEPROM_SIZE)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     while (address < end)
     {
         while (!*data) // separators between the strings are now 0
@@ -99,7 +99,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
     }
 #ifdef ARDUINO_ARCH_ESP32
     if (!EEPROM.commit()) // nothing reaches the flash before commit()
-        return SHELL_RESPONSE_ERR_IO_ERROR;
+        return SHELL_ERR_IO;
 #endif
     return 0;
 }

@@ -41,5 +41,5 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(RESET, request, response)
 #elif defined(ARDUINO_ARCH_ESP32)
     ESP.restart();
 #endif
-    return SHELL_RESPONSE_ERR_ILLEGAL_OPERATION; // should never come here
+    return SHELL_ERR_ILLEGAL_OPERATION; // should never come here
 }

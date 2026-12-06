@@ -11,7 +11,18 @@ but was never released to a registry.
 ### Changed
 
 - Renamed to **MinShell**. The headers are `MinShell.h` (shell, HELP, RESET), `MinShellCore.h`
-  (shell only) and `MinShellCmd.h` (PIN, APIN, EEREAD, EEWRITE).
+  (shell only) and `MinShellCommands.h` (PIN, APIN, EEREAD, EEWRITE).
+- Public names, compared with ArduinoShell 0.8.0: every macro starts with `SHELL_`
+  (`SHELL_COMMAND_HANDLER`, `SHELL_COMMANDS(name)`, `SHELL_COMMANDS_END`); the return codes are
+  `SHELL_OK` and `SHELL_ERR_*` (`SHELL_ERR_BAD_ARGUMENT`, `SHELL_ERR_TIMEOUT`,
+  `SHELL_ERR_ILLEGAL_STATE`, `SHELL_ERR_IO`, `SHELL_ERR_COMMUNICATION`,
+  `SHELL_ERR_ILLEGAL_OPERATION`); the types are `ShellCommand` and `ShellCommandHandler`;
+  `getRequestingEndpoint()` is `requestingEndpoint()`; the build flag for the HELP name column
+  is `SHELL_HELP_NAME_WIDTH`; `setUserCommands()` is `setCommands()` and `setAdminCommands()` is
+  `setAdvancedCommands()` (`HELP -a` is unchanged); `ArgumentReader::printEnum()` is the function
+  `shellPrintEnum()`; `Shell.available(greedy)` is `Shell.pollLine(greedy)`; the build flag
+  `SHELL_MAX_REQUEST_LEN` is `SHELL_MAX_COMMAND_LEN` (a build that still sets the old name stops
+  with an error).
 - The repository has the standard Arduino library layout: sources in `src/`, sketches in `examples/`.
 - The library uses no heap. On an Uno this saves about 620 bytes of flash and 7 bytes of RAM in a
   sketch that does not use `malloc` itself.
@@ -28,6 +39,8 @@ but was never released to a registry.
 
 ### Removed
 
+- `Shell.call()` from the public API. `Shell.exec()` is the way to run a command line from the
+  sketch.
 - The built-in `FREEMEM` command. The README shows how to write it as a command of your own.
 - The integer prefixes `0b` (binary) and `0o` (octal). Integers are decimal or, with `0x`, hex.
 - The framing interface (`ShellFraming`, `Shell.setFraming()`, `ERR:Bad frame`). A framing is now

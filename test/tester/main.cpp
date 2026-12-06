@@ -28,7 +28,7 @@ SOFTWARE.
 #include <Arduino.h>
 
 #include <MinShell.h>
-#include <MinShellCmd.h>
+#include <MinShellCommands.h>
 #ifdef ARDUINO_ARCH_ESP32
 #include <EEPROM.h>
 #endif
@@ -37,7 +37,7 @@ SHELL_COMMAND_HANDLER(BYTE, request, response, "Conversion for uint8. <value>")
 {
     uint8_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -46,7 +46,7 @@ SHELL_COMMAND_HANDLER(SBYTE, request, response, "Conversion for int8. <value>")
 {
     int8_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -55,7 +55,7 @@ SHELL_COMMAND_HANDLER(WORD, request, response, "Conversion for uint16. <value>")
 {
     uint16_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -64,7 +64,7 @@ SHELL_COMMAND_HANDLER(SHORT, request, response, "Conversion for int16. <value>")
 {
     int16_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -73,7 +73,7 @@ SHELL_COMMAND_HANDLER(LONG, request, response, "Conversion for int32. <value>")
 {
     int32_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -82,7 +82,7 @@ SHELL_COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>"
 {
     uint32_t v;
     if (request.readInt(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -91,7 +91,7 @@ SHELL_COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
 {
     int32_t v;
     if (request.readDecimal(2, &v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -100,7 +100,7 @@ SHELL_COMMAND_HANDLER(HEX, request, response, "Conversion for hexadecimal. <valu
 {
     uint32_t v;
     if (request.readHex(&v) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;
 }
@@ -114,7 +114,7 @@ SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
     return 0;
 }
 
-DECLARE_SHELL_COMMANDS(user_commands){
+SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(PIN),
     SHELL_COMMAND(APIN),
@@ -131,30 +131,30 @@ DECLARE_SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(RESET),
     SHELL_COMMAND(LOGOUT),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
-DECLARE_SHELL_COMMANDS(login_commands){
+SHELL_COMMANDS(login_commands){
     SHELL_COMMAND(LOGIN),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
-DECLARE_SHELL_COMMANDS(admin_commands){
+SHELL_COMMANDS(advanced_commands){
     SHELL_COMMAND(EEREAD),
     SHELL_COMMAND(EEWRITE),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(LOGIN, request, response)
 {
-    Shell.setUserCommands(user_commands);
-    Shell.setAdminCommands(admin_commands);
+    Shell.setCommands(user_commands);
+    Shell.setAdvancedCommands(advanced_commands);
     response.print(F("User commands are available."));
     return 0;
 }
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(LOGOUT, request, response)
 {
-    Shell.setUserCommands(login_commands);
-    Shell.setAdminCommands(0);
+    Shell.setCommands(login_commands);
+    Shell.setAdvancedCommands(0);
     response.print(F("Logged out."));
     return 0;
 }

@@ -3,8 +3,8 @@
 
   The library brings a few commands of its own. A command costs flash only when
   it is in a table, so list the ones you want and leave the others out.
-    MinShell.h      HELP, RESET
-    MinShellCmd.h   PIN, APIN, EEREAD, EEWRITE
+    MinShell.h           HELP, RESET
+    MinShellCommands.h   PIN, APIN, EEREAD, EEWRITE
 
   Open the serial monitor at 9600 baud with line ending "Carriage return" or
   "Both NL & CR" and type:
@@ -27,16 +27,16 @@
 #include <EEPROM.h> // for EEPROM.begin() in setup()
 #endif
 #include <MinShell.h>
-#include <MinShellCmd.h>
+#include <MinShellCommands.h>
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(PIN),
     SHELL_COMMAND(APIN),
     SHELL_COMMAND(EEREAD),
     SHELL_COMMAND(EEWRITE),
     SHELL_COMMAND(RESET),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

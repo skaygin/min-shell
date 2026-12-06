@@ -3,12 +3,8 @@
 
   A command does not have to come from a port. The sketch can run a command
   line too, so start-up settings and a push button use the same code as the
-  serial monitor:
-    Shell.exec(line, out)   runs the line and writes the complete answer to
-                            out: the output or the ERR: text, a line end and
-                            the prompt
-    Shell.call(line, out)   runs the line, writes only the command's own
-                            output and returns its result code
+  serial monitor. Shell.exec(line, out) runs the line and writes the complete
+  answer to out: the output or the ERR: text, a line end and the prompt.
 
   The shell prints nothing at start-up by itself, not even a prompt. This
   sketch prints a welcome message and the first prompt by running its VER
@@ -40,17 +36,17 @@ const char STATES[] PROGMEM = "OFF|ON";
 SHELL_COMMAND_HANDLER(VER, request, response, "Prints the version.")
 {
     response.print(F("Scripted start-up 1.0"));
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
 SHELL_COMMAND_HANDLER(LED, request, response, "Switches the built-in LED. <ON|OFF>")
 {
     uint8_t on;
     if (request.readEnum(&on, STATES) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
-    ArgumentReader::printEnum(response, on, STATES);
-    return SHELL_RESPONSE_OK;
+    shellPrintEnum(response, on, STATES);
+    return SHELL_OK;
 }
 
 // Leaves the LED off.
@@ -58,7 +54,7 @@ SHELL_COMMAND_HANDLER(BLINK, request, response, "Blinks the built-in LED. <count
 {
     uint8_t count;
     if (request.readInt(&count, 1, 20) <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     for (uint8_t i = 0; i < count; i++)
     {
         digitalWrite(LED_BUILTIN, HIGH);
@@ -67,15 +63,15 @@ SHELL_COMMAND_HANDLER(BLINK, request, response, "Blinks the built-in LED. <count
         delay(150);
     }
     response.print(count);
-    return SHELL_RESPONSE_OK;
+    return SHELL_OK;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(LED),
     SHELL_COMMAND(BLINK),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {
@@ -92,13 +88,10 @@ void setup()
     Shell.exec(F("VER"), Serial);
     Shell.exec(F("BLINK 2"), Serial);
 
-    // call gives the result code and prints no error text, line end or prompt.
-    // It works on a line in RAM and changes it while reading the arguments.
+    // A line in RAM works too, for example one read from EEPROM. exec changes
+    // it while reading the arguments.
     char line[] = "LED ON";
-    if (Shell.call((byte *)line, Serial) != SHELL_RESPONSE_OK)
-        Serial.print(F("start-up line failed"));
-    Serial.println();
-    Serial.print('>');
+    Shell.exec((byte *)line, Serial);
 }
 
 void loop()

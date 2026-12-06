@@ -1,7 +1,7 @@
 // Shell with built-in and optional commands (PIN, APIN, EEREAD, EEWRITE).
 #include <Arduino.h>
 #include <MinShell.h>
-#include <MinShellCmd.h>
+#include <MinShellCommands.h>
 
 SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
 {
@@ -9,7 +9,7 @@ SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
     return 0;
 }
 
-DECLARE_SHELL_COMMANDS(commands){
+SHELL_COMMANDS(commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(PIN),
     SHELL_COMMAND(APIN),
@@ -17,7 +17,7 @@ DECLARE_SHELL_COMMANDS(commands){
     SHELL_COMMAND(EEWRITE),
     SHELL_COMMAND(RESET),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void setup()
 {

@@ -154,7 +154,7 @@ int8_t ArgumentReader::readEnum(uint8_t *arg, PGM_P options, char delimiter)
   return len;
 }
 
-void ArgumentReader::printEnum(Print &output, uint8_t value, PGM_P options, char delimiter)
+void shellPrintEnum(Print &output, uint8_t value, PGM_P options, char delimiter)
 {
   PGM_P end = options;
   uint8_t index = 0;

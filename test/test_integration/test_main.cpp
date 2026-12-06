@@ -46,7 +46,7 @@ handler(TEST, "Used for unit testing. <month>")
     int16_t month;
     int8_t res = request.readInt(&month, 1, 12);
     if (res <= 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     char *str = request.peek();
     response.print(F("test executed with params:"));
     response.print(month);
@@ -61,7 +61,7 @@ handler(A, "Short command no dot")
     int16_t code;
     int8_t res = request.readInt(&code);
     if (res < 0)
-        return SHELL_RESPONSE_ERR_BAD_ARGUMENT;
+        return SHELL_ERR_BAD_ARGUMENT;
     if (!res)
         return 0;
     return code;
@@ -70,7 +70,7 @@ handler(A, "Short command no dot")
 handler(WHO, "Displays name of the requesting endpoint.")
 {
     ShellController *ctx = ShellController::context();
-    Stream *ep = ctx->getRequestingEndpoint();
+    Stream *ep = ctx->requestingEndpoint();
     if (ep == &Serial)
         response.print(F("Serial"));
 #ifndef MEMORY_USAGE
@@ -83,7 +83,7 @@ handler(WHO, "Displays name of the requesting endpoint.")
 }
 
 /*
-DECLARE_SHELL_COMMANDS(user_commands){
+SHELL_COMMANDS(user_commands){
         SHELL_COMMAND(VER),
         SHELL_COMMAND(TEST),
         SHELL_COMMAND(A),
@@ -93,24 +93,24 @@ DECLARE_SHELL_COMMANDS(user_commands){
         SHELL_COMMAND(DPIN),
         SHELL_COMMAND(APIN),
         SHELL_COMMAND(HELP),
-        END_SHELL_COMMANDS
+        SHELL_COMMANDS_END
 };
 
-DECLARE_SHELL_COMMANDS(admin_commands){
+SHELL_COMMANDS(advanced_commands){
         SHELL_COMMAND(EEREAD),
         SHELL_COMMAND(EEWRITE),
         SHELL_COMMAND(FRAMING),
-        END_SHELL_COMMANDS
+        SHELL_COMMANDS_END
 };
 */
 
-DECLARE_SHELL_COMMANDS(user_commands){
+SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(TEST),
     SHELL_COMMAND(A),
     SHELL_COMMAND(WHO),
     SHELL_COMMAND(HELP),
-    END_SHELL_COMMANDS};
+    SHELL_COMMANDS_END};
 
 void test_ver_command(void)
 {
@@ -179,7 +179,7 @@ void test_multiple_consoles()
     tester.input(F("V"));
     tester2.execute(F("ER\r"));
     TEST_ASSERT_EQUAL_STRING(tester2.response(), ("Tester Version 1.0\r\n~"));
-    TEST_ASSERT_EQUAL_STRING(Shell.getRequestingEndpoint(), 0);
+    TEST_ASSERT_EQUAL_STRING(Shell.requestingEndpoint(), 0);
     tester.execute(F("VER\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Tester Version 1.0\r\n~"));
 }
@@ -187,7 +187,7 @@ void test_multiple_consoles()
 void test_break_down_tick()
 {
     tester.execute(F("TeST 8\r"), false);
-    char *str = Shell.available(true);
+    char *str = Shell.pollLine(true);
     TEST_ASSERT_EQUAL_STRING(str, ("TeST 8"));
     Shell.exec((byte *)str, tester);
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:8,\r\n~"));
@@ -197,7 +197,7 @@ void test_break_down_tick()
     char *c;
     arg.readString(&c);
     // CommandMapping *def = Shell.findCommandDefinition(c); // todo
-    CommandHandlerFunc func = Shell.findCommandFunction(c);
+    ShellCommandHandler func = Shell.findCommandFunction(c);
     TEST_ASSERT_EQUAL_INT8(0, func(arg, tester));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:7,"));
 }
@@ -205,7 +205,7 @@ void test_break_down_tick()
 void test_external_executor()
 {
     byte cmd[] = "TEsT";
-    CommandHandlerFunc func = Shell.findCommandFunction((char *)&cmd[0]);
+    ShellCommandHandler func = Shell.findCommandFunction((char *)&cmd[0]);
     byte cmdarg[] = "9";
     arg.begin(&cmdarg[0]);
     func(arg, tester); //__run__TEST(pr);

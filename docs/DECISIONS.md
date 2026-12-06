@@ -81,3 +81,13 @@ framing is now a `Stream` in the sketch, placed between the port and the shell; 
 example has one, at the same size as before. For this the wire behaviour of the shell is fixed
 and tested: CR runs a line, LF is ignored, NUL empties the line, an answer ends with CR LF and
 the prompt, and `flush()` is called on the endpoint after each answer.
+
+## Names of the second table and of the calls a sketch makes
+
+The second command table is the "advanced" table (`setAdvancedCommands`, `HELP -a`), not an
+"admin" table: the shell does no access control, the sketch decides when the table is set. The
+main table is set with `setCommands`. A sketch runs a command line with `exec` only; the inner
+`call` is not part of the API, because a sketch that wants a result code can share a plain
+function with the handler at a lower cost. `pollLine` reads a line without running it and never
+waits. The line length flag is `SHELL_MAX_COMMAND_LEN`: it limits the received command line, as
+the text `ERR:Command too long` says, and not the answer.
