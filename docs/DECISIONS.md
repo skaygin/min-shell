@@ -39,7 +39,7 @@ and rejected: it would cost flash on AVR and bring nothing the single command la
 
 ## Platform differences live in the command files
 
-ESP32 support is a few `#if`s inside the files that need them (PIN, EEPROM, RESET). There is no
+ESP32 support is a few `#if`s inside the files that need them (EEPROM, RESET). There is no
 platform header and no abstraction layer, so AVR builds are byte-identical with and without ESP32
 support.
 

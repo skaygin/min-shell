@@ -38,8 +38,14 @@ handler(VER, "Displays firmware version.")
     return 0;
 }
 
+handler(BAD, "Returns a code that is not an error code.")
+{
+    return 50;
+}
+
 DECLARE_SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
+    SHELL_COMMAND(BAD),
     SHELL_COMMAND(HELP),
     END_SHELL_COMMANDS};
 
@@ -263,16 +269,12 @@ void test_parse_int32(void)
     TEST_ASSERT_EQUAL_INT32(0x7fffffff, val);
     TEST_ASSERT_TRUE(parseInt32("0x12ABcDEf", &val));
     TEST_ASSERT_EQUAL_INT32(0x12ABCDEF, val);
-    TEST_ASSERT_TRUE(parseInt32("0b1111111111111111111111111111111", &val));
-    TEST_ASSERT_EQUAL_INT32(0x7fffffff, val);
-    TEST_ASSERT_TRUE(parseInt32("0b10", &val));
-    TEST_ASSERT_EQUAL_INT32(2, val);
-    TEST_ASSERT_TRUE(parseInt32("0B10", &val));
-    TEST_ASSERT_EQUAL_INT32(2, val);
-    TEST_ASSERT_TRUE(parseInt32("0o10", &val));
-    TEST_ASSERT_EQUAL_INT32(8, val);
-    TEST_ASSERT_TRUE(parseInt32("0O10", &val));
-    TEST_ASSERT_EQUAL_INT32(8, val);
+    // 0x is the only prefix: no binary (0b) and no octal (0o)
+    TEST_ASSERT_FALSE(parseInt32("0b10", &val));
+    TEST_ASSERT_FALSE(parseInt32("0B10", &val));
+    TEST_ASSERT_FALSE(parseInt32("0o10", &val));
+    TEST_ASSERT_FALSE(parseInt32("0O10", &val));
+    TEST_ASSERT_EQUAL_INT32(0x12ABCDEF, val);
     TEST_ASSERT_TRUE(parseInt32("0x10", &val));
     TEST_ASSERT_EQUAL_INT32(16, val);
     TEST_ASSERT_TRUE(parseInt32("0X10", &val));
@@ -362,6 +364,29 @@ void test_read_long_token(void)
     }
 }
 
+void test_read_hex(void)
+{
+    // a hex value may start with 0B: there is no binary prefix
+    byte cmdline[] = "0B1 0b 0x0B1 B1 0b101 0b101 0x";
+    uint32_t val = 999;
+    arg.begin(&cmdline[0]);
+    TEST_ASSERT_EQUAL_INT8(3, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB1, val);
+    TEST_ASSERT_EQUAL_INT8(2, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0x0B, val);
+    TEST_ASSERT_EQUAL_INT8(5, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB1, val);
+    TEST_ASSERT_EQUAL_INT8(2, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB1, val);
+    // readInt does not take 0b101: B is not a decimal digit
+    TEST_ASSERT_EQUAL_INT8(-5, arg.readInt(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB1, val);
+    TEST_ASSERT_EQUAL_INT8(5, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB101, val);
+    TEST_ASSERT_EQUAL_INT8(-2, arg.readHex(&val));
+    TEST_ASSERT_EQUAL_UINT32(0xB101, val);
+}
+
 void test_read_cmdline_wrong_order(void)
 {
     char *str;
@@ -376,6 +401,24 @@ void test_read_cmdline_wrong_order(void)
     res = arg.readToEnd(&str, true);
     TEST_ASSERT_EQUAL_INT8(6, res);
     TEST_ASSERT_EQUAL_STRING(str, ("12  ON"));
+}
+
+void test_help_unknown_command(void)
+{
+    // HELP for a command that is not in the table is an error like any other
+    byte known[] = "HELP ver";
+    Shell.exec(known, testout);
+    TEST_ASSERT_EQUAL_STRING("Displays firmware version.\r\nVER\r\n~", testout.getPrinted());
+    byte unknown[] = "HELP xyz";
+    Shell.exec(unknown, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
+    byte unknown_admin[] = "HELP -a ver"; // there is no admin table
+    Shell.exec(unknown_admin, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
+    // a handler's own return value of 7 or more is still an unknown error
+    byte bad[] = "BAD";
+    Shell.exec(bad, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown error\r\n~", testout.getPrinted());
 }
 
 void test_shell(void)
@@ -397,6 +440,8 @@ int main()
     RUN_TEST(test_read_cmdline);
     RUN_TEST(test_read_cmdline_wrong_order);
     RUN_TEST(test_read_long_token);
+    RUN_TEST(test_read_hex);
+    RUN_TEST(test_help_unknown_command);
     RUN_TEST(test_shell);
     UNITY_END();
 

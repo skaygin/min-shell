@@ -20,13 +20,15 @@ but was never released to a registry.
 
 - ESP32 support at build level: classic ESP32 and ESP32-S3, Arduino-ESP32 core 2, 3 and 4.
   Not yet run on an ESP32 board.
-- Examples `Basic`, `I2CRegisters` and `TwoEndpoints`.
+- Examples `Basic`, `Arguments`, `CustomErrors`, `BuiltinCommands`, `Login`, `ServiceMode`,
+  `ScriptedStartup`, `Framing`, `I2CRegisters` and `TwoEndpoints`.
 - Flash and RAM sizes are measured for Uno and Mega on every change (`test/footprint`).
 - API documentation comments.
 
 ### Removed
 
 - The built-in `FREEMEM` command. The README shows how to write it as a command of your own.
+- The integer prefixes `0b` (binary) and `0o` (octal). Integers are decimal or, with `0x`, hex.
 
 ### Fixed
 
@@ -35,3 +37,6 @@ but was never released to a registry.
   any part of the line is wrong.
 - A number or enum argument of 128 or more characters could be taken as valid or as missing.
 - `Shell.exec()` with a flash string of the full line length was not terminated.
+- `readHex` rejected a value that starts with `0B` (for example `0B1`). It is now read as hex.
+- `HELP <cmd>` for a command that does not exist answers `ERR:Unknown command`. Before, the
+  text came without `ERR:`, as if the command had succeeded.

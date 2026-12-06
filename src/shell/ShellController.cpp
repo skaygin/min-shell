@@ -204,7 +204,7 @@ ShellCommandStruct *ShellController::findCommandStruct_P_(PGM_P command_start_P,
   return 0;
 }
 
-void ShellController::printHelp_(Print &out, PGM_P command_start_P, const char *cmd)
+int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char *cmd)
 {
   // cmd == 0 means ALL, help for SPECIFIC command otherwise
   if (command_start_P) // admin commands might not be set
@@ -243,21 +243,21 @@ void ShellController::printHelp_(Print &out, PGM_P command_start_P, const char *
         {
           out.print(F_P(cmdp));    // writes command (without spaces)
           out.print(F_P(hlptxtp)); // writes remaining chars after dot
-          return;                  // SPECIFIC returns after found
+          return SHELL_RESPONSE_OK; // SPECIFIC returns after found
         }
       }
       command_start_P += sizeof(ShellCommandStruct);
     }
   // ALL
   if (cmd)
-    out.print(F_P(PSTR_SHELL_RESPONSE_ERR_BAD_COMMAND)); // Command not found
-  else
-    out.println(F("\r\nFor more information on commands use HELP <cmd>."));
+    return SHELL_RESPONSE_ERR_BAD_COMMAND; // answered with ERR:Unknown command
+  out.println(F("\r\nFor more information on commands use HELP <cmd>."));
+  return SHELL_RESPONSE_OK;
 }
 
-void ShellController::printHelp(Print &out, bool admin, char *cmd)
+int8_t ShellController::printHelp(Print &out, bool admin, char *cmd)
 {
-  printHelp_(out, admin ? admin_command_start_P_ : user_command_start_P_, cmd);
+  return printHelp_(out, admin ? admin_command_start_P_ : user_command_start_P_, cmd);
 }
 
 void ShellController::printError_(Print &out, int8_t errorcode)
@@ -339,7 +339,8 @@ int8_t ShellController::call(byte *command_line, Print &response)
   {
     CommandHandlerFunc func = getFunctionByCommandStruct_P_(cmd);
     int8_t ret = func(request_, response);
-    if (ret >= SHELL_RESPONSE_ERROR_COUNT)
+    // HELP passes on "unknown command" for the command it was asked about
+    if (ret >= SHELL_RESPONSE_ERROR_COUNT && ret != SHELL_RESPONSE_ERR_BAD_COMMAND)
       ret = SHELL_RESPONSE_ERR_UNKNOWN_ERROR;
     return ret;
   }

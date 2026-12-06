@@ -126,7 +126,7 @@ private:
     byte *request_buf_ptr_;
     static ShellCommandStruct *findCommandStruct_P_(PGM_P command_start_P, char *cmd);
     static CommandHandlerFunc getFunctionByCommandStruct_P_(ShellCommandStruct *);
-    static void printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
+    static int8_t printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
     void printError_(Print &out, int8_t errorcode);
     void beginResponse_(Print *out);
     void endResponse_(Print *out, int8_t error_code = SHELL_RESPONSE_OK);
@@ -164,8 +164,10 @@ public:
      * @param out   where to print
      * @param admin true for the admin table, false for the user table
      * @param cmd   command name, or 0 for the list of all commands
+     * @return #SHELL_RESPONSE_OK, or the code for `ERR:Unknown command` when @p cmd is
+     *         not in the table; a handler returns it unchanged
      */
-    void printHelp(Print &out, bool admin, char *cmd = 0);
+    int8_t printHelp(Print &out, bool admin, char *cmd = 0);
 
     /**
      * @brief Reads pending input from all endpoints and runs a command when a line is complete.

@@ -52,8 +52,8 @@ SOFTWARE.
  *
  * So a required argument is checked with `<= 0` and an optional one with `< 0`.
  *
- * Integers may be written in decimal or with the prefix `0x` (hex), `0b` (binary)
- * or `0o` (octal), with an optional sign.
+ * Integers may be written in decimal or, with the prefix `0x`, in hex, with an
+ * optional sign. There is no prefix for binary or octal.
  *
  * Nothing is copied: strings are pointers into the line buffer and stay valid
  * only until the handler returns.
@@ -109,8 +109,7 @@ public:
     /**
      * @brief Reads a hexadecimal number, with or without the prefix `0x`.
      *
-     * A value that starts with `0B` or `0b` is rejected, because that is read as
-     * the binary prefix: write `0x0B1` or `B1` instead of `0B1`.
+     * `0B1` is the hex value B1.
      */
     int8_t readHex(uint32_t *arg, uint32_t min = 0, uint32_t max = 0xffffffff);
     /**

@@ -152,11 +152,11 @@ void test_help_command()
     tester.execute(F("HELP  HeLP\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Provides Help information for commands.\r\nHELP [-a] [<cmd>]\r\n~"));
     tester.execute(F("HELP eeread\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
     tester.execute(F("HELP -a eeread\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Reads bytes from EEPROM.\r\nEEREAD <addr> <count>\r\n~"));
     tester.execute(F("HELP -a HELP\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
     */
 }
 
