@@ -19,6 +19,9 @@
     HELP          lists the commands
     QUIT          closes the Telnet session
 
+  Not yet run on a board: the sketch is compiled for Uno, Mega and ESP32, and
+  TelnetStream.h is tested on the desktop, but no real connection was made.
+
   Things to know:
   - No password and no encryption: everybody on the network can run the
     commands. Use it on a network you trust; the Login example shows how to

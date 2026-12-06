@@ -34,6 +34,7 @@ but was never released to a registry.
 - Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`
   `I2CRegisters`, `Login`, `ServiceMode` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`,
   `Framing`, `Formatter`, `Telnet` (Ethernet shield or ESP32 Wi-Fi) and `WebConsole` (ESP32).
+  `Telnet` and `WebConsole` are compiled but not yet run on a board.
 - An optional output formatter (`MinShellFormatter.h`, object `Output`): a handler describes its
   answer once and it is printed as TXT, JSON, TAB or CSV, chosen at run time. About 450 bytes of
   flash and 5 bytes of RAM on an Uno; nothing in a sketch that does not include it.

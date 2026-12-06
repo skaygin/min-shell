@@ -20,6 +20,9 @@
     ECHO hello    prints the text back
     HELP          lists the commands
 
+  Not yet run on a board: the sketch is compiled for ESP32, but the page has
+  not been opened in a browser.
+
   Things to know:
   - No password and no encryption: everybody on the network can run the
     commands. Use it on a network you trust.
