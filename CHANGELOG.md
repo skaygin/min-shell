@@ -20,8 +20,9 @@ but was never released to a registry.
 
 - ESP32 support at build level: classic ESP32 and ESP32-S3, Arduino-ESP32 core 2, 3 and 4.
   Not yet run on an ESP32 board.
-- Examples `Basic`, `Arguments`, `CustomErrors`, `BuiltinCommands`, `Login`, `ServiceMode`,
-  `ScriptedStartup`, `Framing`, `I2CRegisters` and `TwoEndpoints`.
+- Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`
+  `I2CRegisters`, `Login`, `ServiceMode` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`
+  and `Framing`.
 - Flash and RAM sizes are measured for Uno and Mega on every change (`test/footprint`).
 - API documentation comments.
 
@@ -29,6 +30,9 @@ but was never released to a registry.
 
 - The built-in `FREEMEM` command. The README shows how to write it as a command of your own.
 - The integer prefixes `0b` (binary) and `0o` (octal). Integers are decimal or, with `0x`, hex.
+- The framing interface (`ShellFraming`, `Shell.setFraming()`, `ERR:Bad frame`). A framing is now
+  a `Stream` of the sketch's own between the port and the shell; `examples/Advanced/Framing` shows one.
+  Every sketch gets about 300 bytes of flash and 20 bytes of RAM smaller on an Uno.
 
 ### Fixed
 

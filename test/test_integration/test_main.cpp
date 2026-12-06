@@ -257,18 +257,6 @@ void test_error_messages()
     tester.execute(F("A -128\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Custom-Error-128\r\n~"));
 }
-/*
-void test_frame_mode()
-{
-  tester.execute(F("FRAMING BIN\r"));
-  assertEqual(tester.response(), F("BIN\r\n~"));
-  tester.execute(F("\002BADFRAME\x03\x80\x80\r\n"));
-  assertEqual(tester.response(), F("\002ERR:Bad frame\3\x9F\xD4\r\n"));
-  tester.execute(F("\002FRAMING ASC\x03\xFB\xD4\r\n"));       //<STX>FRAMING ASC<ETX><xFB><xD4><CR><LF>
-  assertEqual(tester.response(), F("\002ASC\3\xBF\xD7\r\n")); //<STX>ASC<ETX><xBF><xD7><CR><LF>
-}
-*/
-
 void setUp(void)
 {
     // set stuff up here
