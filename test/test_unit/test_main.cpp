@@ -24,6 +24,7 @@ SOFTWARE.
 #include <Arduino.h>
 #include <unity.h>
 #include <MinShell.h>
+#include <MinShellCommands.h>
 #include <MinShellFormatter.h>
 #include "../TesterPrint.h"
 #include "../TesterStream.h"
@@ -50,6 +51,8 @@ SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(BAD),
     SHELL_COMMAND(HELP),
+    SHELL_COMMAND(PIN),
+    SHELL_COMMAND(APIN),
     SHELL_COMMANDS_END};
 
 void setUp(void)
@@ -581,16 +584,97 @@ void test_formatter_integers(void)
     TEST_ASSERT_EQUAL_STRING("\"0x1F\"", testout.getPrinted());
 }
 
-void test_shell(void)
+// sends n times the same character, taking each out of the endpoint at once
+static void typeChars(char c, uint16_t n)
 {
-    // TEST_ASSERT_EQUAL_INT8(0, Shell.call("ver", testout));
-    // Shell.exec(F("VER"), testout);
+    while (n--)
+    {
+        tester.inputChar(c);
+        Shell.tick();
+    }
+}
+
+void test_input_after_answered_line(void)
+{
+    Shell.addEndpoint(tester);
+    // a command that arrives together with an empty line before it still runs
+    tester.execute(F("\rVER\r"));
+    TEST_ASSERT_EQUAL_STRING("\r\n~K\r\n~", tester.response());
+    // the same after a line that was too long
+    typeChars('A', SHELL_MAX_COMMAND_LEN + 5);
+    tester.execute(F("\rVER\r"));
+    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~K\r\n~", tester.response());
+}
+
+void test_long_line(void)
+{
+    Shell.addEndpoint(tester);
+    // far more characters than any counter holds: still too long, and the shell goes on
+    typeChars('A', 40000);
+    tester.execute(F("\r"));
+    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~", tester.response());
+    tester.execute(F("VER\r"));
+    TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
+    // backspace works past the end of the buffer: 100 typed, 25 deleted, 75 left
+    typeChars('A', 100);
+    typeChars(SHELL_BACKSPACE_CHAR, 25);
+    tester.execute(F("\r"));
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", tester.response());
+    // a line that reached the end of the counter stays too long whatever is deleted
+    typeChars('A', 300);
+    typeChars(SHELL_BACKSPACE_CHAR, 299);
+    tester.execute(F("\r"));
+    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~", tester.response());
+    // NUL empties such a line too
+    typeChars('A', 300);
+    tester.inputChar(0);
+    tester.execute(F("VER\r"));
+    TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
+}
+
+void test_tick_before_begin(void)
+{
+    // a shell on which begin() was never called has no commands and no prompt
+    static ShellController other;
+    other.addEndpoint(tester);
+    tester.input(F("VER\r"));
+    tester.reset_response();
+    other.tick();
+    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n", tester.response());
+    other.removeEndpoint(tester);
+}
+
+void test_pin_range(void)
+{
+    byte ok[] = "PIN 13 HIGH";
+    Shell.exec(ok, testout);
+    TEST_ASSERT_EQUAL_STRING("13 HIGH\r\n~", testout.getPrinted());
+    byte last[] = "PIN 19"; // the shim has pins 0 to 19 and reads them as 0
+    Shell.exec(last, testout);
+    TEST_ASSERT_EQUAL_STRING("19 LOW\r\n~", testout.getPrinted());
+    byte past[] = "PIN 20 HIGH";
+    Shell.exec(past, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    byte big[] = "PIN 200 HIGH";
+    Shell.exec(big, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    byte wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
+    Shell.exec(wrapped, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    byte negative[] = "PIN -1";
+    Shell.exec(negative, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    byte analog[] = "APIN 3";
+    Shell.exec(analog, testout);
+    TEST_ASSERT_EQUAL_STRING("3 0\r\n~", testout.getPrinted());
+    byte analog_past[] = "APIN 200";
+    Shell.exec(analog_past, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
 }
 
 int main()
 {
     Shell.begin(user_commands, F("~"));
-    // Shell.addEndpoint(tester);
     UNITY_BEGIN();
     RUN_TEST(test_uint_conversion);
     RUN_TEST(test_fraction_conversion);
@@ -607,7 +691,10 @@ int main()
     RUN_TEST(test_formatter_json);
     RUN_TEST(test_formatter_tab_csv);
     RUN_TEST(test_formatter_integers);
-    RUN_TEST(test_shell);
+    RUN_TEST(test_input_after_answered_line);
+    RUN_TEST(test_long_line);
+    RUN_TEST(test_tick_before_begin);
+    RUN_TEST(test_pin_range);
     UNITY_END();
 
     return 0;
