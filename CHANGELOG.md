@@ -1,63 +1,38 @@
 # Changelog
 
 Versions follow [semantic versioning](https://semver.org/). While the version is below 1.0.0,
-a new minor version may change the API.
+a new minor version may change the interface; what a version number promises is in
+[docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md).
 
 ## 0.9.0 (unreleased)
 
-First published version. The library existed before under the name ArduinoShell (up to 0.8.0),
-but was never released to a registry.
+First release.
 
-### Changed
-
-- Renamed to **MinShell**. The headers are `MinShell.h` (shell and HELP) and
-  `MinShellCommands.h` (RESET, PIN, APIN, EEREAD, EEWRITE).
-- Public names, compared with ArduinoShell 0.8.0: every macro starts with `SHELL_`
-  (`SHELL_COMMAND_HANDLER`, `SHELL_COMMANDS(name)`, `SHELL_COMMANDS_END`); the return codes are
-  `SHELL_OK` and `SHELL_ERR_*` (`SHELL_ERR_BAD_ARGUMENT`, `SHELL_ERR_TIMEOUT`,
-  `SHELL_ERR_ILLEGAL_STATE`, `SHELL_ERR_IO`, `SHELL_ERR_COMMUNICATION`,
-  `SHELL_ERR_ILLEGAL_OPERATION`); the types are `ShellCommand` and `ShellCommandHandler`;
-  `getRequestingEndpoint()` is `requestingEndpoint()`; the build flag for the HELP name column
-  is `SHELL_HELP_NAME_WIDTH`; `setUserCommands()` is `setCommands()` and `setAdminCommands()` is
-  `setAdvancedCommands()` (`HELP -a` is unchanged); `ArgumentReader::printEnum()` is the function
-  `shellPrintEnum()`; `Shell.available()` is gone (`Shell.tick()` reads and runs); the build flag
-  `SHELL_MAX_REQUEST_LEN` is `SHELL_MAX_COMMAND_LEN`.
-- The repository has the standard Arduino library layout: sources in `src/`, sketches in `examples/`.
-- The library uses no heap. On an Uno this saves about 620 bytes of flash and 7 bytes of RAM in a
-  sketch that does not use `malloc` itself.
-
-### Added
-
-- ESP32 support at build level: classic ESP32 and ESP32-S3, Arduino-ESP32 core 2, 3 and 4.
-  Not yet run on an ESP32 board.
+- A command shell for Arduino firmware: one handler function and one help text per command,
+  listed in a table that stays in flash. `HELP` lists the commands and shows the syntax of one.
+- Small footprint: on an Uno the shell with one command adds about 1.4 KB of flash and 121 bytes
+  of RAM to a sketch that already uses `Serial`. No heap, no `String`. The sizes are measured for
+  Uno and Mega on every change (`test/footprint`).
+- Argument readers: integers of 8, 16 and 32 bits with a range, hex, fixed-point decimals, one
+  word out of a list, one word, the rest of the line.
+- Fixed answers: what the handler printed, or `ERR` with a two-digit code and a text
+  (`ERR_01:Bad or missing argument`); `ERR-3` for a handler's own negative code.
+- Several endpoints: any `Stream` can be added, four by default. Each answer goes to the stream
+  the command came from.
+- Command tables can be switched at run time, and a second table holds commands that `HELP` does
+  not list. `Shell.exec()` runs a command line from the sketch.
+- Built-in commands, linked only when they are in a table: `HELP` (`MinShell.h`); `RESET`, `PIN`,
+  `APIN`, `EEREAD`, `EEWRITE` (`MinShellCommands.h`).
+- An optional output formatter (`MinShellFormatter.h`, object `ShellOutput`): a handler describes
+  its answer once and it is printed as TXT, JSON, TAB or CSV, chosen at run time. 706 bytes of
+  flash and 9 bytes of RAM on an Uno, compared with the shell with one command; nothing in a
+  sketch that does not include it.
+- Boards: AVR (Uno, Mega) and ESP32 (classic ESP32 and ESP32-S3 on Arduino-ESP32 core 2, 3
+  and 4). Not yet run on an ESP32 board.
 - Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`
-  `I2CRegisters`, `Login` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`,
-  `Framing` and `Formatter`.
+  `I2CRegisters`, `Login` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`, `Framing` and
+  `Formatter`.
 - Drafts in `extras/drafts`: `Telnet` (Ethernet shield or ESP32 Wi-Fi) and `WebConsole` (ESP32).
   They are compiled but not yet run on a board.
-- An optional output formatter (`MinShellFormatter.h`, object `ShellOutput`): a handler describes its
-  answer once and it is printed as TXT, JSON, TAB or CSV, chosen at run time. About 450 bytes of
-  flash and 5 bytes of RAM on an Uno; nothing in a sketch that does not include it.
-- Flash and RAM sizes are measured for Uno and Mega on every change (`test/footprint`).
-- API documentation comments.
-
-### Removed
-
-- `Shell.call()` from the public API. `Shell.exec()` is the way to run a command line from the
-  sketch.
-- The built-in `FREEMEM` command. The README shows how to write it as a command of your own.
-- The integer prefixes `0b` (binary) and `0o` (octal). Integers are decimal or, with `0x`, hex.
-- The framing interface (`ShellFraming`, `Shell.setFraming()`, `ERR:Bad frame`). A framing is now
-  a `Stream` of the sketch's own between the port and the shell; `examples/Advanced/Framing` shows one.
-  Every sketch gets about 300 bytes of flash and 20 bytes of RAM smaller on an Uno.
-
-### Fixed
-
-- `PIN` and `APIN` accepted a missing or invalid pin number.
-- `EEREAD` and `EEWRITE` check address, length and hex digits, and `EEWRITE` writes nothing when
-  any part of the line is wrong.
-- A number or enum argument of 128 or more characters could be taken as valid or as missing.
-- `Shell.exec()` with a flash string of the full line length was not terminated.
-- `readHex` rejected a value that starts with `0B` (for example `0B1`). It is now read as hex.
-- `HELP <cmd>` for a command that does not exist answers `ERR_08:Unknown command`. Before, the
-  text came without `ERR:`, as if the command had succeeded.
+- Documentation: README, a guide (`docs/GUIDE.md`), API comments in the headers, and the design
+  decisions with their reasons (`docs/DECISIONS.md`).
