@@ -96,18 +96,14 @@ and ESP32 (classic ESP32 and ESP32-S3; compiled, not yet run on a board: see the
 
 ## Writing a command
 
-```cpp
-SHELL_COMMAND_HANDLER(NAME, request, response, "Summary sentence. <arg> [<optional arg>]")
-{
-    // read arguments from request, print the result to response
-    return SHELL_OK;
-}
-```
+A command is defined with `SHELL_COMMAND_HANDLER(NAME, request, response, "help text")`, as `ADD`
+in the sketch at the top. The handler reads its arguments from `request` and prints the result to
+`response`.
 
 - `NAME` is the command as the user types it. Commands are not case sensitive.
 - `request` is an `ArgumentReader`, `response` is a `Print`. You choose both names.
 - The help text has two parts, split at the first full stop: the summary shown by `HELP`, and the
-  syntax shown by `HELP NAME`.
+  syntax shown by `HELP NAME`, for example `"Adds two numbers. <a> <b>"`.
 - The return value is `SHELL_OK` (0) or an error code (see [Responses](#responses)).
 
 Commands are listed in a table that stays in flash (`SHELL_COMMANDS` in the sketch above). In
@@ -220,21 +216,13 @@ The small footprint is the point of this library, and it was paid for:
 Also: no floating point, fixed error texts, and commands that are fixed at build time. The reasons
 are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Versions
-
-`MAJOR.MINOR.PATCH`, after [semantic versioning](https://semver.org/). While the version is 0.x
-the interface is not yet promised: a new 0.MINOR version (0.9 to 0.10) may break a sketch, and
-the changelog says what to change; a new PATCH version (0.9.0 to 0.9.1) is fixes only. 1.0.0
-comes when every example has run on AVR and ESP32 boards, the library has been used in a real
-project and a 0.x version has been public for about three months without a need to change the
-interface. The full text is in [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md).
-
 ## Development
 
 Unit tests run on the desktop, a few tests that need hardware on a board; every pull request builds the
 library, the examples and the footprint sketches for Uno, Mega and ESP32. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, [CHANGELOG.md](CHANGELOG.md) for
-what changed, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+what changed, [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md) for what a version number
+promises, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
 
 ## License
 
