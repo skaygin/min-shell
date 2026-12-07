@@ -166,4 +166,4 @@ void ShellFormatter::writeNull()
     out_->print(F("null"));
 }
 
-ShellFormatter Output;
+ShellFormatter ShellOutput;

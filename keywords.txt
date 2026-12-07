@@ -5,7 +5,7 @@ Shell	KEYWORD1
 ShellController	KEYWORD1
 ArgumentReader	KEYWORD1
 ShellFormatter	KEYWORD1
-Output	KEYWORD1
+ShellOutput	KEYWORD1
 
 # Methods and macros (KEYWORD2)
 begin	KEYWORD2

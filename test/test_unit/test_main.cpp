@@ -500,54 +500,54 @@ void test_line_protocol(void)
 // One answer of each shape, written with the formatter.
 static void formatStatus(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginObject();
-    Output.beginMember(F("status"));
-    Output.write((uint16_t)0x0040, HEX);
-    Output.beginMember(F("output"));
-    Output.write(F("ON"));
-    Output.beginMember(F("count"));
-    Output.write((int16_t)-123);
-    Output.beginMember(F("ok"));
-    Output.write(true);
-    Output.beginMember(F("next"));
-    Output.writeNull();
-    Output.endObject();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("status"));
+    ShellOutput.write((uint16_t)0x0040, HEX);
+    ShellOutput.beginMember(F("output"));
+    ShellOutput.write(F("ON"));
+    ShellOutput.beginMember(F("count"));
+    ShellOutput.write((int16_t)-123);
+    ShellOutput.beginMember(F("ok"));
+    ShellOutput.write(true);
+    ShellOutput.beginMember(F("next"));
+    ShellOutput.writeNull();
+    ShellOutput.endObject();
 }
 
 static void formatData(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginObject();
-    Output.beginMember(F("id"));
-    Output.write((uint8_t)7);
-    Output.beginMember(F("values"));
-    Output.beginArray();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("id"));
+    ShellOutput.write((uint8_t)7);
+    ShellOutput.beginMember(F("values"));
+    ShellOutput.beginArray();
     for (uint8_t i = 1; i <= 3; i++)
-        Output.write((uint16_t)(i * 100));
-    Output.endArray();
-    Output.beginMember(F("empty"));
-    Output.beginArray();
-    Output.endArray();
-    Output.endObject();
+        ShellOutput.write((uint16_t)(i * 100));
+    ShellOutput.endArray();
+    ShellOutput.beginMember(F("empty"));
+    ShellOutput.beginArray();
+    ShellOutput.endArray();
+    ShellOutput.endObject();
 }
 
 static void formatScan(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginArray();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginArray();
     for (uint8_t i = 0; i < 3; i++)
     {
-        Output.beginObject();
-        Output.beginMember(F("pos"));
-        Output.write(i);
-        Output.beginMember(F("name"));
-        Output.write(F("a \"b\" \\ c"));
-        Output.beginMember(F("level"));
-        Output.write(100000UL * (i + 1));
-        Output.endObject();
+        ShellOutput.beginObject();
+        ShellOutput.beginMember(F("pos"));
+        ShellOutput.write(i);
+        ShellOutput.beginMember(F("name"));
+        ShellOutput.write(F("a \"b\" \\ c"));
+        ShellOutput.beginMember(F("level"));
+        ShellOutput.write(100000UL * (i + 1));
+        ShellOutput.endObject();
     }
-    Output.endArray();
+    ShellOutput.endArray();
 }
 
 void test_formatter_txt(void)
@@ -562,8 +562,8 @@ void test_formatter_txt(void)
                              "{pos:2,name:\"a \\\"b\\\" \\\\ c\",level:300000}]",
                              testout.getPrinted());
     // the format is optional, and a single value needs no object
-    Output.begin(testout);
-    Output.write(F("ON"));
+    ShellOutput.begin(testout);
+    ShellOutput.write(F("ON"));
     TEST_ASSERT_EQUAL_STRING("\"ON\"", testout.getPrinted());
 }
 
@@ -600,29 +600,29 @@ void test_formatter_tab_csv(void)
 void test_formatter_integers(void)
 {
     // decimal: every integer type, at its limits
-    Output.begin(testout, SHELL_FORMAT_CSV);
-    Output.write((int8_t)-128);
-    Output.write((uint8_t)255);
-    Output.write((int16_t)-32768);
-    Output.write((uint16_t)65535);
-    Output.write((int32_t)-2147483647 - 1);
-    Output.write((uint32_t)4294967295UL);
-    Output.write(0);
+    ShellOutput.begin(testout, SHELL_FORMAT_CSV);
+    ShellOutput.write((int8_t)-128);
+    ShellOutput.write((uint8_t)255);
+    ShellOutput.write((int16_t)-32768);
+    ShellOutput.write((uint16_t)65535);
+    ShellOutput.write((int32_t)-2147483647 - 1);
+    ShellOutput.write((uint32_t)4294967295UL);
+    ShellOutput.write(0);
     TEST_ASSERT_EQUAL_STRING("-128,255,-32768,65535,-2147483648,4294967295,0", testout.getPrinted());
     // hex: two digits for every byte of the type, also for a negative value
-    Output.begin(testout, SHELL_FORMAT_TXT);
-    Output.beginArray();
-    Output.write((uint8_t)0x0f, HEX);
-    Output.write((int8_t)-1, HEX);
-    Output.write((uint16_t)0x12, HEX);
-    Output.write((int16_t)-2, HEX);
-    Output.write((uint32_t)0xABCDEF, HEX);
-    Output.write((int32_t)-1, HEX);
-    Output.endArray();
+    ShellOutput.begin(testout, SHELL_FORMAT_TXT);
+    ShellOutput.beginArray();
+    ShellOutput.write((uint8_t)0x0f, HEX);
+    ShellOutput.write((int8_t)-1, HEX);
+    ShellOutput.write((uint16_t)0x12, HEX);
+    ShellOutput.write((int16_t)-2, HEX);
+    ShellOutput.write((uint32_t)0xABCDEF, HEX);
+    ShellOutput.write((int32_t)-1, HEX);
+    ShellOutput.endArray();
     TEST_ASSERT_EQUAL_STRING("[0x0F,0xFF,0x0012,0xFFFE,0x00ABCDEF,0xFFFFFFFF]", testout.getPrinted());
     // JSON has no hex numbers: they are strings
-    Output.begin(testout, SHELL_FORMAT_JSON);
-    Output.write((uint8_t)0x1f, HEX);
+    ShellOutput.begin(testout, SHELL_FORMAT_JSON);
+    ShellOutput.write((uint8_t)0x1f, HEX);
     TEST_ASSERT_EQUAL_STRING("\"0x1F\"", testout.getPrinted());
 }
 

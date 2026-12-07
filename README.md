@@ -260,15 +260,15 @@ uint8_t format = SHELL_FORMAT_TXT; // changed by a command of the sketch, for ex
 
 SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
 {
-    Output.begin(response, format);
-    Output.beginObject();
-    Output.beginMember(F("id"));
-    Output.write((uint16_t)0x2A01, HEX);
-    Output.beginMember(F("uptime"));
-    Output.write(millis() / 1000);
-    Output.beginMember(F("led"));
-    Output.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
-    Output.endObject();
+    ShellOutput.begin(response, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("id"));
+    ShellOutput.write((uint16_t)0x2A01, HEX);
+    ShellOutput.beginMember(F("uptime"));
+    ShellOutput.write(millis() / 1000);
+    ShellOutput.beginMember(F("led"));
+    ShellOutput.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
+    ShellOutput.endObject();
     return SHELL_OK;
 }
 ```

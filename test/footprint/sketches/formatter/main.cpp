@@ -11,15 +11,15 @@ volatile bool on = true;
 
 SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
 {
-    Output.begin(response, format);
-    Output.beginObject();
-    Output.beginMember(F("status"));
-    Output.write((uint16_t)status, HEX);
-    Output.beginMember(F("output"));
-    Output.write(on ? F("ON") : F("OFF"));
-    Output.beginMember(F("count"));
-    Output.write((int16_t)count);
-    Output.endObject();
+    ShellOutput.begin(response, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("status"));
+    ShellOutput.write((uint16_t)status, HEX);
+    ShellOutput.beginMember(F("output"));
+    ShellOutput.write(on ? F("ON") : F("OFF"));
+    ShellOutput.beginMember(F("count"));
+    ShellOutput.write((int16_t)count);
+    ShellOutput.endObject();
     return 0;
 }
 
