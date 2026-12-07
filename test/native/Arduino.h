@@ -61,4 +61,15 @@ public:
 };
 extern NativeSerial Serial;
 
+// The pin functions do nothing on the desktop. They keep the last call, so a test can
+// check what a command passed on, and the two read functions return a value the test sets.
+struct NativePinCall
+{
+    char function; // 'M' pinMode, 'W' digitalWrite, 'R' digitalRead, 'A' analogRead, 'P' analogWrite, 0 none
+    uint8_t pin;
+    int value; // mode or written value; for the read functions the value returned
+};
+extern NativePinCall nativeLastPinCall;
+extern int nativePinReadValue;
+
 #endif // MINSHELL_NATIVE_ARDUINO_H

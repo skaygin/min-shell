@@ -9,11 +9,22 @@
 EEPROMClass EEPROM;
 NativeSerial Serial;
 
-void pinMode(uint8_t, uint8_t) {}
-void digitalWrite(uint8_t, uint8_t) {}
-int digitalRead(uint8_t) { return 0; }
-int analogRead(uint8_t) { return 0; }
-void analogWrite(uint8_t, int) {}
+NativePinCall nativeLastPinCall = {0, 0, 0};
+int nativePinReadValue = 0;
+
+void pinMode(uint8_t pin, uint8_t mode) { nativeLastPinCall = {'M', pin, mode}; }
+void digitalWrite(uint8_t pin, uint8_t val) { nativeLastPinCall = {'W', pin, val}; }
+int digitalRead(uint8_t pin)
+{
+    nativeLastPinCall = {'R', pin, nativePinReadValue};
+    return nativePinReadValue;
+}
+int analogRead(uint8_t pin)
+{
+    nativeLastPinCall = {'A', pin, nativePinReadValue};
+    return nativePinReadValue;
+}
+void analogWrite(uint8_t pin, int val) { nativeLastPinCall = {'P', pin, val}; }
 
 // real elapsed time, so Stream timeouts end
 unsigned long millis(void)
