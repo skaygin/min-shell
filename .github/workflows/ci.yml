@@ -61,6 +61,18 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: python tools/check_version.py --tag "$TAG"
 
+  # The rules of the Arduino Library Manager. "submit" until the library is in
+  # the registry, then "update" (docs/RELEASING.md).
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: arduino/arduino-lint-action@v3
+        with:
+          project-type: library
+          library-manager: submit
+          compliance: strict
+
   unit-tests:
     runs-on: ubuntu-latest
     steps:
