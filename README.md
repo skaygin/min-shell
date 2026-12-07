@@ -74,10 +74,10 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShell.h`) | 2,854 | 306 | 3,210 | 306 |
-| plus HELP and RESET | 3,750 | 306 | 4,114 | 306 |
-| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,450 | 306 | 7,548 | 306 |
-| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,560 | 315 | 3,916 | 315 |
+| Shell with one command (`MinShell.h`) | 2,846 | 305 | 3,202 | 305 |
+| plus HELP and RESET | 3,726 | 305 | 4,090 | 305 |
+| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,444 | 305 | 7,542 | 305 |
+| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,552 | 314 | 3,908 | 314 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands

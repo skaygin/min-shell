@@ -62,14 +62,11 @@ class ArgumentReader
 {
 private:
     char *cmdptr_;
-    char separator_;
     int8_t readToken_(char **arg) __attribute__((noinline)); // one copy: saves flash
     int8_t read_uint32_t(uint32_t *arg, uint32_t min, uint32_t max, uint8_t base = 0);
     int8_t read_int32_t(void *arg, uint8_t byte_size, int32_t min, int32_t max, uint8_t base = 0);
 
 public:
-    /** @param separator the character between arguments */
-    ArgumentReader(char separator = ' ');
     /** Starts reading at the beginning of a zero-terminated line. The line is modified while it is read. */
     void begin(char *cmdlinebuf);
     /**

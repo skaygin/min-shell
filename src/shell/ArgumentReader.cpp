@@ -24,11 +24,6 @@ SOFTWARE.
 #include "ArgumentReader.h"
 #include "Int32Parser.h"
 
-ArgumentReader::ArgumentReader(char separator)
-{
-  separator_ = separator;
-}
-
 void ArgumentReader::begin(char *cmdlinebuf)
 {
   cmdptr_ = cmdlinebuf;
@@ -197,7 +192,7 @@ int ArgumentReader::readString(char **arg, bool uppercase, char separator)
 
 int ArgumentReader::readString(char **arg, bool uppercase)
 {
-  return readString(arg, uppercase, separator_);
+  return readString(arg, uppercase, ' ');
 }
 
 int ArgumentReader::readToEnd(char **arg, bool uppercase)
