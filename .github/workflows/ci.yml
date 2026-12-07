@@ -1,14 +1,20 @@
 # Checks every pull request to main: unit tests on Linux, AVR builds of the
-# tester firmware and the examples, the footprint size check, and an ESP32
-# build (classic ESP32, Arduino-ESP32 core 3) of the tester and the examples.
+# on-board test and the examples, the footprint size check, and an ESP32 build
+# (classic ESP32, Arduino-ESP32 core 3) of the on-board test and the examples.
 # Builds and tests only; nothing is published.
 #
-# Unit tests and tester builds fail on any compiler warning in the library,
-# the test shim and test/tester code (-Werror via PLATFORMIO_BUILD_SRC_FLAGS;
-# framework and Unity sources are not affected). Local builds show warnings
+# Warnings are errors (-Wall -Wextra -Werror):
+#   - in the library and the test code, through PLATFORMIO_BUILD_SRC_FLAGS, in
+#     the unit tests and in the build of the on-board test (which is built
+#     here and not run: it needs a board);
+#   - in the sketches, through test/build_examples.py.
+# The Arduino cores and Unity are not affected. Local builds show warnings
 # without failing. On ESP32 the check is weaker: the platform's own flags stop
 # several warnings from failing the build. The code shared with AVR and the
 # desktop is fully checked there.
+#
+# The sketches that are built are listed in test/examples.txt; the platform
+# versions are in platformio.ini.
 #
 # All ESP32 cores and boards are built by esp32-all.yml, started by hand.
 
@@ -23,6 +29,11 @@ on:
 
 permissions:
   contents: read
+
+# a new push to the same branch or pull request stops the run before it
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   PLATFORMIO_VERSION: "6.2.0"
@@ -46,10 +57,6 @@ jobs:
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
         run: pio test -e native
-      - name: Tester desktop build (warnings are errors)
-        env:
-          PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
-        run: pio run -e native
 
   avr:
     runs-on: ubuntu-latest
@@ -64,35 +71,19 @@ jobs:
           key: pio-avr-${{ hashFiles('platformio.ini', 'test/footprint/platformio.ini') }}
       - name: Install PlatformIO
         run: pip install "platformio==${PLATFORMIO_VERSION}"
-      - name: Tester firmware (Uno, Mega; warnings are errors)
+      - name: Library and on-board test (Uno, Mega; built, not run; warnings are errors)
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
-        run: pio run -e uno -e mega
-      - name: Example Basic (Uno)
-        run: pio ci examples/Basic --lib src --board uno
-      - name: Example Basic (Mega)
-        run: pio ci examples/Basic --lib src --board megaatmega2560
-      - name: Examples Arguments, CustomErrors, BuiltinCommands, Login, ScriptedStartup, Framing, Formatter (Uno)
-        run: |
-          for ex in Arguments CustomErrors BuiltinCommands Applications/Login Applications/ScriptedStartup Advanced/Framing Advanced/Formatter; do
-            pio ci "examples/$ex" --lib src --board uno
-          done
-      - name: Example I2CRegisters (Uno)
-        run: pio ci examples/Applications/I2CRegisters --lib src --board uno
-      # needs a second serial port, which an Uno does not have
-      - name: Example TwoEndpoints (Mega)
-        run: pio ci examples/Advanced/TwoEndpoints --lib src --board megaatmega2560
-      # a draft (extras/drafts); needs the Arduino Ethernet library (W5100, W5200 or W5500 shield)
-      - name: Draft Telnet (Uno)
-        run: pio ci extras/drafts/Telnet --lib src --board uno --project-option "lib_deps=arduino-libraries/Ethernet@2.0.2"
+        run: pio test -e uno -e mega --without-uploading --without-testing
+      - name: Examples and drafts (Uno, Mega; warnings are errors)
+        run: python test/build_examples.py avr
       - name: Build footprint sketches
         run: pio run -d test/footprint
       - name: Footprint sizes against baseline.csv
         run: python test/footprint/sizes.py
 
   # ESP32 sizes are printed in the build log and not compared with a baseline:
-  # they change with every core release. The platform version must match
-  # [esp32_core3] in platformio.ini.
+  # they change with every core release.
   esp32:
     runs-on: ubuntu-latest
     steps:
@@ -106,19 +97,9 @@ jobs:
           key: pio-esp32-core3-${{ hashFiles('platformio.ini') }}
       - name: Install PlatformIO
         run: pip install "platformio==${PLATFORMIO_VERSION}"
-      - name: Tester firmware (ESP32, core 3)
+      - name: Library and on-board test (ESP32, core 3; built, not run)
         env:
           PLATFORMIO_BUILD_SRC_FLAGS: ${{ env.WARNINGS_AS_ERRORS }}
-        run: pio run -e esp32dev
-      - name: Examples (ESP32, core 3)
-        run: |
-          for ex in Basic Arguments CustomErrors BuiltinCommands Applications/I2CRegisters Applications/Login Applications/ScriptedStartup Advanced/TwoEndpoints Advanced/Framing Advanced/Formatter; do
-            pio ci "examples/$ex" --lib src --board esp32dev \
-              --project-option "platform=platformio/espressif32@8.0.0"
-          done
-      - name: Drafts Telnet, WebConsole (ESP32, core 3)
-        run: |
-          for ex in Telnet WebConsole; do
-            pio ci "extras/drafts/$ex" --lib src --board esp32dev \
-              --project-option "platform=platformio/espressif32@8.0.0"
-          done
+        run: pio test -e esp32dev --without-uploading --without-testing
+      - name: Examples and drafts (ESP32, core 3)
+        run: python test/build_examples.py esp32

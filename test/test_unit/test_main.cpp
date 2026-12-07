@@ -707,6 +707,8 @@ void test_pin_range(void)
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
 }
 
+void run_shell_tests(void); // test_shell.cpp
+
 int main()
 {
     Shell.begin(user_commands, F("~"));
@@ -732,6 +734,7 @@ int main()
     RUN_TEST(test_long_line);
     RUN_TEST(test_tick_before_begin);
     RUN_TEST(test_pin_range);
+    run_shell_tests();
     UNITY_END();
 
     return 0;

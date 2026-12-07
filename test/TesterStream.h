@@ -5,7 +5,9 @@
 #include <MinShell.h>
 
 #define INBUFSIZE 90
-#define RESPONSEBUFSIZE 512 // note: this should be longer than help text (longest response)
+#ifndef RESPONSEBUFSIZE
+#define RESPONSEBUFSIZE 512 // longer than the longest answer
+#endif
 
 class TesterStream : public Stream
 {
@@ -74,7 +76,7 @@ public:
     virtual int read()
     {
         if (!available())
-            return 0;
+            return -1;
         int c = *(intail++);
         if ((int)(intail - &inbuf[0]) >= INBUFSIZE)
             intail = &inbuf[0];
@@ -82,7 +84,7 @@ public:
     }
     virtual int peek()
     {
-        return *intail;
+        return available() ? *intail : -1;
     }
 
     virtual size_t write(uint8_t c)

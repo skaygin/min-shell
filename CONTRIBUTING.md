@@ -61,10 +61,9 @@ Useful for checking a bug or working on a fork. The repository is a
 
 ```sh
 pio test -e native                        # unit tests on the desktop (needs a desktop GCC)
-pio run -e uno -e mega                    # tester firmware for Uno and Mega
-pio run -e esp32dev                       # tester firmware for a classic ESP32
+pio test -e mega                          # on-board tests on a connected Mega (also uno, esp32dev, esp32s3)
 pio ci examples/Basic --lib src --board uno
-pio test -e mega                          # integration tests on a connected Mega
+python test/build_examples.py avr         # every example for Uno and Mega (esp32: for an ESP32)
 ```
 
 Flash and RAM sizes:

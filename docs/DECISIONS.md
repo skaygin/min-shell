@@ -57,7 +57,7 @@ boards are built by a manually started workflow before a release.
 
 ## Warnings are errors, except where the ESP32 platform prevents it
 
-Library, test shim and tester code are built with `-Wall -Wextra -Werror` in CI. On ESP32 the
+Library, test shim, test code and the example sketches are built with `-Wall -Wextra -Werror` in CI. On ESP32 the
 platform's own flags stop several warnings from failing the build. This is accepted: the shared
 code is fully checked on AVR and on the desktop, and only the few ESP32-only lines are checked
 less strictly.

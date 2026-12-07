@@ -4,7 +4,7 @@
 #define MINSHELL_TESTER_PRINT_H
 #include <Arduino.h>
 
-#define TESTERPRINTBUFSIZE 512
+#define TESTERPRINTBUFSIZE 768 // longer than the longest answer: EEREAD without a count, 512 digits
 
 class TesterPrint : public Print
 {
