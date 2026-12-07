@@ -174,6 +174,9 @@ Things to know:
 - Strings are not copied. `readString` and `readToEnd` return pointers into the shell's line
   buffer, valid only until the handler returns.
 - There is no floating point. `readDecimal` gives a scaled integer; extra digits are cut off.
+- Declare the variables with fixed-width types such as `int32_t`, not `int` or `long`. Which plain
+  type is 32 bits wide differs between the boards, and a sketch with `int` or `long` does not
+  compile on every ESP32 core.
 
 [examples/Arguments](https://github.com/skaygin/min-shell/blob/main/examples/Arguments/Arguments.ino) has one command for each reader.
 

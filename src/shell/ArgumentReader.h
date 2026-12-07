@@ -82,6 +82,10 @@ public:
     /**
      * @brief Reads an integer. There is one overload per integer type; the default
      *        range is the full range of the type.
+     *
+     * Declare the variable with a fixed-width type (`int32_t`, not `int` or `long`):
+     * which plain type is 32 bits wide differs between the boards, and a sketch
+     * with `int` or `long` does not compile on every ESP32 core.
      * @param arg      receives the value
      * @param min, max accepted range
      */
