@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Serkan KAYGIN
+// Copyright (c) 2022-2026 Serkan KAYGIN
 //
 // Desktop stand-ins for the board functions declared in Arduino.h.
 #include <chrono>

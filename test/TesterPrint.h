@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
 #ifndef MINSHELL_TESTER_PRINT_H
 #define MINSHELL_TESTER_PRINT_H
 #include <Arduino.h>

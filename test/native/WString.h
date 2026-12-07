@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Serkan KAYGIN
+// Copyright (c) 2022-2026 Serkan KAYGIN
 //
 // Stands in for the Arduino core's WString.h, which Print.h includes. Only the
 // F() macro is provided: MinShell does not use the String class, so String is

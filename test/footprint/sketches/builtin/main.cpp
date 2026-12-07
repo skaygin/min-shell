@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
+//
 // Shell with one command plus the built-in commands.
 #include <Arduino.h>
 #include <MinShell.h>

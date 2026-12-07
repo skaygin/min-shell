@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Serkan KAYGIN
+// Copyright (c) 2022-2026 Serkan KAYGIN
 //
 // avr-libc program-memory API for the native tests: on the desktop there is
 // one address space, so flash reads are plain memory reads.

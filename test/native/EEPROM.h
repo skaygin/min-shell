@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Serkan KAYGIN
+// Copyright (c) 2022-2026 Serkan KAYGIN
 //
 // EEPROM for the native tests: 1 KiB in RAM, all zero at start. Size matches
 // the library's native fallback (SHELL_EEPROM_SIZE in ShellCmdEEPROM.cpp).
