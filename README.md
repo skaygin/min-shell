@@ -441,5 +441,5 @@ what changed, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the 
 MIT, see [LICENSE](LICENSE).
 
 The desktop tests use five files of the Arduino AVR core, which are under the LGPL. They are in
-[test/native](test/native/README.md), are used only to run the tests on a computer, and are not
+[test/native](https://github.com/skaygin/min-shell/tree/main/test/native), are used only to run the tests on a computer, and are not
 part of the library.
