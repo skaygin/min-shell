@@ -5,7 +5,9 @@
 #include <MinShell.h>
 
 #define INBUFSIZE 90
-#define RESPONSEBUFSIZE 512 // note: this should be longer than help text (longest response)
+#ifndef RESPONSEBUFSIZE
+#define RESPONSEBUFSIZE 512 // longer than the longest answer
+#endif
 
 class TesterStream : public Stream
 {
