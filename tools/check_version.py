@@ -9,7 +9,8 @@
 
 The places: library.properties, library.json, src/shell/ShellVersion.h
 (three numbers and the text) and the newest dated heading of CHANGELOG.md.
-Changelog headings are "## X.Y.Z (unreleased)" or "## X.Y.Z (YYYY-MM-DD)".
+Changelog headings are "## X.Y.Z (unreleased)" or "## X.Y.Z (YYYY-MM-DD)", the
+latter with " [YANKED]" after it for a withdrawn version.
 Before the first release there is no dated heading, and that point is skipped.
 Prints one line per fault; exit code 1 on a fault.
 """
@@ -20,7 +21,7 @@ import re
 import sys
 
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
-HEADING = re.compile(r"^## (\S+) \((unreleased|\d{4}-\d{2}-\d{2})\)\s*$")
+HEADING = re.compile(r"^## (\S+) \((unreleased|\d{4}-\d{2}-\d{2})\)( \[YANKED\])?\s*$")
 
 
 def read(root, name):
