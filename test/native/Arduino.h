@@ -26,6 +26,8 @@
 #define OUTPUT 0x1
 #define INPUT_PULLUP 0x2
 
+#define NUM_DIGITAL_PINS 20 // as on an Uno
+
 typedef bool boolean;
 typedef uint8_t byte;
 typedef unsigned int word;

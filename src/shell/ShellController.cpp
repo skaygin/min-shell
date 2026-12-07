@@ -53,6 +53,15 @@ const uint8_t PRINTMODE_RESPONDING = 2; // Forwarded to requesting stream (CLI)
 const char CR = 13;
 const char LF = 10;
 
+// largest value of the line counter request_len_ (8 or 16 bits wide)
+#if SHELL_MAX_COMMAND_LEN < 255
+#define REQUEST_LEN_STUCK 0xFF
+#elif SHELL_MAX_COMMAND_LEN < 65535
+#define REQUEST_LEN_STUCK 0xFFFF
+#else
+#error "SHELL_MAX_COMMAND_LEN must be below 65535"
+#endif
+
 
 //******************* ShellController Implementation ****************************
 
@@ -63,18 +72,9 @@ ShellController *ShellController::context()
   return context_;
 }
 
-ShellController::ShellController()
-{
-  commands_P_ = 0;
-  advanced_commands_P_ = 0;
-  print_mode_ = PRINTMODE_IGNORE;
-  memset(endpoints_, 0, sizeof(endpoints_));
-}
-
 void ShellController::begin(const ShellCommand commands[], const __FlashStringHelper *prompt)
 {
   prompt_ = prompt;
-  request_buf_ptr_ = &request_buf_[0];
   setCommands(commands);
 }
 
@@ -126,23 +126,26 @@ Stream *ShellController::requestingEndpoint()
 
 size_t ShellController::write(uint8_t c)
 {
-  byte *bufstart = &request_buf_[0];
   if (print_mode_ == PRINTMODE_REQUESTING)
   {
-    if (!c) // NULL resets buffer
+    if (!c) // NUL empties the line
     {
-      request_buf_ptr_ = &request_buf_[0];
+      request_len_ = 0;
+    }
+    else if (request_len_ == REQUEST_LEN_STUCK)
+    {
+      // too long to count: the line stays too long until CR or NUL
     }
     else if (c == SHELL_BACKSPACE_CHAR)
     {
-      if (request_buf_ptr_ > bufstart)
-        request_buf_ptr_--;
+      if (request_len_)
+        request_len_--;
     }
     else
     {
-      if ((request_buf_ptr_ - bufstart) < SHELL_MAX_COMMAND_LEN)
-        *request_buf_ptr_ = c;
-      request_buf_ptr_++; // increase cmdptr but do not alter buffer, this allows backspace
+      if (request_len_ < SHELL_MAX_COMMAND_LEN)
+        request_buf_[request_len_] = c;
+      request_len_++; // counts past the end of the buffer too, so that backspace works
     }
   }
   else if (print_mode_ == PRINTMODE_RESPONDING)
@@ -257,7 +260,7 @@ void ShellController::endResponse_(Print *out, int8_t error_code)
 {
   if (error_code)
     printError_(*out, error_code);
-  request_buf_ptr_ = &request_buf_[0];
+  request_len_ = 0;
   out->println();
   if (prompt_)
     out->print(prompt_);
@@ -324,7 +327,6 @@ void ShellController::exec(const __FlashStringHelper *command_line, Print &out)
 
 char *ShellController::pollLine(bool greedy)
 {
-  byte *bufstart = &request_buf_[0];
   print_mode_ = PRINTMODE_REQUESTING;
   for (int8_t i = 0; i < SHELL_MAX_ENDPOINTS; i++)
   {
@@ -343,21 +345,22 @@ char *ShellController::pollLine(bool greedy)
       {
         requesting_endpoint_ = s;
         int8_t errcode = 0;
-        if ((request_buf_ptr_ - bufstart) > SHELL_MAX_COMMAND_LEN)
+        if (request_len_ > SHELL_MAX_COMMAND_LEN)
         {
           errcode = SHELL_ERR_COMMAND_TOO_LONG;
         }
         else
         {
-          *request_buf_ptr_ = '\0'; // null termination
-          if (request_buf_ptr_ > bufstart)
+          request_buf_[request_len_] = '\0'; // null termination
+          if (request_len_)
           { // empty command does not raise error
             print_mode_ = PRINTMODE_IGNORE;
-            return (char *)bufstart;
+            return (char *)request_buf_;
           }
         }
         beginResponse_(this);
         endResponse_(this, errcode);
+        print_mode_ = PRINTMODE_REQUESTING; // go on collecting what follows the answered line
       }
       if (!greedy)
         break;

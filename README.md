@@ -4,7 +4,7 @@ A command shell for Arduino firmware that is built to stay small. You write one 
 command; MinShell reads lines from the serial port (or any other `Stream`), parses the arguments
 and prints the answer in a fixed format.
 
-On an Arduino Uno the shell with one command adds about 1.5 KB of flash and 123 bytes of RAM to a
+On an Arduino Uno the shell with one command adds about 1.4 KB of flash and 122 bytes of RAM to a
 sketch that already uses `Serial`. It uses no heap.
 
 ```cpp
@@ -74,10 +74,10 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 2,960 | 307 | 3,314 | 307 |
-| plus HELP and RESET (`MinShell.h`) | 3,910 | 309 | 4,276 | 309 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,606 | 309 | 7,702 | 309 |
-| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,666 | 316 | 4,020 | 316 |
+| Shell with one command (`MinShellCore.h`) | 2,898 | 306 | 3,248 | 306 |
+| plus HELP and RESET (`MinShell.h`) | 3,840 | 308 | 4,206 | 308 |
+| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,554 | 308 | 7,654 | 308 |
+| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,604 | 315 | 3,954 | 315 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -228,6 +228,7 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 | `EEREAD <addr> [<count>]` | reads EEPROM bytes; count defaults to 256 | hex digits, e.g. `00FF12` |
 | `EEWRITE <addr> <hexbytes>` | writes EEPROM bytes, e.g. `EEWRITE 16 00FF12` | none |
 
+`PIN` and `APIN` answer `ERR:Bad or missing argument` for a pin number the board does not have.
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
 [examples/BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) is a sketch with all of them.
 
@@ -405,6 +406,8 @@ MinShell compiles for classic ESP32 and ESP32-S3 boards with Arduino-ESP32 core 
 The small footprint is the point of this library, and it was paid for. What you do not get:
 
 - **No echo, no history, no cursor keys.** Backspace is the only editing.
+- **ASCII only.** Characters outside ASCII, such as UTF-8 letters, are not supported in a
+  command line.
 - **No floating point.** Fixed-point numbers are read as scaled integers.
 - **Fixed error texts.** A handler returns a code; it cannot return its own error sentence
   (it can print one as a normal answer, or return a negative number).
