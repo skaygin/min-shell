@@ -35,22 +35,21 @@ SOFTWARE.
 /** Returned by a command handler on success. Nothing is added to the answer. */
 #define SHELL_OK 0
 
-// These error codes should be sequential in ascending order, starting at 1.
-// A handler that returns a negative number N is answered with `ERR:Custom-ErrorN`,
-// e.g. `ERR:Custom-Error-3`.
-// Note for Developer: a new code also needs its text and a higher SHELL_ERR_COUNT_
-// in ShellController.h.
-/** Answered with `ERR:Bad or missing argument`. */
+// A handler that returns a negative number N is answered with `ERR` and the number,
+// e.g. `ERR-3`.
+// Note for Developer: a new code also needs its text in ShellController.cpp, where
+// the shell's own codes follow these.
+/** Answered with `ERR_01:Bad or missing argument`. */
 const int8_t SHELL_ERR_BAD_ARGUMENT = 1;
-/** Answered with `ERR:Operation timed out`. */
+/** Answered with `ERR_02:Operation timed out`. */
 const int8_t SHELL_ERR_TIMEOUT = 2;
-/** Answered with `ERR:Illegal state`. */
+/** Answered with `ERR_03:Illegal state`. */
 const int8_t SHELL_ERR_ILLEGAL_STATE = 3;
-/** Answered with `ERR:I/O error`. */
+/** Answered with `ERR_04:I/O error`. */
 const int8_t SHELL_ERR_IO = 4;
-/** Answered with `ERR:Communication fault`. */
+/** Answered with `ERR_05:Communication fault`. */
 const int8_t SHELL_ERR_COMMUNICATION = 5;
-/** Answered with `ERR:Illegal operation`. */
+/** Answered with `ERR_06:Illegal operation`. */
 const int8_t SHELL_ERR_ILLEGAL_OPERATION = 6;
 
 /**

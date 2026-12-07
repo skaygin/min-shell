@@ -3,34 +3,34 @@
 
   A handler returns SHELL_OK, one of the built-in error codes, or a
   negative number of its own. The shell turns the return value into one line
-  that starts with "ERR:", so a program on the other end only has to look at
+  that starts with "ERR" and a code, so a program on the other end only has to look at
   the start of the answer.
 
   The example pretends to be a small valve controller. Open the serial monitor
   at 9600 baud with line ending "Carriage return" or "Both NL & CR" and type:
-    FLOW 10       ERR:Illegal state            (the valve is closed)
+    FLOW 10       ERR_03:Illegal state             (the valve is closed)
     VALVE OPEN    OPEN
     FLOW 10       10
-    FLOW 500      ERR:Custom-Error-1           (our own code: flow too high)
-    FLOW          ERR:Bad or missing argument
+    FLOW 500      ERR-1                            (our own code: flow too high)
+    FLOW          ERR_01:Bad or missing argument
     VALVE CLOSE   CLOSE
-    WAIT 2000     ERR:Operation timed out      (after 2 seconds)
-    WAIT 2000     LOW                          (when pin 2 is connected to GND)
+    WAIT 2000     ERR_02:Operation timed out       (after 2 seconds)
+    WAIT 2000     LOW                              (when pin 2 is connected to GND)
     HELP          lists the commands
 
   Built-in codes and their texts:
-    SHELL_ERR_BAD_ARGUMENT       ERR:Bad or missing argument
-    SHELL_ERR_TIMEOUT            ERR:Operation timed out
-    SHELL_ERR_ILLEGAL_STATE      ERR:Illegal state
-    SHELL_ERR_IO                 ERR:I/O error
-    SHELL_ERR_COMMUNICATION      ERR:Communication fault
-    SHELL_ERR_ILLEGAL_OPERATION  ERR:Illegal operation
+    SHELL_ERR_BAD_ARGUMENT       ERR_01:Bad or missing argument
+    SHELL_ERR_TIMEOUT            ERR_02:Operation timed out
+    SHELL_ERR_ILLEGAL_STATE      ERR_03:Illegal state
+    SHELL_ERR_IO                 ERR_04:I/O error
+    SHELL_ERR_COMMUNICATION      ERR_05:Communication fault
+    SHELL_ERR_ILLEGAL_OPERATION  ERR_06:Illegal operation
 */
 #include <MinShell.h>
 
 // Our own error codes are negative numbers. -1 is answered with
-// "ERR:Custom-Error-1", -2 with "ERR:Custom-Error-2" and so on. The texts are
-// not stored on the board; list the numbers in the documentation of your device.
+// "ERR-1", -2 with "ERR-2" and so on. They have no text;
+// list the numbers in the documentation of your device.
 const int8_t ERR_FLOW_TOO_HIGH = -1;
 
 const uint8_t SENSOR_PIN = 2; // input with pull-up; connect it to GND for WAIT

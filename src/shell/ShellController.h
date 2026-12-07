@@ -35,7 +35,7 @@ SOFTWARE.
  * build (e.g. `-D SHELL_MAX_COMMAND_LEN=40`); a `#define` in the sketch has no effect.
  */
 
-/** Longest command line in characters, command name included. A longer line is answered with `ERR:Command too long`. Costs one byte of RAM per character. */
+/** Longest command line in characters, command name included. A longer line is answered with `ERR_09:Command too long`. Costs one byte of RAM per character. */
 #if defined(SHELL_MAX_REQUEST_LEN)
 #error "SHELL_MAX_REQUEST_LEN is now SHELL_MAX_COMMAND_LEN"
 #endif
@@ -58,40 +58,12 @@ SOFTWARE.
 #define SHELL_BACKSPACE_CHAR 8
 #endif
 
-// Internal, not for sketches. Index of the text that answers a negative handler
-// return value, and the number of entries in response_error_strings: a handler
-// return value of SHELL_ERR_COUNT_ or above is answered with `ERR:Unknown error`.
-/** @cond */
-const int8_t SHELL_ERR_CUSTOM_PREFIX_ = 0;
-#define SHELL_ERR_COUNT_ 7
-/** @endcond */
-
-const char PSTR_SHELL_ERR_CUSTOM_PREFIX[] PROGMEM = "Custom-Error";
-const char PSTR_SHELL_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";
-const char PSTR_SHELL_ERR_TIMEOUT[] PROGMEM = "Operation timed out";
-const char PSTR_SHELL_ERR_ILLEGAL_STATE[] PROGMEM = "Illegal state";
-const char PSTR_SHELL_ERR_IO[] PROGMEM = "I/O error";
-const char PSTR_SHELL_ERR_COMMUNICATION[] PROGMEM = "Communication fault";
-const char PSTR_SHELL_ERR_ILLEGAL_OPERATION[] PROGMEM = "Illegal operation";
-
-// THIS ORDER IS IMPORTANT, MUST FOLLOW THE ORDER IN CORRESPONDING DEFINITIONS
-const char *const response_error_strings[SHELL_ERR_COUNT_] PROGMEM =
-    {
-        PSTR_SHELL_ERR_CUSTOM_PREFIX,
-        PSTR_SHELL_ERR_BAD_ARGUMENT,
-        PSTR_SHELL_ERR_TIMEOUT,
-        PSTR_SHELL_ERR_ILLEGAL_STATE,
-        PSTR_SHELL_ERR_IO,
-        PSTR_SHELL_ERR_COMMUNICATION,
-        PSTR_SHELL_ERR_ILLEGAL_OPERATION,
-};
-
 /**
  * @brief The command shell. Use the global object ::Shell.
  *
  * Reads lines from its endpoints, finds the command in the command tables, calls
  * its handler and sends the answer back to the endpoint the line came from:
- * the handler's output, or `ERR:` and an error text, followed by CR LF and the prompt.
+ * the handler's output, or `ERR` with an error code and text, followed by CR LF and the prompt.
  *
  * @code
  * void setup()
@@ -173,7 +145,7 @@ public:
      * @param out      where to print
      * @param advanced true for the advanced table, false for the command table
      * @param cmd      command name, or 0 for the list of all commands
-     * @return #SHELL_OK, or the code for `ERR:Unknown command` when @p cmd is
+     * @return #SHELL_OK, or the code for `ERR_08:Unknown command` when @p cmd is
      *         not in the table; a handler returns it unchanged
      */
     int8_t printHelp(Print &out, bool advanced, char *cmd = 0);
@@ -186,7 +158,7 @@ public:
      */
     void tick(bool greedy = true);
     /**
-     * @brief Runs a command line and writes a complete answer (output or `ERR:` text,
+     * @brief Runs a command line and writes a complete answer (output or `ERR` answer,
      *        line end, prompt) to @p out.
      * @param command_line zero-terminated line; it is modified (arguments are cut in place)
      * @param out          where the answer goes

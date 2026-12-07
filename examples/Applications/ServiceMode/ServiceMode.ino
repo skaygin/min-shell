@@ -12,7 +12,7 @@
 
   Started without the jumper, the sketch prints "Ready". Then:
     LED ON              ON
-    EEREAD 0 4          ERR:Unknown command
+    EEREAD 0 4          ERR_08:Unknown command
     HELP                lists LED and HELP
     HELP -a             lists nothing
 

@@ -41,7 +41,7 @@ void loop()
 >ADD 2 0x10
 18
 >ADD 2
-ERR:Bad or missing argument
+ERR_01:Bad or missing argument
 >HELP
 ADD       Adds two numbers.
 HELP      Provides Help information for commands.
@@ -74,10 +74,10 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 2,898 | 306 | 3,248 | 306 |
-| plus HELP and RESET (`MinShell.h`) | 3,840 | 308 | 4,206 | 308 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,554 | 308 | 7,654 | 308 |
-| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,604 | 315 | 3,954 | 315 |
+| Shell with one command (`MinShellCore.h`) | 2,868 | 306 | 3,224 | 306 |
+| plus HELP and RESET (`MinShell.h`) | 3,812 | 308 | 4,178 | 308 |
+| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,518 | 308 | 7,618 | 308 |
+| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,574 | 315 | 3,930 | 315 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -184,27 +184,29 @@ Every command gets exactly one answer, sent to the port the command came from:
 | Case | Answer |
 |---|---|
 | Success | whatever the handler printed (may be nothing), then CR LF, then the prompt |
-| Error | `ERR:` and a fixed text, then CR LF, then the prompt |
+| Error | `ERR`, a code and a fixed text (`ERR_01:Bad or missing argument`), then CR LF, then the prompt |
 
-There is no `OK` text: an answer that does not start with `ERR:` is a success. This makes the
-output easy to read for a person and easy to check for a program.
+There is no `OK` text: an answer that does not start with `ERR` is a success. The
+text is for a person, the two-digit code for a program.
 
 | Return value | Answer |
 |---|---|
 | `SHELL_OK` (0) | no error text |
-| `SHELL_ERR_BAD_ARGUMENT` (1) | `ERR:Bad or missing argument` |
-| `SHELL_ERR_TIMEOUT` (2) | `ERR:Operation timed out` |
-| `SHELL_ERR_ILLEGAL_STATE` (3) | `ERR:Illegal state` |
-| `SHELL_ERR_IO` (4) | `ERR:I/O error` |
-| `SHELL_ERR_COMMUNICATION` (5) | `ERR:Communication fault` |
-| `SHELL_ERR_ILLEGAL_OPERATION` (6) | `ERR:Illegal operation` |
-| any negative number, e.g. `-3` | `ERR:Custom-Error-3` |
+| `SHELL_ERR_BAD_ARGUMENT` (1) | `ERR_01:Bad or missing argument` |
+| `SHELL_ERR_TIMEOUT` (2) | `ERR_02:Operation timed out` |
+| `SHELL_ERR_ILLEGAL_STATE` (3) | `ERR_03:Illegal state` |
+| `SHELL_ERR_IO` (4) | `ERR_04:I/O error` |
+| `SHELL_ERR_COMMUNICATION` (5) | `ERR_05:Communication fault` |
+| `SHELL_ERR_ILLEGAL_OPERATION` (6) | `ERR_06:Illegal operation` |
+| any negative number, e.g. `-3` | `ERR-3` |
 
-The shell itself answers `ERR:Unknown command` and `ERR:Command too long`. An empty line is not
-an error; it gives a new prompt. The prompt is printed after each answer, not at start-up.
+A handler's own code has no text: list the numbers in the documentation of your device.
+The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`, and
+`ERR_07:Unknown error` when a handler returns a positive number that is not in the table.
+An empty line is not an error; it gives a new prompt. The prompt is printed after each answer, not at start-up.
 
 In a handler, check the arguments first and print afterwards. What a handler prints before it
-returns an error stays in the answer, in front of `ERR:`, and a program that looks for `ERR:` at
+returns an error stays in the answer, in front of `ERR`, and a program that looks for `ERR` at
 the start of the answer no longer finds it.
 
 [examples/CustomErrors](https://github.com/skaygin/min-shell/blob/main/examples/CustomErrors/CustomErrors.ino) shows the built-in codes and a code
@@ -218,7 +220,7 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 | Command | Does | Answer |
 |---|---|---|
 | `HELP` | lists the commands with their summaries | the list |
-| `HELP <cmd>` | shows summary and syntax of one command | two lines; `ERR:Unknown command` when there is no such command |
+| `HELP <cmd>` | shows summary and syntax of one command | two lines; `ERR_08:Unknown command` when there is no such command |
 | `RESET` | restarts the board (watchdog on AVR, `ESP.restart()` on ESP32) | none |
 | `PIN <pin>` | reads a digital pin | `13 HIGH` |
 | `PIN <pin> LOW\|HIGH` | writes a digital pin | `13 HIGH` |
@@ -228,7 +230,7 @@ Add the ones you want to your table. `MinShell.h` declares HELP and RESET; inclu
 | `EEREAD <addr> [<count>]` | reads EEPROM bytes; count defaults to 256 | hex digits, e.g. `00FF12` |
 | `EEWRITE <addr> <hexbytes>` | writes EEPROM bytes, e.g. `EEWRITE 16 00FF12` | none |
 
-`PIN` and `APIN` answer `ERR:Bad or missing argument` for a pin number the board does not have.
+`PIN` and `APIN` answer `ERR_01:Bad or missing argument` for a pin number the board does not have.
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
 [examples/BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) is a sketch with all of them.
 
@@ -361,7 +363,7 @@ Things to know:
 | `SHELL_HELP_NAME_WIDTH` | 9 | width of the name column in `HELP` |
 | `SHELL_BACKSPACE_CHAR` | 8 | the character that deletes the last one; 0 switches it off |
 
-A longer line is answered with `ERR:Command too long` and not run. With the default, the longest
+A longer line is answered with `ERR_09:Command too long` and not run. With the default, the longest
 single argument is therefore about 78 characters. If the line length is raised above 127, one
 number or enum argument is still limited to 127 characters.
 
@@ -396,7 +398,7 @@ MinShell compiles for classic ESP32 and ESP32-S3 boards with Arduino-ESP32 core 
 **It has not been run on an ESP32 board yet**; the AVR version is the tested one.
 
 - Call `EEPROM.begin(size)` in `setup()` before `EEREAD` and `EEWRITE` are used. Without it both
-  answer `ERR:Bad or missing argument`. Sizes up to 32,767 bytes are supported.
+  answer `ERR_01:Bad or missing argument`. Sizes up to 32,767 bytes are supported.
 - Many classic ESP32 boards define no `LED_BUILTIN`. The Basic example falls back to GPIO 2.
 - `analogRead` returns 12-bit values (0 to 4095), not 10-bit as on AVR.
 - On classic ESP32 modules GPIO 6 to 11 are connected to the flash chip. Do not use them with `PIN`.
