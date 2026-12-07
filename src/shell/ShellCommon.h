@@ -1,26 +1,5 @@
-/*
-MIT License
-
-Copyright (c) 2022 Serkan KAYGIN
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
 #ifndef MINSHELL_SHELL_COMMON_H
 #define MINSHELL_SHELL_COMMON_H
 
@@ -37,7 +16,7 @@ const int8_t SHELL_OK = 0;
 
 // A handler that returns a negative number N is answered with `ERR` and the number,
 // e.g. `ERR-3`.
-// Note for Developer: a new code also needs its text in ShellController.cpp, where
+// When a code is added here: it also needs its text in ShellController.cpp, where
 // the shell's own codes follow these.
 /** Answered with `ERR_01:Bad or missing argument`. */
 const int8_t SHELL_ERR_BAD_ARGUMENT = 1;
@@ -138,7 +117,7 @@ struct ShellCommand
 #define SHELL_COMMAND(C) \
     (ShellCommand) { shell_cmd_##C, &shell_handle_##C, shell_help_##C }
 
-// this is not to store sizeof array in memory
+// A table ends with an empty entry, so that its length need not be stored.
 /** The last entry of every command table. */
 #define SHELL_COMMANDS_END \
     (ShellCommand){0, 0, 0},

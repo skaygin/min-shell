@@ -1,26 +1,5 @@
-/*
-MIT License
-
-Copyright (c) 2022 Serkan KAYGIN
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
 #include "ShellController.h"
 
 #define F_P(x) (reinterpret_cast<const __FlashStringHelper *>(x))
@@ -55,11 +34,11 @@ const char *const error_strings[] PROGMEM =
         PSTR_SHELL_ERR_COMMAND_TOO_LONG,
 };
 
-// ShellController inherits Print to optimize RAM space, has the following operation modes
-const uint8_t PRINTMODE_IGNORE = 0;     // Ignores writes
-const uint8_t PRINTMODE_REQUESTING = 1; // Forwarded to the request buffer
-const uint8_t PRINTMODE_RESPONDING = 2; // Forwarded to requesting stream (CLI)
-// Note: doing this using inner classes wasted 32 byte RAM
+// ShellController is itself the Print that exec() and the handlers write to; separate
+// classes for this cost 32 bytes of RAM more. What write() does depends on the mode:
+const uint8_t PRINTMODE_IGNORE = 0;     // nothing
+const uint8_t PRINTMODE_REQUESTING = 1; // stores the character in the line buffer
+const uint8_t PRINTMODE_RESPONDING = 2; // passes it on to the endpoint that sent the command
 
 const char CR = 13;
 const char LF = 10;
@@ -72,9 +51,6 @@ const char LF = 10;
 #else
 #error "SHELL_MAX_COMMAND_LEN must be below 65535"
 #endif
-
-
-//******************* ShellController Implementation ****************************
 
 void ShellController::begin(const ShellCommand commands[], const __FlashStringHelper *prompt)
 {
@@ -160,14 +136,15 @@ size_t ShellController::write(uint8_t c)
   return 1;
 }
 
-// assumes that bufptr point to the start char of command, spaces are converted to null, cmdptr points to the parameters
+// Looks a command name up in one table. Returns 0 if the table is not set or does not
+// have the command.
 ShellCommand *ShellController::findCommandStruct_P_(PGM_P command_start_P, const char *chptr)
 {
   PGM_P cmd = command_start_P;
-  while (cmd) // advanced commands can be null
+  while (cmd) // the advanced table may not be set
   {
     PGM_P cmdp = (PGM_P)pgm_read_ptr_near(cmd);
-    if (!cmdp) // check if final command
+    if (!cmdp) // end of the table
       break;
     if (strcasecmp_P(chptr, cmdp) == 0)
       return (ShellCommand *)cmd;
@@ -178,29 +155,26 @@ ShellCommand *ShellController::findCommandStruct_P_(PGM_P command_start_P, const
 
 int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char *cmd)
 {
-  // cmd == 0 means ALL, help for SPECIFIC command otherwise
-  if (command_start_P) // advanced commands might not be set
+  // cmd == 0: list ALL commands of the table; otherwise help for one SPECIFIC command
+  if (command_start_P) // the advanced table may not be set
     while (true)
     {
       PGM_P cmdp = (PGM_P)pgm_read_ptr_near(command_start_P);
       if (!cmdp)
         break;
-      // traverses each command definition
       if (!cmd || strcasecmp_P(cmd, cmdp) == 0)
       {
-        // enters here when command is found or help is for ALL commands
         if (!cmd) // ALL
         {
-          // print command with spaces padded to the hend
+          // the name, padded with spaces to the width of the name column
           out.print(F_P(cmdp));
           int len = SHELL_HELP_NAME_WIDTH - strlen_P((PGM_P)cmdp);
           while (len-- > 0)
             out.write(' ');
           out.write(' ');
         }
-        // Both ALL and SPECIFIC
         PGM_P hlptxtp = (PGM_P)pgm_read_ptr_near(command_start_P + sizeof(PGM_P) + sizeof(ShellCommandHandler));
-        // write until dot (included)
+        // the summary: the help text up to and including the first dot
         char c;
         do
         {
@@ -213,15 +187,14 @@ int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char
         out.println();
         if (cmd) // SPECIFIC
         {
-          out.print(F_P(cmdp));    // writes command (without spaces)
-          out.print(F_P(hlptxtp)); // writes remaining chars after dot
-          return SHELL_OK; // SPECIFIC returns after found
+          out.print(F_P(cmdp));    // the syntax line: the name ...
+          out.print(F_P(hlptxtp)); // ... and the help text after the dot
+          return SHELL_OK;
         }
       }
       command_start_P += sizeof(ShellCommand);
     }
-  // ALL
-  if (cmd)
+  if (cmd) // SPECIFIC and not in this table
     return SHELL_ERR_BAD_COMMAND; // answered with ERR_08:Unknown command
   out.println(F("\r\nFor more information on commands use HELP <cmd>."));
   return SHELL_OK;
@@ -284,7 +257,7 @@ int8_t ShellController::call_(char *command_line, Print &response)
   char *cmdstart;
   request_.begin(command_line);
   request_.readString(&cmdstart, true);
-  // _request_buf_ptr points the first parameter (or null)
+  // request_ now stands at the first argument, or at the end of the line
   ShellCommand *cmd = findCommandDefinition_(cmdstart);
   if (!cmd)
     return SHELL_ERR_BAD_COMMAND;

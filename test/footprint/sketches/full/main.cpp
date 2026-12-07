@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
+//
 // Shell with built-in and optional commands (PIN, APIN, EEREAD, EEWRITE).
 #include <Arduino.h>
 #include <MinShell.h>

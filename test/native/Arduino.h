@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Serkan KAYGIN
+// Copyright (c) 2022-2026 Serkan KAYGIN
 //
 // Minimal Arduino API for the desktop (native) unit tests of MinShell.
 // Only what the library and the tests use. Print and Stream are the real

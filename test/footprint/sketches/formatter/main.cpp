@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2022-2026 Serkan KAYGIN
+//
 // Shell core with a single command that writes its answer with the formatter.
 #include <Arduino.h>
 #include <MinShell.h>

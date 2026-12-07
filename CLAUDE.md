@@ -42,9 +42,8 @@ The owner is in charge; Claude assists.
 1. **Never push to a remote.** Local commits, branches and tags are fine. The owner pushes.
 2. **No co-author trailer** in commit messages, and no other AI attribution lines.
 3. **Stay inside this repository.** Do not create, change or delete anything outside it. That includes the system temp folder and Claude's memory folder in the user profile. Use `.work/` (git-ignored) for notes, downloads and scratch files. Editing `.gitignore` is allowed.
-4. **Sibling folder `../arduino-native` is read-only.** It is the owner's ArduinoNative library, which the native tests no longer use (replaced by the shim in `test/native/`).
-5. **Use subagents and skills** for reading, summarising and routine work, on Opus, Sonnet or Haiku. Reserve the most capable model for critical or architectural decisions.
-6. **Ask before hard-to-reverse or outward-facing steps**: restructuring the repo, renaming the library, anything that touches a registry or the GitHub repository settings.
+4. **Use subagents and skills** for reading, summarising and routine work, on Opus, Sonnet or Haiku. Reserve the most capable model for critical or architectural decisions.
+5. **Ask before hard-to-reverse or outward-facing steps**: restructuring the repo, renaming the library, anything that touches a registry or the GitHub repository settings.
 
 ## Current state
 
