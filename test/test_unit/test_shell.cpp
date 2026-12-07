@@ -218,9 +218,22 @@ void test_prompt_and_flush(void)
 void test_command_lookup(void)
 {
     freshShell(shell_commands);
-    // the name is not case sensitive; spaces after it do not matter
+    // the name is not case sensitive; spaces before and after it do not matter
     TEST_ASSERT_EQUAL_STRING("N\r\n~", run("nodot"));
     TEST_ASSERT_EQUAL_STRING("N\r\n~", run("NoDot   "));
+    TEST_ASSERT_EQUAL_STRING("N\r\n~", run("   nodot"));
+    TEST_ASSERT_EQUAL_STRING("x y\r\n~", run("  echo  x y"));
+    // an empty line, or one of spaces only, is answered with the prompt alone: from the
+    // sketch as from a port
+    TEST_ASSERT_EQUAL_STRING("\r\n~", run(""));
+    TEST_ASSERT_EQUAL_STRING("\r\n~", run("   "));
+    Shell.addEndpoint(ep[0]);
+    ep[0].execute(F("\r"));
+    TEST_ASSERT_EQUAL_STRING("\r\n~", ep[0].response());
+    ep[0].execute(F("   \r"));
+    TEST_ASSERT_EQUAL_STRING("\r\n~", ep[0].response());
+    ep[0].execute(F("  NODOT\r"));
+    TEST_ASSERT_EQUAL_STRING("N\r\n~", ep[0].response());
     // a name that only begins like a command, or goes on after one, is not that command
     TEST_ASSERT_EQUAL_STRING(ERR_UNKNOWN_COMMAND, run("NODO"));
     TEST_ASSERT_EQUAL_STRING(ERR_UNKNOWN_COMMAND, run("NODOTS"));
