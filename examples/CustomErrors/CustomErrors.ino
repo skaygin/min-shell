@@ -15,7 +15,7 @@
     FLOW          ERR_01:Bad or missing argument
     VALVE CLOSE   CLOSE
     WAIT 2000     ERR_02:Operation timed out       (after 2 seconds)
-    WAIT 2000     LOW                              (when pin 2 is connected to GND)
+    WAIT 2000     LOW                              (when pin 4 is connected to GND)
     HELP          lists the commands
 
   Built-in codes and their texts:
@@ -33,7 +33,7 @@
 // list the numbers in the documentation of your device.
 const int8_t ERR_FLOW_TOO_HIGH = -1;
 
-const uint8_t SENSOR_PIN = 2; // input with pull-up; connect it to GND for WAIT
+const uint8_t SENSOR_PIN = 4; // input with pull-up; connect it to GND for WAIT
 const uint16_t MAX_FLOW = 100;
 
 static bool valveOpen = false;
@@ -64,7 +64,7 @@ SHELL_COMMAND_HANDLER(FLOW, request, response, "Sets the flow. <0..100>, valve m
 }
 
 // A command may take its time, but nothing else runs meanwhile: keep waits short.
-SHELL_COMMAND_HANDLER(WAIT, request, response, "Waits until pin 2 is low. <timeout in ms, up to 10000>")
+SHELL_COMMAND_HANDLER(WAIT, request, response, "Waits until pin 4 is low. <timeout in ms, up to 10000>")
 {
     uint16_t timeout;
     if (request.readInt(&timeout, 0, 10000) <= 0)

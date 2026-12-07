@@ -9,7 +9,7 @@
   The shell prints nothing at start-up by itself, not even a prompt. This
   sketch prints a welcome message and the first prompt by running its VER
   command in setup(), then runs BLINK 2 and LED ON as start-up settings. A push
-  button between pin 2 and GND runs BLINK 3.
+  button between pin 4 and GND runs BLINK 3.
 
   Open the serial monitor at 9600 baud with line ending "Carriage return" or
   "Both NL & CR". After a reset it shows:
@@ -29,7 +29,7 @@
 #define LED_BUILTIN 2 // classic ESP32 dev boards do not name their LED
 #endif
 
-const uint8_t BUTTON_PIN = 2; // push button to GND; on ESP32 choose another pin than the LED's
+const uint8_t BUTTON_PIN = 4; // push button to GND
 
 const char STATES[] PROGMEM = "OFF|ON";
 
