@@ -43,8 +43,9 @@ const uint8_t SHELL_FORMAT_CSV = 3;
  * and `0x0040,12` as CSV.
  *
  * To stay small it does not check how it is used: a member outside an object or an
- * object that is not closed gives a wrong text and no error. It uses no heap and
- * 4 bytes of RAM on AVR, and is linked only into sketches that use it.
+ * object that is not closed gives a wrong text and no error. It uses no heap and is
+ * linked only into sketches that use it. On an Uno it costs 706 bytes of flash and
+ * 9 bytes of RAM, compared with the shell with one command.
  */
 class ShellFormatter
 {

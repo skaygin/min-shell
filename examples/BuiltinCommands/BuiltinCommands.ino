@@ -21,8 +21,9 @@
     RESET               restarts the board; the EEPROM keeps its content
     HELP                lists the commands, HELP PIN shows the syntax of PIN
 
-  The commands do not check whether a pin exists or is safe to use on your
-  board. On classic ESP32 modules keep away from GPIO 6 to 11 (flash chip).
+  PIN and APIN refuse a pin number the board does not have, but they do not
+  check whether a pin is safe to use. On classic ESP32 modules keep away from
+  GPIO 6 to 11 (flash chip).
 */
 #ifdef ARDUINO_ARCH_ESP32
 #include <EEPROM.h> // for EEPROM.begin() in setup()

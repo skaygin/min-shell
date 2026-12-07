@@ -60,10 +60,9 @@ the transcript above is what a terminal with local echo shows.
 - **A command line in a finished product**, for service, production test or configuration.
 - **Trying things out.** A function becomes callable from the serial monitor in a few lines.
 - **Bringing up a new chip.** Expose register reads and writes as commands and explore the chip
-  by hand before writing a driver. See [examples/Applications/I2CRegisters](https://github.com/skaygin/min-shell/blob/main/examples/Applications/I2CRegisters/I2CRegisters.ino).
+  by hand before writing a driver.
 - **More than one port.** The same commands work on every `Stream` you add: USB serial today, a
-  Bluetooth serial module tomorrow, with one more line of code. See
-  [examples/Advanced/TwoEndpoints](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/TwoEndpoints/TwoEndpoints.ino).
+  Bluetooth serial module tomorrow, with one more line of code.
 
 ## Footprint
 
@@ -92,41 +91,25 @@ you do not put in your table are not linked.
 - **PlatformIO:** add `lib_deps = skaygin/MinShell` to `platformio.ini`.
 
 Supported boards: AVR (run on a Mega 2560; the Uno build is checked for size on every change)
-and ESP32 (see [ESP32 notes](#esp32-notes)).
+and ESP32 (classic ESP32 and ESP32-S3; compiled, not yet run on a board: see the
+[ESP32 notes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#esp32-notes)).
 
 ## Writing a command
 
-```cpp
-SHELL_COMMAND_HANDLER(NAME, request, response, "Summary sentence. <arg> [<optional arg>]")
-{
-    // read arguments from request, print the result to response
-    return SHELL_OK;
-}
-```
+A command is defined with `SHELL_COMMAND_HANDLER(NAME, request, response, "help text")`, as `ADD`
+in the sketch at the top. The handler reads its arguments from `request` and prints the result to
+`response`.
 
 - `NAME` is the command as the user types it. Commands are not case sensitive.
 - `request` is an `ArgumentReader`, `response` is a `Print`. You choose both names.
 - The help text has two parts, split at the first full stop: the summary shown by `HELP`, and the
-  syntax shown by `HELP NAME`.
+  syntax shown by `HELP NAME`, for example `"Adds two numbers. <a> <b>"`.
 - The return value is `SHELL_OK` (0) or an error code (see [Responses](#responses)).
 
-Commands are listed in a table that stays in flash, and the table is given to `Shell.begin()`
-together with an optional prompt:
-
-```cpp
-SHELL_COMMANDS(commands){
-    SHELL_COMMAND(NAME),
-    SHELL_COMMAND(HELP),
-    SHELL_COMMANDS_END};
-```
-
-In `setup()` call `Shell.begin(commands, F(">"))` first, then `Shell.addEndpoint(stream)` for each
+Commands are listed in a table that stays in flash (`SHELL_COMMANDS` in the sketch above). In
+`setup()` call `Shell.begin(table, prompt)` first, then `Shell.addEndpoint(stream)` for each
 port. In `loop()` call `Shell.tick()`; it reads what has arrived and runs a command when a line is
 complete. A handler runs inside `tick()`, so a slow handler blocks the loop for that long.
-
-To define a handler in one file and use it in a table in another, put
-`SHELL_DECLARE_COMMAND_HANDLER(NAME, "help text")` in a header and
-`SHELL_IMPLEMENT_COMMAND_HANDLER(NAME, request, response)` in the `.cpp` file.
 
 ## Reading arguments
 
@@ -141,56 +124,17 @@ Arguments are separated by spaces and read in order.
 | `readString(&s)` | one word | `hello` |
 | `readToEnd(&s)` | the rest of the line, spaces included | `hello world` |
 
-`min` and `max` are optional. The number and enum readers return:
-
-- **more than 0**: an argument was read,
-- **0**: the argument is missing,
-- **less than 0**: the argument is there but not valid (not a number, out of range, unknown word).
-
-So a required argument is checked with `<= 0` and an optional one with `< 0`:
-
-```cpp
-SHELL_COMMAND_HANDLER(TONE, request, response, "Plays a tone. <pin> <Hz> [<seconds>]")
-{
-    uint8_t pin;
-    uint16_t hz;
-    int32_t ms = 500;                                   // default when <seconds> is missing
-    if (request.readInt(&pin, 2, 13) <= 0)              // required, 2..13
-        return SHELL_ERR_BAD_ARGUMENT;
-    if (request.readInt(&hz, 31, 20000) <= 0)           // required
-        return SHELL_ERR_BAD_ARGUMENT;
-    if (request.readDecimal(&ms, 3, 1, 60000) < 0)      // optional: "1.5" gives 1500
-        return SHELL_ERR_BAD_ARGUMENT;
-    tone(pin, hz, ms);
-    return SHELL_OK;
-}
-```
-
-`shellPrintEnum(response, index, options)` prints the word for an index, so the same
-option string serves for reading and for printing.
-
-Things to know:
-
-- Strings are not copied. `readString` and `readToEnd` return pointers into the shell's line
-  buffer, valid only until the handler returns.
-- There is no floating point. `readDecimal` gives a scaled integer; extra digits are cut off.
-- Declare the variables with fixed-width types such as `int32_t`, not `int` or `long`. Which plain
-  type is 32 bits wide differs between the boards, and a sketch with `int` or `long` does not
-  compile on every ESP32 core.
-
-[examples/Arguments](https://github.com/skaygin/min-shell/blob/main/examples/Arguments/Arguments.ino) has one command for each reader.
+`min` and `max` are optional. The number and enum readers return **more than 0** when an argument
+was read, **0** when it is missing and **less than 0** when it is there but not valid. So a
+required argument is checked with `<= 0` and an optional one with `< 0`. More in the guide:
+[Arguments in detail](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#arguments-in-detail).
 
 ## Responses
 
-Every command gets exactly one answer, sent to the port the command came from:
-
-| Case | Answer |
-|---|---|
-| Success | whatever the handler printed (may be nothing), then CR LF, then the prompt |
-| Error | `ERR`, a code and a fixed text (`ERR_01:Bad or missing argument`), then CR LF, then the prompt |
-
-There is no `OK` text: an answer that does not start with `ERR` is a success. The
-text is for a person, the two-digit code for a program.
+Every command gets exactly one answer, sent to the port the command came from: whatever the
+handler printed (may be nothing), or `ERR` with a code, then CR LF, then the prompt. There is no
+`OK` text: an answer that does not start with `ERR` is a success. The text is for a person, the
+two-digit code for a program.
 
 | Return value | Answer |
 |---|---|
@@ -203,17 +147,9 @@ text is for a person, the two-digit code for a program.
 | `SHELL_ERR_ILLEGAL_OPERATION` (6) | `ERR_06:Illegal operation` |
 | any negative number, e.g. `-3` | `ERR-3` |
 
-A handler's own code has no text: list the numbers in the documentation of your device.
-The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`, and
-`ERR_07:Unknown error` when a handler returns a positive number that is not in the table.
-An empty line is not an error; it gives a new prompt. The prompt is printed after each answer, not at start-up.
-
-In a handler, check the arguments first and print afterwards. What a handler prints before it
-returns an error stays in the answer, in front of `ERR`, and a program that looks for `ERR` at
-the start of the answer no longer finds it.
-
-[examples/CustomErrors](https://github.com/skaygin/min-shell/blob/main/examples/CustomErrors/CustomErrors.ino) shows the built-in codes and a code
-of its own in use.
+The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`. A handler
+that returns a positive number above 6 gets `ERR_07:Unknown error` (8 gives `ERR_08`). More in
+the guide: [Answers and error codes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#answers-and-error-codes).
 
 ## Built-in commands
 
@@ -224,7 +160,7 @@ Add the ones you want to your table. `MinShell.h` declares HELP; include
 |---|---|---|
 | `HELP` | lists the commands with their summaries | the list |
 | `HELP <cmd>` | shows summary and syntax of one command | two lines; `ERR_08:Unknown command` when there is no such command |
-| `RESET` | restarts the board (watchdog on AVR, `ESP.restart()` on ESP32) | none |
+| `RESET` | restarts the board | none |
 | `PIN <pin>` | reads a digital pin | `13 HIGH` |
 | `PIN <pin> LOW\|HIGH` | writes a digital pin | `13 HIGH` |
 | `PIN <pin> INPUT\|OUTPUT\|PULLUP` | sets the pin mode | `13 OUTPUT` |
@@ -235,204 +171,58 @@ Add the ones you want to your table. `MinShell.h` declares HELP; include
 
 `PIN` and `APIN` answer `ERR_01:Bad or missing argument` for a pin number the board does not have.
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
-[examples/BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) is a sketch with all of them.
 
-`Shell.setCommands(table)` replaces the command table at run time. A second table, the advanced
-commands, can be set with `Shell.setAdvancedCommands(table)` and removed again with
-`Shell.setAdvancedCommands(0)`; its commands run like the others, but `HELP` does not list them,
-only `HELP -a` does. The shell checks nothing itself: the sketch decides when a table is set. This
-is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
-tables when the password is right. MinShell has no login of its own;
-[examples/Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) shows one, and
-also enables the same commands with a jumper at start-up.
+## Examples
 
-A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. Call it
-from the sketch, not from inside a command handler. See
-[examples/Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino).
+In the Arduino IDE under *File > Examples > MinShell*.
 
-## Output formats
-
-A handler normally prints its answer itself. When the same answer has to suit a person, a program
-and a spreadsheet, include `MinShellFormatter.h` as well. The handler then says what the answer
-contains, and a format chosen at run time decides how it is printed:
-
-```cpp
-#include <MinShellFormatter.h>
-
-uint8_t format = SHELL_FORMAT_TXT; // changed by a command of the sketch, for example
-
-SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
-{
-    ShellOutput.begin(response, format);
-    ShellOutput.beginObject();
-    ShellOutput.beginMember(F("id"));
-    ShellOutput.write((uint16_t)0x2A01, HEX);
-    ShellOutput.beginMember(F("uptime"));
-    ShellOutput.write(millis() / 1000);
-    ShellOutput.beginMember(F("led"));
-    ShellOutput.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
-    ShellOutput.endObject();
-    return SHELL_OK;
-}
-```
-
-| Format | Answer |
+| Example | Shows |
 |---|---|
-| `SHELL_FORMAT_TXT` | `{id:0x2A01,uptime:12,led:"OFF"}` |
-| `SHELL_FORMAT_JSON` | `{"id":"0x2A01","uptime":12,"led":"OFF"}` |
-| `SHELL_FORMAT_CSV` | `0x2A01,12,OFF` |
-| `SHELL_FORMAT_TAB` | the same with a tab instead of the comma |
+| [Basic](https://github.com/skaygin/min-shell/blob/main/examples/Basic/Basic.ino) | commands that control pins from the serial monitor |
+| [Arguments](https://github.com/skaygin/min-shell/blob/main/examples/Arguments/Arguments.ino) | one command for each argument reader |
+| [CustomErrors](https://github.com/skaygin/min-shell/blob/main/examples/CustomErrors/CustomErrors.ino) | the built-in error codes and a code of the sketch's own |
+| [BuiltinCommands](https://github.com/skaygin/min-shell/blob/main/examples/BuiltinCommands/BuiltinCommands.ino) | HELP, RESET, PIN, APIN, EEREAD and EEWRITE in one sketch |
+| [Applications/I2CRegisters](https://github.com/skaygin/min-shell/blob/main/examples/Applications/I2CRegisters/I2CRegisters.ino) | reading and writing the registers of an I2C chip by hand |
+| [Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) | commands behind a password or a service jumper |
+| [Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino) | command lines run by the sketch: start-up settings, a push button |
+| [Advanced/TwoEndpoints](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/TwoEndpoints/TwoEndpoints.ino) | the same commands on two serial ports (Mega or ESP32) |
+| [Advanced/Framing](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Framing/Framing.ino) | frames with a checksum, done by a `Stream` of the sketch's own |
+| [Advanced/Formatter](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Formatter/Formatter.ino) | one answer as TXT, JSON, TAB or CSV |
 
-`beginArray()` and `endArray()` enclose a list of values or objects. `write()` takes integers up
-to 32 bits (with `HEX` as second argument: `0x` and two digits for every byte of the type), a
-text in flash (`F("...")`) and `bool`; `writeNull()` writes `null`.
+## More in the guide
 
-Things to know:
+[docs/GUIDE.md](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md) has the details:
 
-- To stay small the formatter checks nothing. Every `beginObject()` needs its `endObject()`, and
-  a member name is followed by exactly one value, object or array. A wrong order gives a wrong
-  text, not an error.
-- TAB and CSV print the values only, without names and without a header line. Every further
-  object starts a new line, so an array of objects becomes a table. A tab or comma inside a text
-  is not escaped.
-- JSON has no hex numbers; a hex value is written as a string.
-- There is no floating point and no text from RAM.
-- It costs about 450 bytes of flash and 5 bytes of RAM on an Uno compared with printing the same
-  answer by hand, and about 100 bytes more for every further handler that uses it. A sketch
-  that does not include the header pays nothing.
+- **[Output formats](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#output-formats).** With `MinShellFormatter.h` a handler says what its answer contains, and a format chosen at run time prints it as TXT, JSON, TAB or CSV. A sketch that does not include it pays nothing.
+- **[Several endpoints](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#several-endpoints).** `Shell.addEndpoint(Serial1)` adds a port, up to four by default. Each answer goes only to the port that sent the command.
+- [Switching command tables](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#command-tables-and-switching-them) at run time, for example for a login, and [running a command line from the sketch](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#running-a-command-line-from-the-sketch) with `Shell.exec`.
+- [Framing](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#framing) and [network](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#network) connections through a `Stream` of your own.
+- [Build flags](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#limits-and-build-flags), [commands in several files](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#commands-in-several-files), [a free memory command](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#a-free-memory-command) and the [ESP32 notes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#esp32-notes).
 
-[examples/Advanced/Formatter](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Formatter/Formatter.ino) has a
-command that switches the format, an object and a table.
+## Things to know
 
-## Several endpoints
+The small footprint is the point of this library, and it was paid for:
 
-```cpp
-Shell.addEndpoint(Serial);
-Shell.addEndpoint(Serial1); // for example a Bluetooth serial module
-```
+- **A line ends with a carriage return.** A terminal that sends only a line feed gets no answer.
+- **ASCII only**, at most 80 characters in a line unless you change a build flag. No echo, no
+  history, no cursor keys; backspace is the only editing.
+- **One line buffer and one set of command tables for all endpoints.** Send one command at a time.
+- **Use fixed-width types with `readInt`**, such as `int32_t`, not `int` or `long`: a sketch with
+  the plain types does not compile on every ESP32 core.
+- **Strings point into the line buffer.** `readString` and `readToEnd` give pointers that are
+  valid only until the handler returns.
+- **Do not call `Shell.exec()` inside a command handler.**
 
-Up to four streams by default. Each answer goes only to the stream that sent the command.
-To keep RAM use low, all endpoints share one line buffer and one set of command tables:
-
-- send one command at a time; lines typed on two ports at the same moment get mixed;
-- a table switch (such as a login) applies to all ports;
-- adding a fifth endpoint is ignored without an error.
-
-A network connection is a `Stream` too. The library itself has no network code; two sketches
-that show the way are in [extras/drafts](https://github.com/skaygin/min-shell/tree/main/extras/drafts).
-They compile but have not been run on a board yet, so they are not among the examples:
-`Telnet` puts the shell on TCP port 23, over an Ethernet shield on an Uno or Mega and over Wi-Fi
-on an ESP32, and `WebConsole` is a terminal in a web page on an ESP32, where each typed line is
-run with `Shell.exec`.
-
-## Framing
-
-The shell is made for a person at a terminal. What goes over the wire is fixed:
-
-- a received CR runs the line, and LF is ignored;
-- a received NUL (character 0) empties the line collected so far;
-- every answer ends with CR LF, followed by the prompt when there is one;
-- after each answer the shell calls `flush()` on the endpoint the line came from.
-
-A program on the other end may want more, for example frames with a start character and a
-checksum. The library has no framing interface for that, so that sketches which do not need one
-do not pay for it. Because any `Stream` can be an endpoint, a framing is a small `Stream` of your
-own between the port and the shell:
-
-- its `read()` takes the frame apart and hands the shell the command line and a CR, or a NUL
-  when the frame is damaged;
-- its `write()` and `flush()` pack the answer: `flush()` marks the end of the answer.
-
-[examples/Advanced/Framing](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Framing/Framing.ino) has a
-complete one, about 100 lines, with a checksum and a command that switches it on and off. The
-commands do not change.
-
-Things to know:
-
-- The wrapper belongs to one endpoint. Another endpoint can stay plain text.
-- Start the shell without a prompt, or the prompt becomes part of every frame.
-- The shell keeps 7 bits of each received character and treats backspace, NUL, CR and LF as
-  described above, so a frame carries a text command line, not arbitrary bytes.
-- After `Shell.exec(line, stream)`, called by the sketch itself, the shell does not call
-  `flush()`; call it yourself when the stream is such a wrapper.
-
-## Limits and build flags
-
-| Flag | Default | Meaning |
-|---|---:|---|
-| `SHELL_MAX_COMMAND_LEN` | 80 | longest command line in characters, command name and arguments included; one byte of RAM each. The answer has no length limit |
-| `SHELL_MAX_ENDPOINTS` | 4 | number of streams; one pointer of RAM each |
-| `SHELL_HELP_NAME_WIDTH` | 9 | width of the name column in `HELP` |
-| `SHELL_BACKSPACE_CHAR` | 8 | the character that deletes the last one; 0 switches it off |
-
-A longer line is answered with `ERR_09:Command too long` and not run. With the default, the longest
-single argument is therefore about 78 characters. If the line length is raised above 127, one
-number or enum argument is still limited to 127 characters.
-
-The flags must be set for the whole build, for example in PlatformIO:
-
-```ini
-build_flags = -D SHELL_MAX_COMMAND_LEN=40
-```
-
-A `#define` in the sketch has no effect, because the library is compiled separately. The Arduino
-IDE has no simple setting for this.
-
-## Free memory command
-
-MinShell has no built-in memory command. On AVR it is a few lines in your sketch:
-
-```cpp
-SHELL_COMMAND_HANDLER(FREEMEM, request, response, "Prints the free RAM in bytes.")
-{
-    extern int __heap_start, *__brkval;
-    int top; // a local variable: its address is the top of the stack
-    response.print((int)&top - (__brkval ? (int)__brkval : (int)&__heap_start));
-    return SHELL_OK;
-}
-```
-
-On ESP32 print `ESP.getFreeHeap()` instead.
-
-## ESP32 notes
-
-MinShell compiles for classic ESP32 and ESP32-S3 boards with Arduino-ESP32 core 2, 3 and 4.
-**It has not been run on an ESP32 board yet**; the AVR version is the tested one.
-
-- Call `EEPROM.begin(size)` in `setup()` before `EEREAD` and `EEWRITE` are used. Without it both
-  answer `ERR_01:Bad or missing argument`. Sizes up to 32,767 bytes are supported.
-- Many classic ESP32 boards define no `LED_BUILTIN`. The Basic example falls back to GPIO 2.
-- `analogRead` returns 12-bit values (0 to 4095), not 10-bit as on AVR.
-- On classic ESP32 modules GPIO 6 to 11 are connected to the flash chip. Do not use them with `PIN`.
-
-## Trade-offs
-
-The small footprint is the point of this library, and it was paid for. What you do not get:
-
-- **No echo, no history, no cursor keys.** Backspace is the only editing.
-- **ASCII only.** Characters outside ASCII, such as UTF-8 letters, are not supported in a
-  command line.
-- **No floating point.** Fixed-point numbers are read as scaled integers.
-- **Fixed error texts.** A handler returns a code; it cannot return its own error sentence
-  (it can print one as a normal answer, or return a negative number).
-- **Short lines.** 80 characters unless you change the flag.
-- **Commands are fixed at build time.** The table is a constant in flash; commands cannot be
-  registered while the program runs. Whole tables can be switched.
-- **Shared state between endpoints.** One line buffer and one set of tables for all ports.
-- **Arguments are not copied.** They are cut out of the line buffer in place.
-- **Macros instead of classes** for defining commands, so that names and help texts land in flash
-  without any code at start-up.
-- **No heap, no `String`, no STL.** Buffers have a fixed size chosen at build time.
-
-What that buys: the numbers in the [Footprint](#footprint) table, RAM use that is known when the
-sketch is built and does not change while it runs, and no heap fragmentation from the shell.
+Also: no floating point, fixed error texts, and commands that are fixed at build time. The reasons
+are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Development
 
 Unit tests run on the desktop, a few tests that need hardware on a board; every pull request builds the
 library, the examples and the footprint sketches for Uno, Mega and ESP32. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, [CHANGELOG.md](CHANGELOG.md) for
-what changed, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+what changed, [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md) for what a version number
+promises, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
 
 ## License
 

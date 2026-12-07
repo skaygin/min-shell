@@ -7,7 +7,7 @@ PROJECT_BRIEF          = "A small-footprint command shell for Arduino firmware"
 OUTPUT_DIRECTORY       = docs/api
 
 # Input: the Markdown documents and the headers. The .cpp files hold no API.
-INPUT                  = README.md CHANGELOG.md CONTRIBUTING.md docs/DECISIONS.md src
+INPUT                  = README.md docs/GUIDE.md docs/VERSIONS.md CHANGELOG.md CONTRIBUTING.md docs/DECISIONS.md src
 RECURSIVE              = YES
 EXCLUDE_PATTERNS       = *.cpp
 EXCLUDE_SYMBOLS        = SHELL_UNUSED_

@@ -13,7 +13,8 @@ size differs from `test/footprint/baseline.csv`.
 
 The library allocates nothing at run time. All state is in fixed-size members whose sizes are set
 by the `SHELL_*` build flags. On AVR this also keeps `malloc` and `free` out of sketches that do
-not use them (about 620 bytes of flash on an Uno).
+not use them, which was measured at about 620 bytes of flash on an Uno. RAM use is known when the
+sketch is built and does not change while it runs.
 
 ## Commands are macros and constant tables
 
@@ -24,13 +25,14 @@ registered at run time; whole tables can be switched instead.
 ## One shared line buffer for all endpoints
 
 Endpoints share one line buffer and one set of command tables. A buffer per endpoint would cost
-81 bytes of RAM each by default. The consequence, one command at a time across all ports, is
-documented in the README.
+81 bytes of RAM each by default. The consequence: one command at a time across all ports, and a
+table switch applies to all of them. The line is 80 characters long unless the build flag is
+changed, for the same reason: one byte of RAM for each.
 
-## No built-in FREEMEM command
+## No built-in free memory command
 
-It was not essential, it kept the allocator's variables linked, and it is easy to write as a
-user command where it is wanted. The README shows the code.
+It is not essential, it would keep the allocator's variables linked, and it is easy to write as a
+command of the sketch where it is wanted. The guide shows the code.
 
 ## One PIN command
 
@@ -75,10 +77,10 @@ the previous character. A terminal that sends LF only must be set to send CR.
 
 ## No framing interface in the library
 
-The library had an interface for packing lines and answers into frames (`ShellFraming`). Every
-sketch paid about 300 bytes of flash and 20 bytes of RAM for it on an Uno, and few need it. A
-framing is now a `Stream` in the sketch, placed between the port and the shell; the Framing
-example has one, at the same size as before. For this the wire behaviour of the shell is fixed
+An interface inside the library for packing lines and answers into frames was measured at about
+300 bytes of flash and 20 bytes of RAM on an Uno, paid by every sketch, and few need it. A
+framing is a `Stream` in the sketch, placed between the port and the shell; the Framing
+example has one. For this the wire behaviour of the shell is fixed
 and tested: CR runs a line, LF is ignored, NUL empties the line, an answer ends with CR LF and
 the prompt, and `flush()` is called on the endpoint after each answer.
 
@@ -93,12 +95,65 @@ every further object starts a new line, so that an array of objects becomes a ta
 line would need a second pass or a buffer. A binary format with a checksum and YAML were left
 out as unused.
 
-## Names of the second table and of the calls a sketch makes
+## The second table is the "advanced" table
 
-The second command table is the "advanced" table (`setAdvancedCommands`, `HELP -a`), not an
-"admin" table: the shell does no access control, the sketch decides when the table is set. The
-main table is set with `setCommands`. A sketch runs a command line with `exec` only; the inner
-`call` is not part of the API, because a sketch that wants a result code can share a plain
-function with the handler at a lower cost. Reading a line without running it is not offered
-either: `tick` reads and runs. HELP lists the tables of the global `Shell`. The line length flag is `SHELL_MAX_COMMAND_LEN`: it limits the received command line, as
-the text `ERR_09:Command too long` says, and not the answer.
+A second command table can be set beside the main one (`setAdvancedCommands`); `HELP` does not
+list it, `HELP -a` does. It is not called an "admin" table, because the shell does no access
+control: the sketch decides when the table is set.
+
+## A sketch runs a command line with `exec`, and `tick` reads and runs
+
+`exec` writes a complete answer. A call that returns the handler's result code is not offered: a
+sketch that wants the code can share a plain function with the handler at a lower cost. Reading
+a line without running it is not offered either.
+
+## The line length flag limits the command, not the answer
+
+`SHELL_MAX_COMMAND_LEN` limits the received command line, as the text `ERR_09:Command too long`
+says. An answer is written as the handler prints it and is never held in RAM, so it has no limit.
+
+## An answer is the handler's output or `ERR` with a code
+
+There is no `OK` text; an answer that does not start with `ERR` is a success. An error is
+`ERR_01:Bad or missing argument`: an underscore, two digits, a colon and a fixed text. A program
+reads the code, a person the text. Codes 1 to 6 are for handlers, 7 to 9 are the shell's own
+(unknown error, unknown command, command too long). The digit is written as one character and
+not with the number printer, which keeps the shell smaller; that is why the codes end at 9.
+
+A handler that needs more codes returns a negative number, answered as `ERR-3`, without a text:
+texts for a sketch's own codes would need a table and a way to register it. A handler cannot
+return an error sentence of its own either; it can print one as a normal answer.
+
+## ASCII only
+
+The shell keeps the lower 7 bits of each received character. Names, option words, the comparison
+without case and backspace all work on single characters, which is only right for ASCII.
+Characters outside ASCII, such as UTF-8 letters, are not supported in a command line.
+
+## No echo, no history, no cursor keys
+
+Backspace is the only editing. A terminal can echo locally, and a program on the other end does
+not want an echo. A history needs a second line buffer in RAM.
+
+## No floating point
+
+Fixed-point numbers are read as scaled integers (`readDecimal`), and the formatter writes
+integers. Floating-point parsing and printing are large on AVR.
+
+## Arguments are not copied
+
+The readers cut the arguments out of the line buffer in place, so there is no second buffer.
+The price: a string argument is valid only until the handler returns, and the line given to
+`exec` is modified.
+
+## Drafts stay in `extras/drafts` until they have run on a board
+
+A sketch that compiles but has not been run on a board is not offered as an example. It is kept
+in `extras/drafts`, built in CI, left out of the PlatformIO package, and moves to `examples/`
+after a run on a board.
+
+## No code pull requests from outside
+
+Reports and requests come as issues; every change is written by the maintainer and measured
+before it is merged. The reasons are in
+[CONTRIBUTING.md](https://github.com/skaygin/min-shell/blob/main/CONTRIBUTING.md).
