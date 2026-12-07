@@ -1,0 +1,23 @@
+name: Documentation
+description: A place in the README, the guide, the API pages or an example that is unclear or wrong.
+labels: ["documentation"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The file and section, or the address of the page.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is unclear or wrong
+      description: What you read, what you expected, and what actually happens if you tried it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MinShell version
+      description: If it is about the behaviour of a version.

@@ -27,6 +27,8 @@ First release.
   its answer once and it is printed as TXT, JSON, TAB or CSV, chosen at run time. 706 bytes of
   flash and 9 bytes of RAM on an Uno, compared with the shell with one command; nothing in a
   sketch that does not include it.
+- The library version as macros (`MINSHELL_VERSION_MAJOR`, `_MINOR`, `_PATCH` and the text
+  `MINSHELL_VERSION`), for a sketch that prints it or needs a minimum version.
 - Boards: AVR (Uno, Mega) and ESP32 (classic ESP32 and ESP32-S3 on Arduino-ESP32 core 2, 3
   and 4). Not yet run on an ESP32 board.
 - Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`

@@ -1,7 +1,11 @@
 # Checks every pull request to main: unit tests on Linux, AVR builds of the
-# on-board test and the examples, the footprint size check, and an ESP32 build
-# (classic ESP32, Arduino-ESP32 core 3) of the on-board test and the examples.
+# on-board test and the examples, the footprint size check, an ESP32 build
+# (classic ESP32, Arduino-ESP32 core 3) of the on-board test and the examples,
+# and that the version is the same in all the places that hold it.
 # Builds and tests only; nothing is published.
+#
+# A pushed version tag (v0.9.0) runs all of it once more on the tagged tree,
+# and also checks that the tag is "v" + the version (tools/check_version.py).
 #
 # Warnings are errors (-Wall -Wextra -Werror):
 #   - in the library and the test code, through PLATFORMIO_BUILD_SRC_FLAGS, in
@@ -25,6 +29,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +45,34 @@ env:
   WARNINGS_AS_ERRORS: "-Wall -Wextra -Werror"
 
 jobs:
+  # library.properties, library.json, ShellVersion.h and CHANGELOG.md agree
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Version in all places
+        run: python tools/check_version.py
+      - name: Tag is "v" + version, and the version is released
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python tools/check_version.py --tag "$TAG"
+
+  # The rules of the Arduino Library Manager. "submit" until the library is in
+  # the registry, then "update" (docs/RELEASING.md).
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: arduino/arduino-lint-action@v3
+        with:
+          project-type: library
+          library-manager: submit
+          compliance: strict
+
   unit-tests:
     runs-on: ubuntu-latest
     steps:

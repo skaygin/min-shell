@@ -4,6 +4,7 @@
 #define MINSHELL_H
 
 #include <Arduino.h>
+#include "shell/ShellVersion.h"
 #include "shell/ShellController.h"
 #include "shell/ShellCmdHELP.h"
 #endif //MINSHELL_H

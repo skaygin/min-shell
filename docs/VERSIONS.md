@@ -64,6 +64,10 @@ Drafts in `extras/` do not block 1.0.0.
 
 ## How versions are published
 
+- The version is written in four places: `library.properties`, `library.json`, the macros
+  `MINSHELL_VERSION_*` in `src/shell/ShellVersion.h`, and the newest dated heading of the
+  changelog. CI checks that they agree. On `main` they hold the last released version and change
+  only in the release pull request.
 - The git tag is `v` and the version, for example `v0.9.0`.
 - A published version is never changed. A mistake is fixed by the next patch version.
 - There are no pre-release versions (`-rc`, `-beta`) in the registries.
