@@ -16,7 +16,7 @@
 
 #include "avr/pgmspace.h"
 
-// lets test and tester code tell the desktop build apart from a board build
+// lets test code tell the desktop build apart from a board build
 #define MINSHELL_NATIVE 1
 
 #define HIGH 0x1
@@ -45,8 +45,8 @@ void delay(unsigned long ms);
 #include "Print.h"
 #include "Stream.h"
 
-// Serial for the desktop build of the tester (pio run -e native): output is
-// discarded, there is never input. Defined in ArduinoStubs.cpp.
+// Serial for the desktop build: output is discarded, there is never input.
+// Defined in ArduinoStubs.cpp.
 class NativeSerial : public Stream
 {
 public:

@@ -429,7 +429,7 @@ sketch is built and does not change while it runs, and no heap fragmentation fro
 
 ## Development
 
-Unit tests run on the desktop, integration tests on a Mega; every pull request builds the
+Unit tests run on the desktop, a few tests that need hardware on a board; every pull request builds the
 library, the examples and the footprint sketches for Uno, Mega and ESP32. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, [CHANGELOG.md](CHANGELOG.md) for
 what changed, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
