@@ -36,9 +36,6 @@ SOFTWARE.
  */
 
 /** Longest command line in characters, command name included. A longer line is answered with `ERR_09:Command too long`. Costs one byte of RAM per character. */
-#if defined(SHELL_MAX_REQUEST_LEN)
-#error "SHELL_MAX_REQUEST_LEN is now SHELL_MAX_COMMAND_LEN"
-#endif
 #if !defined(SHELL_MAX_COMMAND_LEN)
 #define SHELL_MAX_COMMAND_LEN 80
 #endif
