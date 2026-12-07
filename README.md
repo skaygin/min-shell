@@ -244,7 +244,8 @@ tables when the password is right. MinShell has no login of its own;
 [examples/Applications/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ServiceMode/ServiceMode.ino) enables service commands with a
 jumper at start-up.
 
-A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. See
+A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. Call it
+from the sketch, not from inside a command handler. See
 [examples/Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino).
 
 ## Output formats

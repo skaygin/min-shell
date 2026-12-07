@@ -160,6 +160,10 @@ public:
     /**
      * @brief Runs a command line and writes a complete answer (output or `ERR` answer,
      *        line end, prompt) to @p out.
+     *
+     * Call it from the sketch, not from inside a command handler: the shell has one
+     * reader for the arguments and the running handler would lose its own. A line
+     * that is being typed on an endpoint at that moment is discarded.
      * @param command_line zero-terminated line; it is modified (arguments are cut in place)
      * @param out          where the answer goes
      */
