@@ -1,15 +1,17 @@
 /*
-  Basic MinShell example: control pins from the serial monitor.
+  MinShell example: control pins from the serial monitor.
 
-  Open the serial monitor at 9600 baud and set its line ending to
-  "Carriage return" or "Both NL & CR". A line ends with a carriage return;
-  with "New Line" alone no command runs. Then type:
+  Wiring: none. For DIO 4, a wire from pin 4 to GND.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
+  The shell runs a line when the carriage return arrives; with "New Line"
+  alone no command runs.
     HELP            lists the commands
     LED ON          turns the built-in LED on (LED OFF turns it off)
     MODE 13 OUT     makes pin 13 an output (pin 13 is the LED on Uno and Mega)
     DIO 13 ON       drives pin 13 high, DIO 13 OFF drives it low
-    MODE 2 PULLUP   makes pin 2 an input with pull-up
-    DIO 2           reads pin 2: ON, or OFF when it is connected to GND
+    MODE 4 PULLUP   makes pin 4 an input with pull-up
+    DIO 4           reads pin 4: ON, or OFF when it is connected to GND
 
   Commands and enum values are not case sensitive.
   MinShellCommands.h also offers ready-made PIN and APIN commands.
@@ -22,9 +24,6 @@
 #define LED_BUILTIN 2
 #endif
 
-// Argument readers return > 0 when an argument was read, 0 when it is missing
-// and < 0 when it is not valid.
-
 // Shared by LED and DIO; enum values are numbered from 0: OFF = 0, ON = 1.
 const char STATES[] PROGMEM = "OFF|ON";
 
@@ -33,7 +32,8 @@ const char STATES[] PROGMEM = "OFF|ON";
 SHELL_COMMAND_HANDLER(LED, request, response, "Switches the built-in LED. <ON|OFF>")
 {
     uint8_t on;
-    if (request.readEnum(&on, STATES) <= 0) // required: missing or unknown is an error
+    // a reader returns > 0 when it read an argument, 0 when there is none, < 0 when it is not valid
+    if (request.readEnum(&on, STATES) <= 0) // required: missing or not valid is an error
         return SHELL_ERR_BAD_ARGUMENT;
     digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
     shellPrintEnum(response, on, STATES);
@@ -81,8 +81,8 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
-    pinMode(LED_BUILTIN, OUTPUT);
     Serial.begin(9600);
+    pinMode(LED_BUILTIN, OUTPUT);
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial); // any Stream can be an endpoint
 }

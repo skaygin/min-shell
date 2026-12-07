@@ -27,6 +27,7 @@
   "export": {
     "exclude": [
       "test",
+      "extras",
       ".work",
       ".github",
       ".claude",

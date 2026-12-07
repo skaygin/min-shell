@@ -1,8 +1,7 @@
 /*
   MinShell example: every kind of argument a command can read.
 
-  Open the serial monitor at 9600 baud and set its line ending to
-  "Carriage return" or "Both NL & CR". Then type:
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     SUM 2 -5          integers: prints -3
     SUM 0x10 3        integers may be hex with 0x: prints 19
     LEVEL 80          an integer with a range, here 0 to 100

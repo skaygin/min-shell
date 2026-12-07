@@ -14,8 +14,10 @@
   before the $ is ignored. The answer is packed the same way and ends with a
   new line.
 
-  Open the serial monitor at 9600 baud with line ending "Carriage return" or
-  "Both NL & CR". The sketch starts with plain text:
+  Wiring: none.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
+  The sketch starts with plain text:
     VER                 Framing 1.0
     FRAMING CHECKED     CHECKED        (the last answer in plain text)
   From now on type frames:
@@ -81,8 +83,8 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
-    pinMode(LED_BUILTIN, OUTPUT);
     Serial.begin(9600);
+    pinMode(LED_BUILTIN, OUTPUT);
     Shell.begin(commands); // no prompt: it would become part of every frame
     Shell.addEndpoint(port);
 }

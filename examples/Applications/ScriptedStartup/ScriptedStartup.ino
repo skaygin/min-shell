@@ -9,10 +9,13 @@
   The shell prints nothing at start-up by itself, not even a prompt. This
   sketch prints a welcome message and the first prompt by running its VER
   command in setup(), then runs BLINK 2 and LED ON as start-up settings. A push
-  button between pin 2 and GND runs BLINK 3.
+  button runs BLINK 3.
 
-  Open the serial monitor at 9600 baud with line ending "Carriage return" or
-  "Both NL & CR". After a reset it shows:
+  Wiring: a push button between pin 4 and GND (or touch a wire from pin 4 to
+  GND).
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
+  After a reset it shows:
     Scripted start-up 1.0
     >2
     >ON
@@ -29,7 +32,7 @@
 #define LED_BUILTIN 2 // classic ESP32 dev boards do not name their LED
 #endif
 
-const uint8_t BUTTON_PIN = 2; // push button to GND; on ESP32 choose another pin than the LED's
+const uint8_t BUTTON_PIN = 4; // push button to GND
 
 const char STATES[] PROGMEM = "OFF|ON";
 
@@ -75,9 +78,9 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
+    Serial.begin(9600);
     pinMode(LED_BUILTIN, OUTPUT);
     pinMode(BUTTON_PIN, INPUT_PULLUP);
-    Serial.begin(9600);
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial);
 
@@ -100,10 +103,10 @@ void loop()
 
     // The button does what typing BLINK 3 does. exec shares the line buffer
     // with the ports: a line that is half typed at this moment is dropped.
-    static bool wasPressed = false;
+    static bool was_pressed = false;
     bool pressed = digitalRead(BUTTON_PIN) == LOW;
-    if (pressed && !wasPressed)
+    if (pressed && !was_pressed)
         Shell.exec(F("BLINK 3"), Serial);
-    wasPressed = pressed;
+    was_pressed = pressed;
     delay(10); // rides out the bouncing of the button contacts
 }

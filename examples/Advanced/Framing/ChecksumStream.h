@@ -4,6 +4,9 @@
 
     $<text>*<hh>      <hh> is the XOR of all characters of <text>, two hex digits
 
+  The text cannot contain '$' or '*': a '$' starts a new frame and a '*' ends
+  the text. This holds for command lines and for answers.
+
   The shell does not know about it. The class uses what the shell always does:
     - a received NUL (0) empties the line collected so far,
     - a received LF is ignored and a CR runs the line,
@@ -76,6 +79,8 @@ private:
         case IN_TEXT:
             if (c == '*')
                 state_ = CHECK_HIGH;
+            else if (c == 0) // a NUL would empty the line and leave the rest to run
+                return badFrame();
             else if (c != '\r') // a CR inside a frame must not run the line
             {
                 rx_sum_ ^= c;

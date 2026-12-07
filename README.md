@@ -244,8 +244,7 @@ only `HELP -a` does. The shell checks nothing itself: the sketch decides when a 
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
 [examples/Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) shows one, and
-[examples/Applications/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ServiceMode/ServiceMode.ino) enables service commands with a
-jumper at start-up.
+also enables the same commands with a jumper at start-up.
 
 A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. Call it
 from the sketch, not from inside a command handler. See
@@ -319,13 +318,12 @@ To keep RAM use low, all endpoints share one line buffer and one set of command 
 - a table switch (such as a login) applies to all ports;
 - adding a fifth endpoint is ignored without an error.
 
-A network connection is a `Stream` too.
-[examples/Advanced/Telnet](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/Telnet/Telnet.ino) puts the
-shell on TCP port 23, over an Ethernet shield on an Uno or Mega and over Wi-Fi on an ESP32, with
-one sketch.
-[examples/Advanced/WebConsole](https://github.com/skaygin/min-shell/blob/main/examples/Advanced/WebConsole/WebConsole.ino)
-is a terminal in a web page on an ESP32: each typed line is run with `Shell.exec`, which writes
-the answer into the HTTP response. The library itself has no network code.
+A network connection is a `Stream` too. The library itself has no network code; two sketches
+that show the way are in [extras/drafts](https://github.com/skaygin/min-shell/tree/main/extras/drafts).
+They compile but have not been run on a board yet, so they are not among the examples:
+`Telnet` puts the shell on TCP port 23, over an Ethernet shield on an Uno or Mega and over Wi-Fi
+on an ESP32, and `WebConsole` is a terminal in a web page on an ESP32, where each typed line is
+run with `Shell.exec`.
 
 ## Framing
 

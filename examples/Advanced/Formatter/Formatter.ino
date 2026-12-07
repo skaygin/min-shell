@@ -14,16 +14,18 @@
     TAB     values, tab between them    for a spreadsheet; every object is a row
     CSV     values, comma between them  the same with commas
 
-  Open the serial monitor at 9600 baud with line ending "Carriage return" or
-  "Both NL & CR" and type:
+  Wiring: none. SAMPLE reads the analog input A0, which gives changing
+  values when nothing is connected.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     STAT            {id:0x2A01,uptime:12,led:"OFF"}
-    SCAN            [{sample:0,value:312},{sample:1,value:298}, ...]
+    SAMPLE          [{sample:0,value:312},{sample:1,value:298}, ...]
     FORMAT JSON     JSON
     STAT            {"id":"0x2A01","uptime":12,"led":"OFF"}
-    SCAN            [{"sample":0,"value":312},{"sample":1,"value":298}, ...]
+    SAMPLE          [{"sample":0,"value":312},{"sample":1,"value":298}, ...]
     FORMAT CSV      CSV
     STAT            0x2A01,12,OFF
-    SCAN            0,312
+    SAMPLE          0,312
                     1,298
                     ...
     FORMAT          CSV                 (without argument: the current format)
@@ -72,7 +74,7 @@ SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
 }
 
 // An array of objects: a list in TXT and JSON, a table in TAB and CSV.
-SHELL_COMMAND_HANDLER(SCAN, request, response, "Reads the analog input A0 four times.")
+SHELL_COMMAND_HANDLER(SAMPLE, request, response, "Reads the analog input A0 four times.")
 {
     ShellOutput.begin(response, format);
     ShellOutput.beginArray();
@@ -92,14 +94,14 @@ SHELL_COMMAND_HANDLER(SCAN, request, response, "Reads the analog input A0 four t
 SHELL_COMMANDS(commands){
     SHELL_COMMAND(FORMAT),
     SHELL_COMMAND(STAT),
-    SHELL_COMMAND(SCAN),
+    SHELL_COMMAND(SAMPLE),
     SHELL_COMMAND(HELP),
     SHELL_COMMANDS_END};
 
 void setup()
 {
-    pinMode(LED_BUILTIN, OUTPUT);
     Serial.begin(9600);
+    pinMode(LED_BUILTIN, OUTPUT);
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial);
 }
