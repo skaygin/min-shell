@@ -58,19 +58,9 @@ public:
         input(txt);
         reset_response();
         if (tick)
-            Shell.tick(true);
+            Shell.tick();
     }
 
-    int8_t call(const __FlashStringHelper *command_line)
-    {
-        inhead = &inbuf[0];
-        input(command_line);
-        *(inhead++) = 0;
-        reset_response();
-        uint8_t ret = Shell.call(inbuf, *this);
-        responsebuf[responselen] = 0;
-        return ret;
-    }
     uint8_t flushcount = 0; // number of flush() calls: the shell flushes after each answer
     virtual void flush() { flushcount++; }
 

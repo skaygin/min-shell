@@ -70,8 +70,7 @@ handler(A, "Short command no dot")
 
 handler(WHO, "Displays name of the requesting endpoint.")
 {
-    ShellController *ctx = ShellController::context();
-    Stream *ep = ctx->requestingEndpoint();
+    Stream *ep = Shell.requestingEndpoint();
     if (ep == &Serial)
         response.print(F("Serial"));
 #ifndef MEMORY_USAGE
@@ -131,19 +130,11 @@ void test_all_commands()
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Tester\r\n~"));
 }
 
-void test_run_externally()
-{
-    TEST_ASSERT_EQUAL_INT8(0, tester2.call(F("VER")));
-    TEST_ASSERT_EQUAL_STRING(tester2.response(), ("Tester Version 1.0"));
-    TEST_ASSERT_EQUAL_INT8(0, tester.call(F("VER")));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("Tester Version 1.0"));
-}
-
 void test_help_command()
 {
     /*
     tester.input(F("HE"));
-    Shell.tick(false);
+    Shell.tick();
     tester.execute(F("LP\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("VER       Displays firmware version.\r\nTEST      Used for unit testing.\r\nA         Short command no dot\r\nRESET     Soft-resets the device.\r\nMEM       Displays free memory.\r\nWHO       Displays name of the requesting endpoint.\r\nDPIN      Performs R/W operation or configures digital pin.\r\nAPIN      Performs R/W on analog pin.\r\nHELP      Provides Help information for commands.\r\n\r\nFor more information on commands use HELP <cmd>.\r\n\r\n~"));
     tester.execute(F("HELP  -A \r"));
@@ -185,32 +176,8 @@ void test_multiple_consoles()
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Tester Version 1.0\r\n~"));
 }
 
-void test_break_down_tick()
-{
-    tester.execute(F("TeST 8\r"), false);
-    char *str = Shell.pollLine(true);
-    TEST_ASSERT_EQUAL_STRING(str, ("TeST 8"));
-    Shell.exec((byte *)str, tester);
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:8,\r\n~"));
-    // lower level
-    byte cmd[] = "TeST 7";
-    arg.begin(&cmd[0]);
-    char *c;
-    arg.readString(&c);
-    // CommandMapping *def = Shell.findCommandDefinition(c); // todo
-    ShellCommandHandler func = Shell.findCommandFunction(c);
-    TEST_ASSERT_EQUAL_INT8(0, func(arg, tester));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:7,"));
-}
-
 void test_external_executor()
 {
-    byte cmd[] = "TEsT";
-    ShellCommandHandler func = Shell.findCommandFunction((char *)&cmd[0]);
-    byte cmdarg[] = "9";
-    arg.begin(&cmdarg[0]);
-    func(arg, tester); //__run__TEST(pr);
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:9,"));
     Shell.exec(F("test 11"), tester);
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:11,\r\n~"));
     Shell.exec(F("test 12"), tester);
@@ -284,11 +251,9 @@ int main()
     UNITY_BEGIN();
     RUN_TEST(test_ver_command);
     RUN_TEST(test_all_commands);
-    RUN_TEST(test_run_externally);
     RUN_TEST(test_help_command);
     RUN_TEST(test_user_commands);
     RUN_TEST(test_multiple_consoles);
-    RUN_TEST(test_break_down_tick);
     RUN_TEST(test_external_executor);
     // RUN_TEST(test_command_errors);
     //  RUN_TEST(test_error_messages);

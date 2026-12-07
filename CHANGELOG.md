@@ -20,7 +20,7 @@ but was never released to a registry.
   `getRequestingEndpoint()` is `requestingEndpoint()`; the build flag for the HELP name column
   is `SHELL_HELP_NAME_WIDTH`; `setUserCommands()` is `setCommands()` and `setAdminCommands()` is
   `setAdvancedCommands()` (`HELP -a` is unchanged); `ArgumentReader::printEnum()` is the function
-  `shellPrintEnum()`; `Shell.available(greedy)` is `Shell.pollLine(greedy)`; the build flag
+  `shellPrintEnum()`; `Shell.available()` is gone (`Shell.tick()` reads and runs); the build flag
   `SHELL_MAX_REQUEST_LEN` is `SHELL_MAX_COMMAND_LEN` (a build that still sets the old name stops
   with an error).
 - The repository has the standard Arduino library layout: sources in `src/`, sketches in `examples/`.

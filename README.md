@@ -75,8 +75,8 @@ toolchain. CI fails when any of these numbers changes without the table being up
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
 | Shell with one command (`MinShell.h`) | 2,868 | 306 | 3,224 | 306 |
-| plus HELP and RESET | 3,812 | 308 | 4,178 | 308 |
-| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,518 | 308 | 7,618 | 308 |
+| plus HELP and RESET | 3,770 | 306 | 4,134 | 306 |
+| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,472 | 306 | 7,570 | 306 |
 | Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,574 | 315 | 3,930 | 315 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with

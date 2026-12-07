@@ -17,7 +17,6 @@ setAdvancedCommands	KEYWORD2
 requestingEndpoint	KEYWORD2
 printHelp	KEYWORD2
 exec	KEYWORD2
-pollLine	KEYWORD2
 readInt	KEYWORD2
 readHex	KEYWORD2
 readDecimal	KEYWORD2

@@ -112,10 +112,15 @@ private:
     void printError_(Print &out, int8_t errorcode);
     void beginResponse_(Print *out);
     void endResponse_(Print *out, int8_t error_code = SHELL_OK);
+    // Reads pending input and returns the line when one is complete, otherwise 0
+    char *pollLine_();
+    // Looks a command up, first in the command table, then in the advanced table
+    ShellCommand *findCommandDefinition_(char *command);
+    // The part of exec() that finds and runs the handler: returns its result and
+    // prints no error text, no line end and no prompt
+    int8_t call_(byte *command_line, Print &response);
 
 public:
-    /** The shell that is running a command at this moment, or 0 outside a handler. */
-    static ShellController *context();
     // There is no constructor, to save flash: the library is used through the global
     // Shell, whose static storage starts zeroed. Another instance must be global or
     // static too.
@@ -153,10 +158,8 @@ public:
     /**
      * @brief Reads pending input from all endpoints and runs a command when a line is complete.
      *        Call it in `loop()`.
-     * @param greedy true: read everything one endpoint has before going to the next;
-     *               false: read at most one character per endpoint per call
      */
-    void tick(bool greedy = true);
+    void tick();
     /**
      * @brief Runs a command line and writes a complete answer (output or `ERR` answer,
      *        line end, prompt) to @p out.
@@ -167,24 +170,8 @@ public:
     /** Same as exec(byte *, Print &) for a line in flash, e.g. `Shell.exec(F("VER"), Serial)`. At most #SHELL_MAX_COMMAND_LEN characters are used. */
     void exec(const __FlashStringHelper *command_line, Print &out);
 
-    /**
-     * @brief Reads pending input like tick() but does not run the command. Does not wait.
-     * @param greedy see tick()
-     * @return the complete line when one has arrived (it stays valid until the next call), otherwise 0
-     */
-    char *pollLine(bool greedy);
-    /** Looks a command up by name, first in the command table, then in the advanced table. 0 when not found. */
-    ShellCommand *findCommandDefinition(char *command);
-    /** The handler of a command, or 0 when the command is not found. */
-    ShellCommandHandler findCommandFunction(char *command);
     /** Used internally (the shell is its own Print for input and output). Not for sketches. */
     virtual size_t write(uint8_t c);
-    // Internal, not for sketches: the part of exec() that finds and runs the handler.
-    // Returns the handler's result (126 when the command is unknown) and prints no
-    // error text, no line end and no prompt. Public only for the tests.
-    /** @cond */
-    int8_t call(byte *command_line, Print &response);
-    /** @endcond */
 };
 
 /** The shell object used by sketches. */
