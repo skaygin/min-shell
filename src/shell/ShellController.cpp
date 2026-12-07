@@ -255,6 +255,10 @@ ShellCommandHandler ShellController::getFunctionByCommandStruct_P_(ShellCommand 
 int8_t ShellController::call_(char *command_line, Print &response)
 {
   char *cmdstart;
+  while (*command_line == ' ') // spaces before the command name
+    command_line++;
+  if (!*command_line) // an empty line is not an error
+    return SHELL_OK;
   request_.begin(command_line);
   request_.readString(&cmdstart, true);
   // request_ now stands at the first argument, or at the end of the line
