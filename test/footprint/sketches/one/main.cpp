@@ -1,6 +1,6 @@
 // Shell core with a single command, no built-in commands.
 #include <Arduino.h>
-#include <MinShellCore.h>
+#include <MinShell.h>
 
 SHELL_COMMAND_HANDLER(VER, request, response, "Displays firmware version.")
 {

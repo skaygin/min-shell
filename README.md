@@ -4,7 +4,7 @@ A command shell for Arduino firmware that is built to stay small. You write one 
 command; MinShell reads lines from the serial port (or any other `Stream`), parses the arguments
 and prints the answer in a fixed format.
 
-On an Arduino Uno the shell with one command adds about 1.4 KB of flash and 122 bytes of RAM to a
+On an Arduino Uno the shell with one command adds about 1.4 KB of flash and 121 bytes of RAM to a
 sketch that already uses `Serial`. It uses no heap.
 
 ```cpp
@@ -74,10 +74,10 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 2,868 | 306 | 3,224 | 306 |
-| plus HELP and RESET (`MinShell.h`) | 3,812 | 308 | 4,178 | 308 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,518 | 308 | 7,618 | 308 |
-| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,574 | 315 | 3,930 | 315 |
+| Shell with one command (`MinShell.h`) | 2,846 | 305 | 3,202 | 305 |
+| plus HELP and RESET | 3,726 | 305 | 4,090 | 305 |
+| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,444 | 305 | 7,542 | 305 |
+| Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,552 | 314 | 3,908 | 314 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
 the number of commands: names, help texts and the command table stay in flash. Built-in commands
@@ -136,7 +136,7 @@ Arguments are separated by spaces and read in order.
 |---|---|---|
 | `readInt(&v, min, max)` | integer into `uint8_t`, `int8_t`, `uint16_t`, `int16_t`, `uint32_t` or `int32_t`; decimal or `0x` hex | `42` `-7` `0x2A` |
 | `readHex(&v, min, max)` | hex into `uint32_t`, with or without `0x` | `2A` `0x2A` |
-| `readDecimal(places, &v, min, max)` | fixed-point number into `int32_t`, scaled by 10^places | `1.5` with 3 places gives 1500 |
+| `readDecimal(&v, places, min, max)` | fixed-point number into `int32_t`, scaled by 10^places | `1.5` with 3 places gives 1500 |
 | `readEnum(&v, PSTR("OFF\|ON"))` | one of the listed words, not case sensitive; gives its index | `on` gives 1 |
 | `readString(&s)` | one word | `hello` |
 | `readToEnd(&s)` | the rest of the line, spaces included | `hello world` |
@@ -159,7 +159,7 @@ SHELL_COMMAND_HANDLER(TONE, request, response, "Plays a tone. <pin> <Hz> [<secon
         return SHELL_ERR_BAD_ARGUMENT;
     if (request.readInt(&hz, 31, 20000) <= 0)           // required
         return SHELL_ERR_BAD_ARGUMENT;
-    if (request.readDecimal(3, &ms, 1, 60000) < 0)      // optional: "1.5" gives 1500
+    if (request.readDecimal(&ms, 3, 1, 60000) < 0)      // optional: "1.5" gives 1500
         return SHELL_ERR_BAD_ARGUMENT;
     tone(pin, hz, ms);
     return SHELL_OK;
@@ -174,6 +174,9 @@ Things to know:
 - Strings are not copied. `readString` and `readToEnd` return pointers into the shell's line
   buffer, valid only until the handler returns.
 - There is no floating point. `readDecimal` gives a scaled integer; extra digits are cut off.
+- Declare the variables with fixed-width types such as `int32_t`, not `int` or `long`. Which plain
+  type is 32 bits wide differs between the boards, and a sketch with `int` or `long` does not
+  compile on every ESP32 core.
 
 [examples/Arguments](https://github.com/skaygin/min-shell/blob/main/examples/Arguments/Arguments.ino) has one command for each reader.
 
@@ -214,8 +217,8 @@ of its own in use.
 
 ## Built-in commands
 
-Add the ones you want to your table. `MinShell.h` declares HELP and RESET; include
-`MinShellCommands.h` as well for the others. `MinShellCore.h` gives the shell without any of them.
+Add the ones you want to your table. `MinShell.h` declares HELP; include
+`MinShellCommands.h` as well for the others. A command that is not in a table costs no flash.
 
 | Command | Does | Answer |
 |---|---|---|
@@ -244,7 +247,8 @@ tables when the password is right. MinShell has no login of its own;
 [examples/Applications/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ServiceMode/ServiceMode.ino) enables service commands with a
 jumper at start-up.
 
-A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. See
+A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. Call it
+from the sketch, not from inside a command handler. See
 [examples/Applications/ScriptedStartup](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ScriptedStartup/ScriptedStartup.ino).
 
 ## Output formats
@@ -260,15 +264,15 @@ uint8_t format = SHELL_FORMAT_TXT; // changed by a command of the sketch, for ex
 
 SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
 {
-    Output.begin(response, format);
-    Output.beginObject();
-    Output.beginMember(F("id"));
-    Output.write((uint16_t)0x2A01, HEX);
-    Output.beginMember(F("uptime"));
-    Output.write(millis() / 1000);
-    Output.beginMember(F("led"));
-    Output.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
-    Output.endObject();
+    ShellOutput.begin(response, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("id"));
+    ShellOutput.write((uint16_t)0x2A01, HEX);
+    ShellOutput.beginMember(F("uptime"));
+    ShellOutput.write(millis() / 1000);
+    ShellOutput.beginMember(F("led"));
+    ShellOutput.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
+    ShellOutput.endObject();
     return SHELL_OK;
 }
 ```

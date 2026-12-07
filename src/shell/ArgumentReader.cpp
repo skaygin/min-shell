@@ -24,12 +24,7 @@ SOFTWARE.
 #include "ArgumentReader.h"
 #include "Int32Parser.h"
 
-ArgumentReader::ArgumentReader(char separator)
-{
-  separator_ = separator;
-}
-
-void ArgumentReader::begin(byte *cmdlinebuf)
+void ArgumentReader::begin(char *cmdlinebuf)
 {
   cmdptr_ = cmdlinebuf;
 }
@@ -43,7 +38,7 @@ int8_t ArgumentReader::readToken_(char **arg)
   return len > 127 ? 127 : len;
 }
 
-int8_t ArgumentReader::readDecimal(uint8_t decimal_places, int32_t *arg, int32_t min, int32_t max)
+int8_t ArgumentReader::readDecimal(int32_t *arg, uint8_t decimal_places, int32_t min, int32_t max)
 {
   char *vstr;
   int8_t len = readToken_(&vstr);
@@ -174,7 +169,7 @@ void shellPrintEnum(Print &output, uint8_t value, PGM_P options, char delimiter)
 // returns length without separators
 int ArgumentReader::readString(char **arg, bool uppercase, char separator)
 {
-  *arg = (char *)cmdptr_;
+  *arg = cmdptr_;
   int len = 0;
   while (*cmdptr_)
   {
@@ -197,7 +192,7 @@ int ArgumentReader::readString(char **arg, bool uppercase, char separator)
 
 int ArgumentReader::readString(char **arg, bool uppercase)
 {
-  return readString(arg, uppercase, separator_);
+  return readString(arg, uppercase, ' ');
 }
 
 int ArgumentReader::readToEnd(char **arg, bool uppercase)
@@ -207,5 +202,5 @@ int ArgumentReader::readToEnd(char **arg, bool uppercase)
 
 char *ArgumentReader::peek()
 {
-  return (char *)cmdptr_;
+  return cmdptr_;
 }

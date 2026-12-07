@@ -99,6 +99,6 @@ The second command table is the "advanced" table (`setAdvancedCommands`, `HELP -
 "admin" table: the shell does no access control, the sketch decides when the table is set. The
 main table is set with `setCommands`. A sketch runs a command line with `exec` only; the inner
 `call` is not part of the API, because a sketch that wants a result code can share a plain
-function with the handler at a lower cost. `pollLine` reads a line without running it and never
-waits. The line length flag is `SHELL_MAX_COMMAND_LEN`: it limits the received command line, as
+function with the handler at a lower cost. Reading a line without running it is not offered
+either: `tick` reads and runs. HELP lists the tables of the global `Shell`. The line length flag is `SHELL_MAX_COMMAND_LEN`: it limits the received command line, as
 the text `ERR_09:Command too long` says, and not the answer.

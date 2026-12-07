@@ -28,7 +28,7 @@ SOFTWARE.
 
 /**
  * @file ShellFormatter.h
- * @brief The optional output formatter (ShellFormatter, global object Output).
+ * @brief The optional output formatter (ShellFormatter, global object ShellOutput).
  */
 
 /** `{name:value,...}`: like JSON, with names without quotes and hex numbers without quotes. */
@@ -41,7 +41,7 @@ const uint8_t SHELL_FORMAT_TAB = 2;
 const uint8_t SHELL_FORMAT_CSV = 3;
 
 /**
- * @brief Writes an answer in a format chosen at run time. Use the global object ::Output.
+ * @brief Writes an answer in a format chosen at run time. Use the global object ::ShellOutput.
  *
  * A handler describes its answer once, as values, objects with named members and
  * arrays; the format decides how it is printed.
@@ -49,13 +49,13 @@ const uint8_t SHELL_FORMAT_CSV = 3;
  * @code
  * SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
  * {
- *     Output.begin(response, format); // format: a variable of the sketch
- *     Output.beginObject();
- *     Output.beginMember(F("status"));
- *     Output.write(status, HEX);
- *     Output.beginMember(F("count"));
- *     Output.write(count);
- *     Output.endObject();
+ *     ShellOutput.begin(response, format); // format: a variable of the sketch
+ *     ShellOutput.beginObject();
+ *     ShellOutput.beginMember(F("status"));
+ *     ShellOutput.write(status, HEX);
+ *     ShellOutput.beginMember(F("count"));
+ *     ShellOutput.write(count);
+ *     ShellOutput.endObject();
  *     return SHELL_OK;
  * }
  * @endcode
@@ -100,7 +100,7 @@ public:
     /** Names the next value of an object. Not printed in TAB and CSV. */
     void beginMember(const __FlashStringHelper *name);
     /**
-     * @brief Writes a text from flash, e.g. `Output.write(F("ON"))`.
+     * @brief Writes a text from flash, e.g. `ShellOutput.write(F("ON"))`.
      *
      * TXT and JSON put it in quotes and escape quotes and backslashes. TAB and CSV
      * print it as it is: a tab or comma inside the text is not escaped.
@@ -119,7 +119,7 @@ public:
      * @brief Writes an integer of any type up to 32 bits.
      * @param value the number
      * @param base  `DEC`, or `HEX` for `0x` and two digits for every byte of the type:
-     *              `Output.write((uint8_t)31, HEX)` prints `0x1F`. There is no other base.
+     *              `ShellOutput.write((uint8_t)31, HEX)` prints `0x1F`. There is no other base.
      */
     void write(signed char value, int base = DEC) { base == HEX ? hex_((unsigned char)value, sizeof(value)) : signed_(value); }
     /** @overload */
@@ -139,6 +139,6 @@ public:
 };
 
 /** The formatter object used by sketches. */
-extern ShellFormatter Output;
+extern ShellFormatter ShellOutput;
 
 #endif //MINSHELL_SHELL_FORMATTER_H

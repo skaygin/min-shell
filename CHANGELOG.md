@@ -10,8 +10,8 @@ but was never released to a registry.
 
 ### Changed
 
-- Renamed to **MinShell**. The headers are `MinShell.h` (shell, HELP, RESET), `MinShellCore.h`
-  (shell only) and `MinShellCommands.h` (PIN, APIN, EEREAD, EEWRITE).
+- Renamed to **MinShell**. The headers are `MinShell.h` (shell and HELP) and
+  `MinShellCommands.h` (RESET, PIN, APIN, EEREAD, EEWRITE).
 - Public names, compared with ArduinoShell 0.8.0: every macro starts with `SHELL_`
   (`SHELL_COMMAND_HANDLER`, `SHELL_COMMANDS(name)`, `SHELL_COMMANDS_END`); the return codes are
   `SHELL_OK` and `SHELL_ERR_*` (`SHELL_ERR_BAD_ARGUMENT`, `SHELL_ERR_TIMEOUT`,
@@ -20,9 +20,8 @@ but was never released to a registry.
   `getRequestingEndpoint()` is `requestingEndpoint()`; the build flag for the HELP name column
   is `SHELL_HELP_NAME_WIDTH`; `setUserCommands()` is `setCommands()` and `setAdminCommands()` is
   `setAdvancedCommands()` (`HELP -a` is unchanged); `ArgumentReader::printEnum()` is the function
-  `shellPrintEnum()`; `Shell.available(greedy)` is `Shell.pollLine(greedy)`; the build flag
-  `SHELL_MAX_REQUEST_LEN` is `SHELL_MAX_COMMAND_LEN` (a build that still sets the old name stops
-  with an error).
+  `shellPrintEnum()`; `Shell.available()` is gone (`Shell.tick()` reads and runs); the build flag
+  `SHELL_MAX_REQUEST_LEN` is `SHELL_MAX_COMMAND_LEN`.
 - The repository has the standard Arduino library layout: sources in `src/`, sketches in `examples/`.
 - The library uses no heap. On an Uno this saves about 620 bytes of flash and 7 bytes of RAM in a
   sketch that does not use `malloc` itself.
@@ -35,7 +34,7 @@ but was never released to a registry.
   `I2CRegisters`, `Login`, `ServiceMode` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`,
   `Framing`, `Formatter`, `Telnet` (Ethernet shield or ESP32 Wi-Fi) and `WebConsole` (ESP32).
   `Telnet` and `WebConsole` are compiled but not yet run on a board.
-- An optional output formatter (`MinShellFormatter.h`, object `Output`): a handler describes its
+- An optional output formatter (`MinShellFormatter.h`, object `ShellOutput`): a handler describes its
   answer once and it is printed as TXT, JSON, TAB or CSV, chosen at run time. About 450 bytes of
   flash and 5 bytes of RAM on an Uno; nothing in a sketch that does not include it.
 - Flash and RAM sizes are measured for Uno and Mega on every change (`test/footprint`).

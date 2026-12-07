@@ -6,10 +6,10 @@ Six small sketches that measure what MinShell costs in flash and RAM on an Ardui
 |---|---|
 | `bare` | empty `setup`/`loop` |
 | `serial` | serial echo, no shell (the comparison point) |
-| `one` | shell core with one command (`MinShellCore.h`) |
-| `builtin` | plus HELP, RESET (`MinShell.h`) |
-| `full` | plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) |
-| `formatter` | shell core with one command that writes its answer with the formatter (`MinShellFormatter.h`) |
+| `one` | shell with one command (`MinShell.h`) |
+| `builtin` | plus HELP and RESET |
+| `full` | plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) |
+| `formatter` | shell with one command that writes its answer with the formatter (`MinShellFormatter.h`) |
 
 `baseline.csv` holds the reference sizes in bytes: flash = `.text` + `.data`, RAM = `.data` + `.bss` (static RAM only; the stack is not counted).
 

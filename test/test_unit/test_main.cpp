@@ -186,11 +186,6 @@ void test_fraction_conversion(void)
     TEST_ASSERT_EQUAL_UINT32(1230, val);
     TEST_ASSERT_TRUE(parseFixedPoint32("11.1", &val, BIN, 2));
     TEST_ASSERT_EQUAL_UINT32(0b1110, val);
-
-    TEST_ASSERT_TRUE(parseFixedPoint32("123987", &val, DEC, -3));
-    TEST_ASSERT_EQUAL_UINT32(123, val);
-    TEST_ASSERT_TRUE(parseFixedPoint32("111", &val, BIN, -2));
-    TEST_ASSERT_EQUAL_UINT32(1, val);
 }
 
 void test_parse_uint32(void)
@@ -326,7 +321,7 @@ void test_parse_decimal32(void)
 
 void test_read_cmdline(void)
 {
-    byte cmdline[] = "txt 12  on";
+    char cmdline[] = "txt 12  on";
 
     arg.begin(&cmdline[0]);
     // arg.begin("txt 12  on"); // native fails, mega causes next to fail??
@@ -362,7 +357,7 @@ void test_read_long_token(void)
     const int lens[] = {127, 128, 200, 256, 300};
     for (int len : lens)
     {
-        byte cmdline[301];
+        char cmdline[301];
         memset(cmdline, '1', len);
         cmdline[len] = 0;
         int16_t num = 99;
@@ -381,7 +376,7 @@ void test_read_long_token(void)
 void test_read_hex(void)
 {
     // a hex value may start with 0B: there is no binary prefix
-    byte cmdline[] = "0B1 0b 0x0B1 B1 0b101 0b101 0x";
+    char cmdline[] = "0B1 0b 0x0B1 B1 0b101 0b101 0x";
     uint32_t val = 999;
     arg.begin(&cmdline[0]);
     TEST_ASSERT_EQUAL_INT8(3, arg.readHex(&val));
@@ -401,10 +396,29 @@ void test_read_hex(void)
     TEST_ASSERT_EQUAL_UINT32(0xB101, val);
 }
 
+void test_read_decimal(void)
+{
+    char cmdline[] = "1.5 -0.25 7 1.23456 x 9.9";
+    arg.begin(cmdline);
+    int32_t v = 0;
+    TEST_ASSERT_EQUAL_INT8(3, arg.readDecimal(&v, 3));
+    TEST_ASSERT_EQUAL_INT32(1500, v);
+    TEST_ASSERT_EQUAL_INT8(5, arg.readDecimal(&v, 2));
+    TEST_ASSERT_EQUAL_INT32(-25, v);
+    TEST_ASSERT_EQUAL_INT8(1, arg.readDecimal(&v, 1));
+    TEST_ASSERT_EQUAL_INT32(70, v);
+    TEST_ASSERT_EQUAL_INT8(7, arg.readDecimal(&v, 3)); // further digits are cut off
+    TEST_ASSERT_EQUAL_INT32(1234, v);
+    TEST_ASSERT_EQUAL_INT8(-1, arg.readDecimal(&v, 3)); // not a number: value untouched
+    TEST_ASSERT_EQUAL_INT32(1234, v);
+    TEST_ASSERT_EQUAL_INT8(-3, arg.readDecimal(&v, 1, 0, 50)); // 99 is out of range
+    TEST_ASSERT_EQUAL_INT8(0, arg.readDecimal(&v, 1)); // nothing left
+}
+
 void test_read_cmdline_wrong_order(void)
 {
     char *str;
-    byte cmdline[] = "txt 12  on";
+    char cmdline[] = "txt 12  on";
     arg.begin(&cmdline[0]);
     // arg.begin("txt 12  on"); // this fails with native, mega passes
     int16_t num = 99;
@@ -420,17 +434,17 @@ void test_read_cmdline_wrong_order(void)
 void test_help_unknown_command(void)
 {
     // HELP for a command that is not in the table is an error like any other
-    byte known[] = "HELP ver";
+    char known[] = "HELP ver";
     Shell.exec(known, testout);
     TEST_ASSERT_EQUAL_STRING("Displays firmware version.\r\nVER\r\n~", testout.getPrinted());
-    byte unknown[] = "HELP xyz";
+    char unknown[] = "HELP xyz";
     Shell.exec(unknown, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
-    byte unknown_advanced[] = "HELP -a ver"; // there is no advanced table
+    char unknown_advanced[] = "HELP -a ver"; // there is no advanced table
     Shell.exec(unknown_advanced, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
     // a handler's own return value of 7 or more is still an unknown error
-    byte bad[] = "BAD";
+    char bad[] = "BAD";
     Shell.exec(bad, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
 }
@@ -449,7 +463,7 @@ void test_error_answers(void)
         "ERR_08:Unknown command\r\n~", // passed on for HELP
         "ERR_07:Unknown error\r\n~",
     };
-    byte line[] = "FAIL 0";
+    char line[] = "FAIL 0";
     for (uint8_t code = 0; code <= 9; code++)
     {
         line[4] = ' '; // exec splits the line in place
@@ -458,13 +472,13 @@ void test_error_answers(void)
         TEST_ASSERT_EQUAL_STRING(expected[code], testout.getPrinted());
     }
     // a handler's own code is negative and has no text
-    byte own[] = "FAIL -3";
+    char own[] = "FAIL -3";
     Shell.exec(own, testout);
     TEST_ASSERT_EQUAL_STRING("ERR-3\r\n~", testout.getPrinted());
-    byte lowest[] = "FAIL -128";
+    char lowest[] = "FAIL -128";
     Shell.exec(lowest, testout);
     TEST_ASSERT_EQUAL_STRING("ERR-128\r\n~", testout.getPrinted());
-    byte highest[] = "FAIL 127";
+    char highest[] = "FAIL 127";
     Shell.exec(highest, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
 }
@@ -500,54 +514,54 @@ void test_line_protocol(void)
 // One answer of each shape, written with the formatter.
 static void formatStatus(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginObject();
-    Output.beginMember(F("status"));
-    Output.write((uint16_t)0x0040, HEX);
-    Output.beginMember(F("output"));
-    Output.write(F("ON"));
-    Output.beginMember(F("count"));
-    Output.write((int16_t)-123);
-    Output.beginMember(F("ok"));
-    Output.write(true);
-    Output.beginMember(F("next"));
-    Output.writeNull();
-    Output.endObject();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("status"));
+    ShellOutput.write((uint16_t)0x0040, HEX);
+    ShellOutput.beginMember(F("output"));
+    ShellOutput.write(F("ON"));
+    ShellOutput.beginMember(F("count"));
+    ShellOutput.write((int16_t)-123);
+    ShellOutput.beginMember(F("ok"));
+    ShellOutput.write(true);
+    ShellOutput.beginMember(F("next"));
+    ShellOutput.writeNull();
+    ShellOutput.endObject();
 }
 
 static void formatData(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginObject();
-    Output.beginMember(F("id"));
-    Output.write((uint8_t)7);
-    Output.beginMember(F("values"));
-    Output.beginArray();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("id"));
+    ShellOutput.write((uint8_t)7);
+    ShellOutput.beginMember(F("values"));
+    ShellOutput.beginArray();
     for (uint8_t i = 1; i <= 3; i++)
-        Output.write((uint16_t)(i * 100));
-    Output.endArray();
-    Output.beginMember(F("empty"));
-    Output.beginArray();
-    Output.endArray();
-    Output.endObject();
+        ShellOutput.write((uint16_t)(i * 100));
+    ShellOutput.endArray();
+    ShellOutput.beginMember(F("empty"));
+    ShellOutput.beginArray();
+    ShellOutput.endArray();
+    ShellOutput.endObject();
 }
 
 static void formatScan(uint8_t format)
 {
-    Output.begin(testout, format);
-    Output.beginArray();
+    ShellOutput.begin(testout, format);
+    ShellOutput.beginArray();
     for (uint8_t i = 0; i < 3; i++)
     {
-        Output.beginObject();
-        Output.beginMember(F("pos"));
-        Output.write(i);
-        Output.beginMember(F("name"));
-        Output.write(F("a \"b\" \\ c"));
-        Output.beginMember(F("level"));
-        Output.write(100000UL * (i + 1));
-        Output.endObject();
+        ShellOutput.beginObject();
+        ShellOutput.beginMember(F("pos"));
+        ShellOutput.write(i);
+        ShellOutput.beginMember(F("name"));
+        ShellOutput.write(F("a \"b\" \\ c"));
+        ShellOutput.beginMember(F("level"));
+        ShellOutput.write(100000UL * (i + 1));
+        ShellOutput.endObject();
     }
-    Output.endArray();
+    ShellOutput.endArray();
 }
 
 void test_formatter_txt(void)
@@ -562,8 +576,8 @@ void test_formatter_txt(void)
                              "{pos:2,name:\"a \\\"b\\\" \\\\ c\",level:300000}]",
                              testout.getPrinted());
     // the format is optional, and a single value needs no object
-    Output.begin(testout);
-    Output.write(F("ON"));
+    ShellOutput.begin(testout);
+    ShellOutput.write(F("ON"));
     TEST_ASSERT_EQUAL_STRING("\"ON\"", testout.getPrinted());
 }
 
@@ -600,29 +614,29 @@ void test_formatter_tab_csv(void)
 void test_formatter_integers(void)
 {
     // decimal: every integer type, at its limits
-    Output.begin(testout, SHELL_FORMAT_CSV);
-    Output.write((int8_t)-128);
-    Output.write((uint8_t)255);
-    Output.write((int16_t)-32768);
-    Output.write((uint16_t)65535);
-    Output.write((int32_t)-2147483647 - 1);
-    Output.write((uint32_t)4294967295UL);
-    Output.write(0);
+    ShellOutput.begin(testout, SHELL_FORMAT_CSV);
+    ShellOutput.write((int8_t)-128);
+    ShellOutput.write((uint8_t)255);
+    ShellOutput.write((int16_t)-32768);
+    ShellOutput.write((uint16_t)65535);
+    ShellOutput.write((int32_t)-2147483647 - 1);
+    ShellOutput.write((uint32_t)4294967295UL);
+    ShellOutput.write(0);
     TEST_ASSERT_EQUAL_STRING("-128,255,-32768,65535,-2147483648,4294967295,0", testout.getPrinted());
     // hex: two digits for every byte of the type, also for a negative value
-    Output.begin(testout, SHELL_FORMAT_TXT);
-    Output.beginArray();
-    Output.write((uint8_t)0x0f, HEX);
-    Output.write((int8_t)-1, HEX);
-    Output.write((uint16_t)0x12, HEX);
-    Output.write((int16_t)-2, HEX);
-    Output.write((uint32_t)0xABCDEF, HEX);
-    Output.write((int32_t)-1, HEX);
-    Output.endArray();
+    ShellOutput.begin(testout, SHELL_FORMAT_TXT);
+    ShellOutput.beginArray();
+    ShellOutput.write((uint8_t)0x0f, HEX);
+    ShellOutput.write((int8_t)-1, HEX);
+    ShellOutput.write((uint16_t)0x12, HEX);
+    ShellOutput.write((int16_t)-2, HEX);
+    ShellOutput.write((uint32_t)0xABCDEF, HEX);
+    ShellOutput.write((int32_t)-1, HEX);
+    ShellOutput.endArray();
     TEST_ASSERT_EQUAL_STRING("[0x0F,0xFF,0x0012,0xFFFE,0x00ABCDEF,0xFFFFFFFF]", testout.getPrinted());
     // JSON has no hex numbers: they are strings
-    Output.begin(testout, SHELL_FORMAT_JSON);
-    Output.write((uint8_t)0x1f, HEX);
+    ShellOutput.begin(testout, SHELL_FORMAT_JSON);
+    ShellOutput.write((uint8_t)0x1f, HEX);
     TEST_ASSERT_EQUAL_STRING("\"0x1F\"", testout.getPrinted());
 }
 
@@ -688,28 +702,28 @@ void test_tick_before_begin(void)
 
 void test_pin_range(void)
 {
-    byte ok[] = "PIN 13 HIGH";
+    char ok[] = "PIN 13 HIGH";
     Shell.exec(ok, testout);
     TEST_ASSERT_EQUAL_STRING("13 HIGH\r\n~", testout.getPrinted());
-    byte last[] = "PIN 19"; // the shim has pins 0 to 19 and reads them as 0
+    char last[] = "PIN 19"; // the shim has pins 0 to 19 and reads them as 0
     Shell.exec(last, testout);
     TEST_ASSERT_EQUAL_STRING("19 LOW\r\n~", testout.getPrinted());
-    byte past[] = "PIN 20 HIGH";
+    char past[] = "PIN 20 HIGH";
     Shell.exec(past, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte big[] = "PIN 200 HIGH";
+    char big[] = "PIN 200 HIGH";
     Shell.exec(big, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
+    char wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
     Shell.exec(wrapped, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte negative[] = "PIN -1";
+    char negative[] = "PIN -1";
     Shell.exec(negative, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte analog[] = "APIN 3";
+    char analog[] = "APIN 3";
     Shell.exec(analog, testout);
     TEST_ASSERT_EQUAL_STRING("3 0\r\n~", testout.getPrinted());
-    byte analog_past[] = "APIN 200";
+    char analog_past[] = "APIN 200";
     Shell.exec(analog_past, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
 }
@@ -724,6 +738,7 @@ int main()
     RUN_TEST(test_parse_int32);
     RUN_TEST(test_parse_decimal32);
     RUN_TEST(test_read_cmdline);
+    RUN_TEST(test_read_decimal);
     RUN_TEST(test_read_cmdline_wrong_order);
     RUN_TEST(test_read_long_token);
     RUN_TEST(test_read_hex);

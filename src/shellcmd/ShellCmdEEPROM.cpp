@@ -52,7 +52,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEREAD, request, response)
             response.write('0');
         response.print(value, HEX);
     }
-    return 0;
+    return SHELL_OK;
 }
 
 // value of an uppercase hex digit, 0xff if c is not one
@@ -101,5 +101,5 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(EEWRITE, request, response)
     if (!EEPROM.commit()) // nothing reaches the flash before commit()
         return SHELL_ERR_IO;
 #endif
-    return 0;
+    return SHELL_OK;
 }

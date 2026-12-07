@@ -91,7 +91,7 @@ void setup()
     // A line in RAM works too, for example one read from EEPROM. exec changes
     // it while reading the arguments.
     char line[] = "LED ON";
-    Shell.exec((byte *)line, Serial);
+    Shell.exec(line, Serial);
 }
 
 void loop()

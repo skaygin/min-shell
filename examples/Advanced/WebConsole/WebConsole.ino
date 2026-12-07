@@ -123,7 +123,7 @@ void handleCommand()
         server.send(413, "text/plain", "ERR_09:Command too long\r\n>");
         return;
     }
-    byte line[SHELL_MAX_COMMAND_LEN + 1]; // exec() changes the line, so it gets a copy
+    char line[SHELL_MAX_COMMAND_LEN + 1]; // exec() changes the line, so it gets a copy
     memcpy(line, body.c_str(), body.length() + 1);
 
     // Length not known in advance: the server sends the answer in chunks.

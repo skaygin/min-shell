@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 #include "ShellCmdHELP.h"
-#include "../MinShellCore.h"
+#include "ShellController.h"
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
 {
@@ -43,8 +43,5 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(HELP, request, response)
             }
         }
     }
-    ShellController *ctx = ShellController::context();
-    if (!ctx)
-        return 0;
-    return ctx->printHelp(response, advanced, cmd);
+    return Shell.printHelp(response, advanced, cmd);
 }

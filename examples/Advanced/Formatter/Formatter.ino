@@ -6,7 +6,7 @@
   formatter helps: the handler says what the answer contains (values, objects
   with named members, arrays) and the format decides how it is printed.
 
-    #include <MinShellFormatter.h>      brings the object Output
+    #include <MinShellFormatter.h>      brings the object ShellOutput
 
   The formats:
     TXT     {name:value,...}            short and readable (the default)
@@ -59,33 +59,33 @@ SHELL_COMMAND_HANDLER(FORMAT, request, response, "Selects the output format. [TX
 // One object with three members.
 SHELL_COMMAND_HANDLER(STAT, request, response, "Prints the status.")
 {
-    Output.begin(response, format);
-    Output.beginObject();
-    Output.beginMember(F("id"));
-    Output.write(DEVICE_ID, HEX); // 0x and four digits, because the type has two bytes
-    Output.beginMember(F("uptime"));
-    Output.write(millis() / 1000);
-    Output.beginMember(F("led"));
-    Output.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
-    Output.endObject();
+    ShellOutput.begin(response, format);
+    ShellOutput.beginObject();
+    ShellOutput.beginMember(F("id"));
+    ShellOutput.write(DEVICE_ID, HEX); // 0x and four digits, because the type has two bytes
+    ShellOutput.beginMember(F("uptime"));
+    ShellOutput.write(millis() / 1000);
+    ShellOutput.beginMember(F("led"));
+    ShellOutput.write(digitalRead(LED_BUILTIN) ? F("ON") : F("OFF"));
+    ShellOutput.endObject();
     return SHELL_OK;
 }
 
 // An array of objects: a list in TXT and JSON, a table in TAB and CSV.
 SHELL_COMMAND_HANDLER(SCAN, request, response, "Reads the analog input A0 four times.")
 {
-    Output.begin(response, format);
-    Output.beginArray();
+    ShellOutput.begin(response, format);
+    ShellOutput.beginArray();
     for (uint8_t i = 0; i < SAMPLES; i++)
     {
-        Output.beginObject();
-        Output.beginMember(F("sample"));
-        Output.write(i);
-        Output.beginMember(F("value"));
-        Output.write(analogRead(A0));
-        Output.endObject();
+        ShellOutput.beginObject();
+        ShellOutput.beginMember(F("sample"));
+        ShellOutput.write(i);
+        ShellOutput.beginMember(F("value"));
+        ShellOutput.write(analogRead(A0));
+        ShellOutput.endObject();
     }
-    Output.endArray();
+    ShellOutput.endArray();
     return SHELL_OK;
 }
 

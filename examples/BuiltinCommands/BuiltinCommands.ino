@@ -3,8 +3,8 @@
 
   The library brings a few commands of its own. A command costs flash only when
   it is in a table, so list the ones you want and leave the others out.
-    MinShell.h           HELP, RESET
-    MinShellCommands.h   PIN, APIN, EEREAD, EEWRITE
+    MinShell.h           HELP
+    MinShellCommands.h   RESET, PIN, APIN, EEREAD, EEWRITE
 
   Open the serial monitor at 9600 baud with line ending "Carriage return" or
   "Both NL & CR" and type:
