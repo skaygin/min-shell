@@ -1,0 +1,23 @@
+# The sketches that are built in CI and by the local check, one per line:
+#
+#   <path>  <boards>  [lib_deps for the AVR boards]
+#
+# Boards: uno, mega, esp32 (esp32 stands for the ESP32 boards chosen by the caller).
+# Read by test/build_examples.py. A new example gets a line here and nowhere else.
+
+examples/Basic                          uno mega esp32
+examples/Arguments                      uno esp32
+examples/CustomErrors                   uno esp32
+examples/BuiltinCommands                uno mega esp32
+examples/Applications/I2CRegisters      uno esp32
+examples/Applications/Login             uno esp32
+examples/Applications/ScriptedStartup   uno esp32
+# needs a second serial port, which an Uno does not have
+examples/Advanced/TwoEndpoints          mega esp32
+examples/Advanced/Framing               uno esp32
+examples/Advanced/Formatter             uno esp32
+
+# Drafts: compiled, not yet run on a board (extras/drafts/README.md).
+# Telnet on AVR needs the Arduino Ethernet library (W5100, W5200 or W5500 shield).
+extras/drafts/Telnet                    uno mega esp32  arduino-libraries/Ethernet@2.0.2
+extras/drafts/WebConsole                esp32

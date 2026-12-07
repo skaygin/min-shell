@@ -69,6 +69,10 @@ def main():
     missing = sorted(set(base) - set(measured))
     if missing:
         sys.exit("not built: " + ", ".join(missing) + " (run: pio run -d test/footprint)")
+    if not measured:
+        sys.exit("nothing was built (run: pio run -d test/footprint)")
+    if not base and not update:
+        sys.exit("baseline.csv is missing or empty: nothing to compare with")
 
     if update:
         with BASELINE.open("w", newline="") as f:
