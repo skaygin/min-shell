@@ -1,0 +1,26 @@
+name: Feature request
+description: Something the library should do that it does not do yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Flash and RAM use on AVR come before convenience and generality: no heap, no `String`, names and help texts in flash, and a feature must be removable by not including or not registering it.
+        A request may be answered with an example sketch instead of a library change, when it would cost bytes in every build. The reasons behind the design are in [docs/DECISIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/DECISIONS.md).
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you want to do with your firmware
+      description: The task, not only the function you would add. Often there is already a way, or a smaller one.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could look
+      description: A sketch, a command line and its answer, or a patch as an illustration of the idea.
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      description: The board you would use it on, if it matters.

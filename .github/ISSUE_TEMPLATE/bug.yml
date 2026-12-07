@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented, or a board does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. A small sketch that shows the problem helps most.
+        Code changes are made by the maintainer (see [CONTRIBUTING.md](https://github.com/skaygin/min-shell/blob/main/CONTRIBUTING.md)), so please describe the problem here rather than opening a pull request.
+  - type: input
+    id: board
+    attributes:
+      label: Board and core version
+      description: For example "Uno, Arduino AVR Boards 1.8.6" or "ESP32-S3, Arduino-ESP32 3.1.0".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MinShell version
+      description: From the Library Manager, from platformio.ini, or the text of MINSHELL_VERSION.
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: The smallest sketch that shows the problem
+      render: cpp
+    validations:
+      required: true
+  - type: textarea
+    id: exchange
+    attributes:
+      label: What you sent, what came back, and what you expected
+      description: Copy the lines from the terminal if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: line-ending
+    attributes:
+      label: Line ending your terminal sends
+      description: A line must end with a carriage return (CR); a terminal that sends LF only gets no answer.
+      options:
+        - CR
+        - CR and LF
+        - LF only
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Build output, other libraries in the sketch, what you have already tried.
