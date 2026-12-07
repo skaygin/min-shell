@@ -32,8 +32,8 @@
 
   The formatter checks nothing: every beginObject needs its endObject, and a
   member name is followed by exactly one value, object or array. It costs
-  about 450 bytes of flash and 5 bytes of RAM on an Uno, and nothing in a
-  sketch that does not include it.
+  706 bytes of flash and 9 bytes of RAM on an Uno, compared with the shell
+  with one command, and nothing in a sketch that does not include it.
 */
 #include <MinShell.h>
 #include <MinShellFormatter.h>
