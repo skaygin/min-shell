@@ -97,7 +97,7 @@ private:
     Stream *requesting_endpoint_;
     PGM_P commands_P_;
     PGM_P advanced_commands_P_;
-    byte request_buf_[SHELL_MAX_COMMAND_LEN + 1]; //+1 for null termination
+    char request_buf_[SHELL_MAX_COMMAND_LEN + 1]; //+1 for null termination
     // Characters received for the current line, also those past the end of the buffer
     // (so that backspace works on a long line). It stops at its largest value, and a
     // line that got there stays too long.
@@ -106,7 +106,7 @@ private:
 #else
     uint16_t request_len_;
 #endif
-    static ShellCommand *findCommandStruct_P_(PGM_P command_start_P, char *cmd);
+    static ShellCommand *findCommandStruct_P_(PGM_P command_start_P, const char *cmd);
     static ShellCommandHandler getFunctionByCommandStruct_P_(ShellCommand *);
     static int8_t printHelp_(Print &out, PGM_P command_start_P, const char *cmd);
     void printError_(Print &out, int8_t errorcode);
@@ -115,10 +115,10 @@ private:
     // Reads pending input and returns the line when one is complete, otherwise 0
     char *pollLine_();
     // Looks a command up, first in the command table, then in the advanced table
-    ShellCommand *findCommandDefinition_(char *command);
+    ShellCommand *findCommandDefinition_(const char *command);
     // The part of exec() that finds and runs the handler: returns its result and
     // prints no error text, no line end and no prompt
-    int8_t call_(byte *command_line, Print &response);
+    int8_t call_(char *command_line, Print &response);
 
 public:
     // There is no constructor, to save flash: the library is used through the global
@@ -153,7 +153,7 @@ public:
      * @return #SHELL_OK, or the code for `ERR_08:Unknown command` when @p cmd is
      *         not in the table; a handler returns it unchanged
      */
-    int8_t printHelp(Print &out, bool advanced, char *cmd = 0);
+    int8_t printHelp(Print &out, bool advanced, const char *cmd = 0);
 
     /**
      * @brief Reads pending input from all endpoints and runs a command when a line is complete.
@@ -166,8 +166,8 @@ public:
      * @param command_line zero-terminated line; it is modified (arguments are cut in place)
      * @param out          where the answer goes
      */
-    void exec(byte *command_line, Print &out);
-    /** Same as exec(byte *, Print &) for a line in flash, e.g. `Shell.exec(F("VER"), Serial)`. At most #SHELL_MAX_COMMAND_LEN characters are used. */
+    void exec(char *command_line, Print &out);
+    /** Same as exec(char *, Print &) for a line in flash, e.g. `Shell.exec(F("VER"), Serial)`. At most #SHELL_MAX_COMMAND_LEN characters are used. */
     void exec(const __FlashStringHelper *command_line, Print &out);
 
     /** Used internally (the shell is its own Print for input and output). Not for sketches. */

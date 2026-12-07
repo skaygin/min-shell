@@ -326,7 +326,7 @@ void test_parse_decimal32(void)
 
 void test_read_cmdline(void)
 {
-    byte cmdline[] = "txt 12  on";
+    char cmdline[] = "txt 12  on";
 
     arg.begin(&cmdline[0]);
     // arg.begin("txt 12  on"); // native fails, mega causes next to fail??
@@ -362,7 +362,7 @@ void test_read_long_token(void)
     const int lens[] = {127, 128, 200, 256, 300};
     for (int len : lens)
     {
-        byte cmdline[301];
+        char cmdline[301];
         memset(cmdline, '1', len);
         cmdline[len] = 0;
         int16_t num = 99;
@@ -381,7 +381,7 @@ void test_read_long_token(void)
 void test_read_hex(void)
 {
     // a hex value may start with 0B: there is no binary prefix
-    byte cmdline[] = "0B1 0b 0x0B1 B1 0b101 0b101 0x";
+    char cmdline[] = "0B1 0b 0x0B1 B1 0b101 0b101 0x";
     uint32_t val = 999;
     arg.begin(&cmdline[0]);
     TEST_ASSERT_EQUAL_INT8(3, arg.readHex(&val));
@@ -401,10 +401,29 @@ void test_read_hex(void)
     TEST_ASSERT_EQUAL_UINT32(0xB101, val);
 }
 
+void test_read_decimal(void)
+{
+    char cmdline[] = "1.5 -0.25 7 1.23456 x 9.9";
+    arg.begin(cmdline);
+    int32_t v = 0;
+    TEST_ASSERT_EQUAL_INT8(3, arg.readDecimal(&v, 3));
+    TEST_ASSERT_EQUAL_INT32(1500, v);
+    TEST_ASSERT_EQUAL_INT8(5, arg.readDecimal(&v, 2));
+    TEST_ASSERT_EQUAL_INT32(-25, v);
+    TEST_ASSERT_EQUAL_INT8(1, arg.readDecimal(&v, 1));
+    TEST_ASSERT_EQUAL_INT32(70, v);
+    TEST_ASSERT_EQUAL_INT8(7, arg.readDecimal(&v, 3)); // further digits are cut off
+    TEST_ASSERT_EQUAL_INT32(1234, v);
+    TEST_ASSERT_EQUAL_INT8(-1, arg.readDecimal(&v, 3)); // not a number: value untouched
+    TEST_ASSERT_EQUAL_INT32(1234, v);
+    TEST_ASSERT_EQUAL_INT8(-3, arg.readDecimal(&v, 1, 0, 50)); // 99 is out of range
+    TEST_ASSERT_EQUAL_INT8(0, arg.readDecimal(&v, 1)); // nothing left
+}
+
 void test_read_cmdline_wrong_order(void)
 {
     char *str;
-    byte cmdline[] = "txt 12  on";
+    char cmdline[] = "txt 12  on";
     arg.begin(&cmdline[0]);
     // arg.begin("txt 12  on"); // this fails with native, mega passes
     int16_t num = 99;
@@ -420,17 +439,17 @@ void test_read_cmdline_wrong_order(void)
 void test_help_unknown_command(void)
 {
     // HELP for a command that is not in the table is an error like any other
-    byte known[] = "HELP ver";
+    char known[] = "HELP ver";
     Shell.exec(known, testout);
     TEST_ASSERT_EQUAL_STRING("Displays firmware version.\r\nVER\r\n~", testout.getPrinted());
-    byte unknown[] = "HELP xyz";
+    char unknown[] = "HELP xyz";
     Shell.exec(unknown, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
-    byte unknown_advanced[] = "HELP -a ver"; // there is no advanced table
+    char unknown_advanced[] = "HELP -a ver"; // there is no advanced table
     Shell.exec(unknown_advanced, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
     // a handler's own return value of 7 or more is still an unknown error
-    byte bad[] = "BAD";
+    char bad[] = "BAD";
     Shell.exec(bad, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
 }
@@ -449,7 +468,7 @@ void test_error_answers(void)
         "ERR_08:Unknown command\r\n~", // passed on for HELP
         "ERR_07:Unknown error\r\n~",
     };
-    byte line[] = "FAIL 0";
+    char line[] = "FAIL 0";
     for (uint8_t code = 0; code <= 9; code++)
     {
         line[4] = ' '; // exec splits the line in place
@@ -458,13 +477,13 @@ void test_error_answers(void)
         TEST_ASSERT_EQUAL_STRING(expected[code], testout.getPrinted());
     }
     // a handler's own code is negative and has no text
-    byte own[] = "FAIL -3";
+    char own[] = "FAIL -3";
     Shell.exec(own, testout);
     TEST_ASSERT_EQUAL_STRING("ERR-3\r\n~", testout.getPrinted());
-    byte lowest[] = "FAIL -128";
+    char lowest[] = "FAIL -128";
     Shell.exec(lowest, testout);
     TEST_ASSERT_EQUAL_STRING("ERR-128\r\n~", testout.getPrinted());
-    byte highest[] = "FAIL 127";
+    char highest[] = "FAIL 127";
     Shell.exec(highest, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
 }
@@ -688,28 +707,28 @@ void test_tick_before_begin(void)
 
 void test_pin_range(void)
 {
-    byte ok[] = "PIN 13 HIGH";
+    char ok[] = "PIN 13 HIGH";
     Shell.exec(ok, testout);
     TEST_ASSERT_EQUAL_STRING("13 HIGH\r\n~", testout.getPrinted());
-    byte last[] = "PIN 19"; // the shim has pins 0 to 19 and reads them as 0
+    char last[] = "PIN 19"; // the shim has pins 0 to 19 and reads them as 0
     Shell.exec(last, testout);
     TEST_ASSERT_EQUAL_STRING("19 LOW\r\n~", testout.getPrinted());
-    byte past[] = "PIN 20 HIGH";
+    char past[] = "PIN 20 HIGH";
     Shell.exec(past, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte big[] = "PIN 200 HIGH";
+    char big[] = "PIN 200 HIGH";
     Shell.exec(big, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
+    char wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
     Shell.exec(wrapped, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte negative[] = "PIN -1";
+    char negative[] = "PIN -1";
     Shell.exec(negative, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
-    byte analog[] = "APIN 3";
+    char analog[] = "APIN 3";
     Shell.exec(analog, testout);
     TEST_ASSERT_EQUAL_STRING("3 0\r\n~", testout.getPrinted());
-    byte analog_past[] = "APIN 200";
+    char analog_past[] = "APIN 200";
     Shell.exec(analog_past, testout);
     TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
 }
@@ -724,6 +743,7 @@ int main()
     RUN_TEST(test_parse_int32);
     RUN_TEST(test_parse_decimal32);
     RUN_TEST(test_read_cmdline);
+    RUN_TEST(test_read_decimal);
     RUN_TEST(test_read_cmdline_wrong_order);
     RUN_TEST(test_read_long_token);
     RUN_TEST(test_read_hex);

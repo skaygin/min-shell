@@ -161,7 +161,7 @@ size_t ShellController::write(uint8_t c)
 }
 
 // assumes that bufptr point to the start char of command, spaces are converted to null, cmdptr points to the parameters
-ShellCommand *ShellController::findCommandStruct_P_(PGM_P command_start_P, char *chptr)
+ShellCommand *ShellController::findCommandStruct_P_(PGM_P command_start_P, const char *chptr)
 {
   PGM_P cmd = command_start_P;
   while (cmd) // advanced commands can be null
@@ -227,7 +227,7 @@ int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char
   return SHELL_OK;
 }
 
-int8_t ShellController::printHelp(Print &out, bool advanced, char *cmd)
+int8_t ShellController::printHelp(Print &out, bool advanced, const char *cmd)
 {
   return printHelp_(out, advanced ? advanced_commands_P_ : commands_P_, cmd);
 }
@@ -266,7 +266,7 @@ void ShellController::endResponse_(Print *out, int8_t error_code)
   print_mode_ = PRINTMODE_IGNORE;
 }
 
-ShellCommand *ShellController::findCommandDefinition_(char *command)
+ShellCommand *ShellController::findCommandDefinition_(const char *command)
 {
   ShellCommand *cmddef = findCommandStruct_P_((PGM_P)commands_P_, command);
   if (!cmddef)
@@ -279,7 +279,7 @@ ShellCommandHandler ShellController::getFunctionByCommandStruct_P_(ShellCommand 
   return (ShellCommandHandler)((PGM_P)pgm_read_ptr_near(&(cmd->handler)));
 }
 
-int8_t ShellController::call_(byte *command_line, Print &response)
+int8_t ShellController::call_(char *command_line, Print &response)
 {
   char *cmdstart;
   request_.begin(command_line);
@@ -299,7 +299,7 @@ int8_t ShellController::call_(byte *command_line, Print &response)
   }
 }
 
-void ShellController::exec(byte *command_line, Print &out)
+void ShellController::exec(char *command_line, Print &out)
 {
   beginResponse_(&out);
   int8_t errcode = call_(command_line, out);
@@ -308,10 +308,9 @@ void ShellController::exec(byte *command_line, Print &out)
 
 void ShellController::exec(const __FlashStringHelper *command_line, Print &out)
 {
-  byte *start = &request_buf_[0];
-  strncpy_P((char *)start, (PGM_P)command_line, SHELL_MAX_COMMAND_LEN);
+  strncpy_P(request_buf_, (PGM_P)command_line, SHELL_MAX_COMMAND_LEN);
   request_buf_[SHELL_MAX_COMMAND_LEN] = 0; // strncpy does not terminate a long string
-  exec(start, out);
+  exec(request_buf_, out);
 }
 
 char *ShellController::pollLine_()
@@ -344,7 +343,7 @@ char *ShellController::pollLine_()
           if (request_len_)
           { // empty command does not raise error
             print_mode_ = PRINTMODE_IGNORE;
-            return (char *)request_buf_;
+            return request_buf_;
           }
         }
         beginResponse_(this);
@@ -359,7 +358,7 @@ char *ShellController::pollLine_()
 
 void ShellController::tick()
 {
-  byte *cmdp = (byte *)pollLine_(); // sets _requesting_stream internally
+  char *cmdp = pollLine_(); // sets requesting_endpoint_
   if (cmdp)
   {
     exec(cmdp, *this); //_response_out

@@ -90,7 +90,7 @@ SHELL_COMMAND_HANDLER(ULONG, request, response, "Conversion for uint32. <value>"
 SHELL_COMMAND_HANDLER(DEC, request, response, "Conversion for decimal. <value>")
 {
     int32_t v;
-    if (request.readDecimal(2, &v) <= 0)
+    if (request.readDecimal(&v, 2) <= 0)
         return SHELL_ERR_BAD_ARGUMENT;
     response.print(v);
     return 0;

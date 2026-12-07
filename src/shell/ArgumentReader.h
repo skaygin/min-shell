@@ -61,7 +61,7 @@ SOFTWARE.
 class ArgumentReader
 {
 private:
-    byte *cmdptr_;
+    char *cmdptr_;
     char separator_;
     int8_t readToken_(char **arg) __attribute__((noinline)); // one copy: saves flash
     int8_t read_uint32_t(uint32_t *arg, uint32_t min, uint32_t max, uint8_t base = 0);
@@ -71,17 +71,17 @@ public:
     /** @param separator the character between arguments */
     ArgumentReader(char separator = ' ');
     /** Starts reading at the beginning of a zero-terminated line. The line is modified while it is read. */
-    void begin(byte *cmdlinebuf);
+    void begin(char *cmdlinebuf);
     /**
      * @brief Reads a fixed-point decimal number as a scaled integer.
      *
      * With 2 decimal places `1.5` gives 150 and `1` gives 100. Digits beyond
      * @p decimal_places are cut off. Only decimal notation is accepted.
-     * @param decimal_places number of digits after the point that are kept
      * @param arg            receives value x 10^decimal_places
+     * @param decimal_places number of digits after the point that are kept
      * @param min, max       accepted range of the scaled value
      */
-    int8_t readDecimal(uint8_t decimal_places, int32_t *arg, int32_t min = (int32_t)0x80000000, int32_t max = 0x7fffffff);
+    int8_t readDecimal(int32_t *arg, uint8_t decimal_places, int32_t min = (int32_t)0x80000000, int32_t max = 0x7fffffff);
     /**
      * @brief Reads an integer. There is one overload per integer type; the default
      *        range is the full range of the type.

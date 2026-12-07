@@ -58,7 +58,7 @@ SHELL_COMMAND_HANDLER(MASK, request, response, "Prints a hex number. <hex, up to
 SHELL_COMMAND_HANDLER(VOLT, request, response, "Reads a voltage. <volts, 0 to 5>")
 {
     int32_t millivolts;
-    if (request.readDecimal(3, &millivolts, 0, 5000) <= 0)
+    if (request.readDecimal(&millivolts, 3, 0, 5000) <= 0)
         return SHELL_ERR_BAD_ARGUMENT;
     response.print(millivolts);
     response.print(F(" mV"));
