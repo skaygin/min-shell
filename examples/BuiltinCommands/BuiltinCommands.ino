@@ -6,13 +6,14 @@
     MinShell.h           HELP
     MinShellCommands.h   RESET, PIN, APIN, EEREAD, EEWRITE
 
-  Open the serial monitor at 9600 baud with line ending "Carriage return" or
-  "Both NL & CR" and type:
+  Wiring: none. For PIN 4, a wire from pin 4 to GND.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     PIN 13 OUTPUT       makes pin 13 an output (the LED on Uno and Mega)
     PIN 13 HIGH         drives it high: prints 13 HIGH
     PIN 13              reads it: prints 13 HIGH
-    PIN 2 PULLUP        makes pin 2 an input with pull-up
-    PIN 2               prints 2 HIGH, or 2 LOW when it is connected to GND
+    PIN 4 PULLUP        makes pin 4 an input with pull-up
+    PIN 4               prints 4 HIGH, or 4 LOW when it is connected to GND
     APIN 0              analogRead: prints the pin and the value, e.g. 0 512
     APIN 9 128          analogWrite of 128 to pin 9
     EEWRITE 16 00FF12   writes the bytes 00 FF 12 to EEPROM address 16 and up
@@ -40,12 +41,12 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
+    Serial.begin(9600);
 #ifdef ARDUINO_ARCH_ESP32
     // ESP32 keeps the EEPROM content in flash and needs its size first.
     // EEREAD and EEWRITE work on the size given here.
     EEPROM.begin(256);
 #endif
-    Serial.begin(9600);
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial);
 }

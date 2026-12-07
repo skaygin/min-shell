@@ -6,10 +6,14 @@
   module wired to Serial1 makes the shell available over Bluetooth with no
   other change. Each answer goes to the port the command came from.
 
-  Needs a board with a second serial port: Arduino Mega (TX1 = 18, RX1 = 19)
-  or an ESP32 (pins set below). An Uno has only one.
+  Needs a board with a second serial port: an Arduino Mega or an ESP32. An Uno
+  has only one.
 
-  Both ports: 9600 baud, line ending "Carriage return" or "Both NL & CR".
+  Wiring: a second serial adapter or a Bluetooth serial module on Serial1:
+  Mega TX1 = 18, RX1 = 19; ESP32: the pins set below.
+
+  Serial monitor, on both ports: 9600 baud, line ending "Carriage return" or
+  "Both NL & CR".
     UPTIME        seconds since start
     ECHO hello    prints the text back
     HELP          lists the commands

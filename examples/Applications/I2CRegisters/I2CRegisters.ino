@@ -2,9 +2,11 @@
   MinShell example: try out an I2C chip from the serial monitor.
 
   When a new chip is wired up, its registers can be read and written by hand
-  before any driver code exists. Connect the chip to the board's I2C pins
-  (SDA, SCL), open the serial monitor at 9600 baud with line ending
-  "Carriage return" or "Both NL & CR", and type:
+  before any driver code exists.
+
+  Wiring: the chip on the board's I2C pins (SDA, SCL), with its supply.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     SCAN              lists the addresses that answer
     REG 0x68 0x75     reads register 0x75 of the chip at address 0x68
     REG 0x68 0x6B 0   writes 0 to register 0x6B
@@ -18,7 +20,7 @@
 #include <Wire.h>
 #include <MinShell.h>
 
-static void printHexByte(Print &out, uint8_t value)
+void printHexByte(Print &out, uint8_t value)
 {
     out.print(F("0x"));
     if (value < 16)
@@ -76,8 +78,8 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
-    Wire.begin();
     Serial.begin(9600);
+    Wire.begin();
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial);
 }

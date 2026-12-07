@@ -14,8 +14,10 @@
     TAB     values, tab between them    for a spreadsheet; every object is a row
     CSV     values, comma between them  the same with commas
 
-  Open the serial monitor at 9600 baud with line ending "Carriage return" or
-  "Both NL & CR" and type:
+  Wiring: none. SAMPLE reads the analog input A0, which gives changing
+  values when nothing is connected.
+
+  Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     STAT            {id:0x2A01,uptime:12,led:"OFF"}
     SAMPLE          [{sample:0,value:312},{sample:1,value:298}, ...]
     FORMAT JSON     JSON
@@ -98,8 +100,8 @@ SHELL_COMMANDS(commands){
 
 void setup()
 {
-    pinMode(LED_BUILTIN, OUTPUT);
     Serial.begin(9600);
+    pinMode(LED_BUILTIN, OUTPUT);
     Shell.begin(commands, F(">"));
     Shell.addEndpoint(Serial);
 }
