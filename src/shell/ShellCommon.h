@@ -33,7 +33,7 @@ SOFTWARE.
  */
 
 /** Returned by a command handler on success. Nothing is added to the answer. */
-#define SHELL_OK 0
+const int8_t SHELL_OK = 0;
 
 // A handler that returns a negative number N is answered with `ERR` and the number,
 // e.g. `ERR-3`.

@@ -49,7 +49,7 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(PIN, request, response)
     response.print(pin);
     response.write(' ');
     shellPrintEnum(response, value, options);
-    return 0;
+    return SHELL_OK;
 }
 
 SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
@@ -68,5 +68,5 @@ SHELL_IMPLEMENT_COMMAND_HANDLER(APIN, request, response)
     response.print(pin);
     response.write(' ');
     response.print(value);
-    return 0;
+    return SHELL_OK;
 }
