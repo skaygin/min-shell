@@ -244,8 +244,7 @@ only `HELP -a` does. The shell checks nothing itself: the sketch decides when a 
 is enough to build a login: start with a table that holds only a `LOGIN` command and switch the
 tables when the password is right. MinShell has no login of its own;
 [examples/Applications/Login](https://github.com/skaygin/min-shell/blob/main/examples/Applications/Login/Login.ino) shows one, and
-[examples/Applications/ServiceMode](https://github.com/skaygin/min-shell/blob/main/examples/Applications/ServiceMode/ServiceMode.ino) enables service commands with a
-jumper at start-up.
+also enables the same commands with a jumper at start-up.
 
 A sketch can also run a command line itself: `Shell.exec(F("PIN 13 HIGH"), Serial)`. Call it
 from the sketch, not from inside a command handler. See

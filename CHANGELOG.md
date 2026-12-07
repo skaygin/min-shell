@@ -31,7 +31,7 @@ but was never released to a registry.
 - ESP32 support at build level: classic ESP32 and ESP32-S3, Arduino-ESP32 core 2, 3 and 4.
   Not yet run on an ESP32 board.
 - Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`
-  `I2CRegisters`, `Login`, `ServiceMode` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`,
+  `I2CRegisters`, `Login` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`,
   `Framing`, `Formatter`, `Telnet` (Ethernet shield or ESP32 Wi-Fi) and `WebConsole` (ESP32).
   `Telnet` and `WebConsole` are compiled but not yet run on a board.
 - An optional output formatter (`MinShellFormatter.h`, object `ShellOutput`): a handler describes its
