@@ -186,11 +186,6 @@ void test_fraction_conversion(void)
     TEST_ASSERT_EQUAL_UINT32(1230, val);
     TEST_ASSERT_TRUE(parseFixedPoint32("11.1", &val, BIN, 2));
     TEST_ASSERT_EQUAL_UINT32(0b1110, val);
-
-    TEST_ASSERT_TRUE(parseFixedPoint32("123987", &val, DEC, -3));
-    TEST_ASSERT_EQUAL_UINT32(123, val);
-    TEST_ASSERT_TRUE(parseFixedPoint32("111", &val, BIN, -2));
-    TEST_ASSERT_EQUAL_UINT32(1, val);
 }
 
 void test_parse_uint32(void)

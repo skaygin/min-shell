@@ -28,8 +28,8 @@ SOFTWARE.
 
 // Positional numeral with a specified base(radix) 2-36,
 // Decimal is an example to this with radix 10.
-// Has fractions after radix point, -128 means no radix point allowed and scaling is one
-// Base and Exp are scaling factors, scaling = 1/base^exp in fixed point arithmetic
+// exp 0 to 127: a radix point is allowed and the result is scaled by base^exp
+// (exp fraction digits are kept, further ones are cut off). exp -128: no radix point.
 bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp = -128);
 
 bool parseUInt32(const char *str_literal, uint32_t *out, uint8_t base = 0);

@@ -24,7 +24,8 @@ SOFTWARE.
 #include "Int32Parser.h"
 
 // base is exact
-// fraction_places -128 means no dots expected, otherwise dots are allowed, e.g. 1.0 1. or hex A. A.0
+// exp is the number of fraction digits that are kept (0 to 127): a point is allowed, e.g. 1.0 1. or hex A. A.0
+// exp -128 means no point is allowed
 bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp)
 {
     if (base < 2 || base > 36)
@@ -106,21 +107,13 @@ bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp)
         if (c)
             str++;
     }
-    if (exp < 0 && exp != -128)
-    {
-        int denompow = ovf + exp;
-        if (denompow > 0)
-            return false;
-        while (denompow++ < 0)
-            val /= base;
-    }
-    else if (ovf)
+    if (ovf)
         return false;
     *out = val;
     return true;
 }
 
-bool parse_signed_autobase_(const char *str, void *out, uint32_t maxneg, uint32_t maxpos, uint8_t base = 0, int8_t exp = -128)
+static bool parse_signed_autobase_(const char *str, void *out, uint32_t maxneg, uint32_t maxpos, uint8_t base = 0, int8_t exp = -128)
 {
     char c = *str;
     bool isneg = false;
