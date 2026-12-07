@@ -10,8 +10,8 @@ but was never released to a registry.
 
 ### Changed
 
-- Renamed to **MinShell**. The headers are `MinShell.h` (shell, HELP, RESET), `MinShellCore.h`
-  (shell only) and `MinShellCommands.h` (PIN, APIN, EEREAD, EEWRITE).
+- Renamed to **MinShell**. The headers are `MinShell.h` (shell and HELP) and
+  `MinShellCommands.h` (RESET, PIN, APIN, EEREAD, EEWRITE).
 - Public names, compared with ArduinoShell 0.8.0: every macro starts with `SHELL_`
   (`SHELL_COMMAND_HANDLER`, `SHELL_COMMANDS(name)`, `SHELL_COMMANDS_END`); the return codes are
   `SHELL_OK` and `SHELL_ERR_*` (`SHELL_ERR_BAD_ARGUMENT`, `SHELL_ERR_TIMEOUT`,

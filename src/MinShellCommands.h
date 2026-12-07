@@ -24,6 +24,7 @@ SOFTWARE.
 #ifndef MINSHELL_COMMANDS_H
 #define MINSHELL_COMMANDS_H
 
+#include "shellcmd/ShellCmdRESET.h"
 #include "shellcmd/ShellCmdPIN.h"
 #include "shellcmd/ShellCmdEEPROM.h"
 

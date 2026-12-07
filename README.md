@@ -74,9 +74,9 @@ toolchain. CI fails when any of these numbers changes without the table being up
 |---|---:|---:|---:|---:|
 | Empty sketch | 444 | 9 | 662 | 9 |
 | Serial echo, no shell | 1,468 | 184 | 1,814 | 184 |
-| Shell with one command (`MinShellCore.h`) | 2,868 | 306 | 3,224 | 306 |
-| plus HELP and RESET (`MinShell.h`) | 3,812 | 308 | 4,178 | 308 |
-| plus PIN, APIN, EEREAD, EEWRITE (`MinShellCommands.h`) | 6,518 | 308 | 7,618 | 308 |
+| Shell with one command (`MinShell.h`) | 2,868 | 306 | 3,224 | 306 |
+| plus HELP and RESET | 3,812 | 308 | 4,178 | 308 |
+| plus PIN, APIN, EEREAD, EEWRITE (all of `MinShellCommands.h`) | 6,518 | 308 | 7,618 | 308 |
 | Shell with one command that uses the formatter (`MinShellFormatter.h`) | 3,574 | 315 | 3,930 | 315 |
 
 RAM is static RAM (`.data` + `.bss`); the stack is not counted. The RAM figure does not grow with
@@ -214,8 +214,8 @@ of its own in use.
 
 ## Built-in commands
 
-Add the ones you want to your table. `MinShell.h` declares HELP and RESET; include
-`MinShellCommands.h` as well for the others. `MinShellCore.h` gives the shell without any of them.
+Add the ones you want to your table. `MinShell.h` declares HELP; include
+`MinShellCommands.h` as well for the others. A command that is not in a table costs no flash.
 
 | Command | Does | Answer |
 |---|---|---|

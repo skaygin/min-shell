@@ -21,7 +21,6 @@
   ],
   "headers": [
     "MinShell.h",
-    "MinShellCore.h",
     "MinShellCommands.h",
     "MinShellFormatter.h"
   ],

@@ -24,7 +24,7 @@ SOFTWARE.
 #ifndef MINSHELL_H
 #define MINSHELL_H
 
-#include "MinShellCore.h"
+#include <Arduino.h>
+#include "shell/ShellController.h"
 #include "shell/ShellCmdHELP.h"
-#include "shell/ShellCmdRESET.h"
 #endif //MINSHELL_H

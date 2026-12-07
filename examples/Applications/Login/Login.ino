@@ -24,6 +24,7 @@
   - The login is forgotten at a reset.
 */
 #include <MinShell.h>
+#include <MinShellCommands.h> // RESET
 
 #ifndef LED_BUILTIN
 #define LED_BUILTIN 2 // classic ESP32 dev boards do not name their LED

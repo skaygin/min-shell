@@ -1,6 +1,6 @@
 // Shell core with a single command that writes its answer with the formatter.
 #include <Arduino.h>
-#include <MinShellCore.h>
+#include <MinShell.h>
 #include <MinShellFormatter.h>
 
 // volatile: the compiler must not know the format and the values

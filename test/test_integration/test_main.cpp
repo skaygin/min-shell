@@ -25,6 +25,7 @@ SOFTWARE.
 #include <EEPROM.h>
 #include <unity.h>
 #include <MinShell.h>
+#include <MinShellCommands.h>
 #include "../TesterStream.h"
 
 TesterStream tester;
