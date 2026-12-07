@@ -16,7 +16,7 @@ const int8_t SHELL_OK = 0;
 
 // A handler that returns a negative number N is answered with `ERR` and the number,
 // e.g. `ERR-3`.
-// Note for Developer: a new code also needs its text in ShellController.cpp, where
+// When a code is added here: it also needs its text in ShellController.cpp, where
 // the shell's own codes follow these.
 /** Answered with `ERR_01:Bad or missing argument`. */
 const int8_t SHELL_ERR_BAD_ARGUMENT = 1;
@@ -117,7 +117,7 @@ struct ShellCommand
 #define SHELL_COMMAND(C) \
     (ShellCommand) { shell_cmd_##C, &shell_handle_##C, shell_help_##C }
 
-// this is not to store sizeof array in memory
+// A table ends with an empty entry, so that its length need not be stored.
 /** The last entry of every command table. */
 #define SHELL_COMMANDS_END \
     (ShellCommand){0, 0, 0},

@@ -2,9 +2,8 @@
 // Copyright (c) 2022-2026 Serkan KAYGIN
 #include "Int32Parser.h"
 
-// base is exact
-// exp is the number of fraction digits that are kept (0 to 127): a point is allowed, e.g. 1.0 1. or hex A. A.0
-// exp -128 means no point is allowed
+// base and exp: see Int32Parser.h. No prefix is accepted here. With a point allowed,
+// 1.0 and 1. are valid, and in hex A. and A.0.
 bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp)
 {
     if (base < 2 || base > 36)
@@ -25,7 +24,6 @@ bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp)
             else
                 c = '.';
         }
-        // start of loop
         if (c == '.')
         {
             if (infrac || exp == -128)
@@ -81,7 +79,6 @@ bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp)
             if (infrac && fracremain)
                 fracremain--;
         }
-        // end of loop
         c = *str;
         if (c)
             str++;

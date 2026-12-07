@@ -5,8 +5,7 @@
 
 #include <Arduino.h>
 
-// Positional numeral with a specified base(radix) 2-36,
-// Decimal is an example to this with radix 10.
+// Parses an unsigned number written in the given base (radix), 2 to 36.
 // exp 0 to 127: a radix point is allowed and the result is scaled by base^exp
 // (exp fraction digits are kept, further ones are cut off). exp -128: no radix point.
 bool parseFixedPoint32(const char *str, uint32_t *out, uint8_t base, int8_t exp = -128);

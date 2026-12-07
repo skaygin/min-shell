@@ -143,9 +143,9 @@ void shellPrintEnum(Print &output, uint8_t value, PGM_P options, char delimiter)
   }
 }
 
-// increments cmdptr so that points to null-terminator if no separators
-// if there are separators, increments until space, makes all consecutive separators null, finally points non-space char (it might be null)
-// returns length without separators
+// Cuts the next word out of the line: the separators that follow it are overwritten
+// with zeros, and cmdptr_ is left at the start of the next word or at the end of the
+// line. Returns the length of the word.
 int ArgumentReader::readString(char **arg, bool uppercase, char separator)
 {
   *arg = cmdptr_;

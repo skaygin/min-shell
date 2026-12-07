@@ -3,18 +3,6 @@
 #ifndef MINSHELL_SHELL_ARGUMENT_READER_H
 #define MINSHELL_SHELL_ARGUMENT_READER_H
 
-//********************************
-// Argument Reader for Command Shell Library
-// Version 1.0
-//
-// Modifies the input buffer by setting null terminations to the end of each argument
-// Begins with a char* and reads first argument incrementing the pointer
-// Integer, hex, fixed-point decimal, enum and string arguments are supported
-// Multiple separators (like spaces) are counted as one
-//
-// By Serkan KAYGIN
-//********************************
-
 #include <Arduino.h>
 
 /**
@@ -34,8 +22,9 @@
  * Integers may be written in decimal or, with the prefix `0x`, in hex, with an
  * optional sign. There is no prefix for binary or octal.
  *
- * Nothing is copied: strings are pointers into the line buffer and stay valid
- * only until the handler returns.
+ * Nothing is copied: the line is cut into words in place (the separator after a
+ * word becomes its zero terminator), and strings are pointers into the line
+ * buffer that stay valid only until the handler returns.
  */
 class ArgumentReader
 {
