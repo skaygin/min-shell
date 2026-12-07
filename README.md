@@ -4,7 +4,7 @@ A command shell for Arduino firmware that is built to stay small. You write one 
 command; MinShell reads lines from the serial port (or any other `Stream`), parses the arguments
 and prints the answer in a fixed format.
 
-On an Arduino Uno the shell with one command adds about 1.4 KB of flash and 122 bytes of RAM to a
+On an Arduino Uno the shell with one command adds about 1.4 KB of flash and 121 bytes of RAM to a
 sketch that already uses `Serial`. It uses no heap.
 
 ```cpp
