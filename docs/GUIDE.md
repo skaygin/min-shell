@@ -283,6 +283,24 @@ IDE has no simple setting for this.
 A command line is ASCII. Characters outside ASCII, such as UTF-8 letters, are not supported.
 Backspace is the only editing: there is no echo, no history and no cursor keys.
 
+## Library version
+
+`MinShell.h` defines the version as numbers, `MINSHELL_VERSION_MAJOR`, `MINSHELL_VERSION_MINOR`
+and `MINSHELL_VERSION_PATCH`, and as text, `MINSHELL_VERSION`. They cost nothing unless they are
+used. A sketch can print the text, or stop the build on a version it was not written for:
+
+```cpp
+#if MINSHELL_VERSION_MAJOR != 0
+#error "This sketch was written for MinShell 0.x"
+#endif
+
+void setup()
+{
+    Serial.begin(9600);
+    Serial.println(F("MinShell " MINSHELL_VERSION)); // F(): the text stays in flash on AVR
+}
+```
+
 ## A free memory command
 
 MinShell has no built-in memory command. On AVR it is a few lines in your sketch:
