@@ -66,8 +66,10 @@ return values and their answers.
   a person, the two-digit code for a program.
 - A handler's own code is a negative number: `return -3;` is answered with `ERR-3`. It has no
   text: list the numbers in the documentation of your device.
-- The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`, and
-  `ERR_07:Unknown error` when a handler returns a positive number that is not in the table.
+- The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`. A handler
+  returns only the codes of the table or a negative number: any other positive number is answered
+  with `ERR_07:Unknown error`. The one exception is 8, which gives `ERR_08`; `HELP` returns
+  it for a command name it does not find.
 - An empty line is not an error; it gives a new prompt. Spaces in front of a command name are
   skipped.
 - The prompt is printed after each answer, not at start-up.
@@ -266,8 +268,8 @@ Both are without password and without encryption.
 | `SHELL_BACKSPACE_CHAR` | 8 | the character that deletes the last one; 0 switches it off |
 
 A longer line is answered with `ERR_09:Command too long` and not run. With the default, the longest
-single argument is therefore about 78 characters. If the line length is raised above 127, one
-number or enum argument is still limited to 127 characters.
+single argument is therefore about 78 characters. If the line length is raised above 127, the
+number and enum readers still return at most 127, also for a longer argument.
 
 The flags must be set for the whole build, for example in PlatformIO:
 

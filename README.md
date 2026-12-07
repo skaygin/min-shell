@@ -151,8 +151,8 @@ two-digit code for a program.
 | `SHELL_ERR_ILLEGAL_OPERATION` (6) | `ERR_06:Illegal operation` |
 | any negative number, e.g. `-3` | `ERR-3` |
 
-The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`, and
-`ERR_07:Unknown error` when a handler returns a positive number that is not in the table. More in
+The shell itself answers `ERR_08:Unknown command` and `ERR_09:Command too long`. A handler
+that returns a positive number above 6 gets `ERR_07:Unknown error` (8 gives `ERR_08`). More in
 the guide: [Answers and error codes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#answers-and-error-codes).
 
 ## Built-in commands
