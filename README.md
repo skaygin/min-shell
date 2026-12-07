@@ -220,6 +220,15 @@ The small footprint is the point of this library, and it was paid for:
 Also: no floating point, fixed error texts, and commands that are fixed at build time. The reasons
 are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## Versions
+
+`MAJOR.MINOR.PATCH`, after [semantic versioning](https://semver.org/). While the version is 0.x
+the interface is not yet promised: a new 0.MINOR version (0.9 to 0.10) may break a sketch, and
+the changelog says what to change; a new PATCH version (0.9.0 to 0.9.1) is fixes only. 1.0.0
+comes when every example has run on AVR and ESP32 boards, the library has been used in a real
+project and a 0.x version has been public for about three months without a need to change the
+interface. The full text is in [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md).
+
 ## Development
 
 Unit tests run on the desktop, a few tests that need hardware on a board; every pull request builds the
