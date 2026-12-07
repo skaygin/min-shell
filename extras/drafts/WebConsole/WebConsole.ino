@@ -26,10 +26,15 @@
   Things to know:
   - No password and no encryption: everybody on the network can run the
     commands. Use it on a network you trust.
+  - POST /cmd is refused without the header "X-MinShell". The page sends it.
+    A page from another web site, open in a browser on the same network,
+    cannot: the browser first asks the board for permission to send such a
+    header, and the sketch never gives it. Without the check any web page
+    could run commands on the board.
   - The web side uses the WebServer library of the ESP32 core, which uses the
     heap. MinShell itself does not.
   - A program can use POST /cmd as well, for example:
-    curl -d "UPTIME" -H "Content-Type: text/plain" http://<address>/cmd
+    curl -d "UPTIME" -H "Content-Type: text/plain" -H "X-MinShell: 1" http://<address>/cmd
 */
 #include <MinShell.h>
 
@@ -116,6 +121,11 @@ void handlePage()
 
 void handleCommand()
 {
+    if (!server.hasHeader("X-MinShell")) // not sent by our page: see "Things to know"
+    {
+        server.send(403, "text/plain", "Forbidden");
+        return;
+    }
     // The body of a POST that is not a form arrives as the argument "plain".
     String body = server.arg("plain");
     if (body.length() > SHELL_MAX_COMMAND_LEN)
@@ -147,6 +157,8 @@ void setup()
 
     server.on("/", HTTP_GET, handlePage);
     server.on("/cmd", HTTP_POST, handleCommand);
+    static const char *HEADERS[] = {"X-MinShell"}; // the server keeps only the headers named here
+    server.collectHeaders(HEADERS, 1);
     server.begin();
 
     Shell.begin(commands, F(">"));

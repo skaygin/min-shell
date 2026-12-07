@@ -38,7 +38,7 @@ line.onkeydown = function (e) {
     if (cmd) past.push(cmd);
     pos = past.length;
     show(cmd + '\n');
-    fetch('/cmd', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: cmd})
+    fetch('/cmd', {method: 'POST', headers: {'Content-Type': 'text/plain', 'X-MinShell': '1'}, body: cmd})
       .then(function (r) { return r.text(); })
       .then(show)
       .catch(function () { show('(no answer)\n>'); });
