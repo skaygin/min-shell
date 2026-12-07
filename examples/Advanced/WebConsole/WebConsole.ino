@@ -120,7 +120,7 @@ void handleCommand()
     String body = server.arg("plain");
     if (body.length() > SHELL_MAX_COMMAND_LEN)
     {
-        server.send(413, "text/plain", "ERR:Command too long\r\n>");
+        server.send(413, "text/plain", "ERR_09:Command too long\r\n>");
         return;
     }
     byte line[SHELL_MAX_COMMAND_LEN + 1]; // exec() changes the line, so it gets a copy
@@ -130,7 +130,7 @@ void handleCommand()
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/plain", "");
     ResponseWriter writer;
-    Shell.exec(line, writer); // output or ERR: text, line end and prompt
+    Shell.exec(line, writer); // output or ERR answer, line end and prompt
     writer.send();
     server.sendContent(""); // ends the response
 }

@@ -4,7 +4,7 @@
   A command does not have to come from a port. The sketch can run a command
   line too, so start-up settings and a push button use the same code as the
   serial monitor. Shell.exec(line, out) runs the line and writes the complete
-  answer to out: the output or the ERR: text, a line end and the prompt.
+  answer to out: the output or the ERR answer, a line end and the prompt.
 
   The shell prints nothing at start-up by itself, not even a prompt. This
   sketch prints a welcome message and the first prompt by running its VER

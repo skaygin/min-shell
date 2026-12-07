@@ -152,11 +152,11 @@ void test_help_command()
     tester.execute(F("HELP  HeLP\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Provides Help information for commands.\r\nHELP [-a] [<cmd>]\r\n~"));
     tester.execute(F("HELP eeread\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_08:Unknown command\r\n~"));
     tester.execute(F("HELP -a eeread\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("Reads bytes from EEPROM.\r\nEEREAD <addr> <count>\r\n~"));
     tester.execute(F("HELP -a HELP\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_08:Unknown command\r\n~"));
     */
 }
 
@@ -167,7 +167,7 @@ void test_user_commands()
     tester.execute(F("A\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("\r\n~"));
     tester.execute(F("TEST\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Bad or missing argument\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_01:Bad or missing argument\r\n~"));
     tester.execute(F("tESt 1\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:1,\r\n~"));
     tester.execute(F("TEST   5   A  B\r"));
@@ -215,18 +215,18 @@ void test_external_executor()
     Shell.exec(F("test 12"), tester);
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("test executed with params:12,\r\n~"));
     Shell.exec(F("UNKNOWN"), tester);
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_08:Unknown command\r\n~"));
 }
 
 void test_command_errors()
 {
 
     tester.execute(F("UNKNOWN\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_08:Unknown command\r\n~"));
     tester.execute(F("ABCDEFGHI 0123456789012345678901234567890123456789012345678901234567890123456789\r")); // just fits
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown command\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_08:Unknown command\r\n~"));
     tester.execute(F("ABCDEFGHI 0123456789012345678901234567890123456789012345678901234567890123456789x\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Command too long\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_09:Command too long\r\n~"));
 }
 
 void test_error_messages()
@@ -237,25 +237,25 @@ void test_error_messages()
     tester.execute(F("A 0\r"));
     TEST_ASSERT_EQUAL_STRING(tester.response(), ("\r\n~"));
     tester.execute(F("A 1\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Bad or missing argument\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_01:Bad or missing argument\r\n~"));
     tester.execute(F("A 2\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Operation timed out\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_02:Operation timed out\r\n~"));
     tester.execute(F("A 3\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Illegal state\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_03:Illegal state\r\n~"));
     tester.execute(F("A 4\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:I/O error\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_04:I/O error\r\n~"));
     tester.execute(F("A 5\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Communication fault\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_05:Communication fault\r\n~"));
     tester.execute(F("A 6\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Illegal operation\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_06:Illegal operation\r\n~"));
     tester.execute(F("A 7\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown error\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_07:Unknown error\r\n~"));
     tester.execute(F("A 123\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Unknown error\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR_07:Unknown error\r\n~"));
     tester.execute(F("A -1\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Custom-Error-1\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR-1\r\n~"));
     tester.execute(F("A -128\r"));
-    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR:Custom-Error-128\r\n~"));
+    TEST_ASSERT_EQUAL_STRING(tester.response(), ("ERR-128\r\n~"));
 }
 void setUp(void)
 {

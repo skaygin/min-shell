@@ -47,9 +47,17 @@ handler(BAD, "Returns a code that is not an error code.")
     return 50;
 }
 
+handler(FAIL, "Returns its argument as the error code.")
+{
+    int8_t code = 0;
+    request.readInt(&code);
+    return code;
+}
+
 SHELL_COMMANDS(user_commands){
     SHELL_COMMAND(VER),
     SHELL_COMMAND(BAD),
+    SHELL_COMMAND(FAIL),
     SHELL_COMMAND(HELP),
     SHELL_COMMAND(PIN),
     SHELL_COMMAND(APIN),
@@ -417,14 +425,48 @@ void test_help_unknown_command(void)
     TEST_ASSERT_EQUAL_STRING("Displays firmware version.\r\nVER\r\n~", testout.getPrinted());
     byte unknown[] = "HELP xyz";
     Shell.exec(unknown, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
     byte unknown_advanced[] = "HELP -a ver"; // there is no advanced table
     Shell.exec(unknown_advanced, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", testout.getPrinted());
     // a handler's own return value of 7 or more is still an unknown error
     byte bad[] = "BAD";
     Shell.exec(bad, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown error\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
+}
+
+void test_error_answers(void)
+{
+    static const char *const expected[] = {
+        "\r\n~",
+        "ERR_01:Bad or missing argument\r\n~",
+        "ERR_02:Operation timed out\r\n~",
+        "ERR_03:Illegal state\r\n~",
+        "ERR_04:I/O error\r\n~",
+        "ERR_05:Communication fault\r\n~",
+        "ERR_06:Illegal operation\r\n~",
+        "ERR_07:Unknown error\r\n~",
+        "ERR_08:Unknown command\r\n~", // passed on for HELP
+        "ERR_07:Unknown error\r\n~",
+    };
+    byte line[] = "FAIL 0";
+    for (uint8_t code = 0; code <= 9; code++)
+    {
+        line[4] = ' '; // exec splits the line in place
+        line[5] = '0' + code;
+        Shell.exec(line, testout);
+        TEST_ASSERT_EQUAL_STRING(expected[code], testout.getPrinted());
+    }
+    // a handler's own code is negative and has no text
+    byte own[] = "FAIL -3";
+    Shell.exec(own, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR-3\r\n~", testout.getPrinted());
+    byte lowest[] = "FAIL -128";
+    Shell.exec(lowest, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR-128\r\n~", testout.getPrinted());
+    byte highest[] = "FAIL 127";
+    Shell.exec(highest, testout);
+    TEST_ASSERT_EQUAL_STRING("ERR_07:Unknown error\r\n~", testout.getPrinted());
 }
 
 void test_line_protocol(void)
@@ -447,7 +489,7 @@ void test_line_protocol(void)
     TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
     // an error is answered in the same way
     tester.execute(F("XYZ\r"));
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", tester.response());
     TEST_ASSERT_EQUAL_UINT8(4, tester.flushcount);
     // an empty line is answered with the line end and the prompt
     tester.execute(F("\r"));
@@ -603,7 +645,7 @@ void test_input_after_answered_line(void)
     // the same after a line that was too long
     typeChars('A', SHELL_MAX_COMMAND_LEN + 5);
     tester.execute(F("\rVER\r"));
-    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~K\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_09:Command too long\r\n~K\r\n~", tester.response());
 }
 
 void test_long_line(void)
@@ -612,19 +654,19 @@ void test_long_line(void)
     // far more characters than any counter holds: still too long, and the shell goes on
     typeChars('A', 40000);
     tester.execute(F("\r"));
-    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_09:Command too long\r\n~", tester.response());
     tester.execute(F("VER\r"));
     TEST_ASSERT_EQUAL_STRING("K\r\n~", tester.response());
     // backspace works past the end of the buffer: 100 typed, 25 deleted, 75 left
     typeChars('A', 100);
     typeChars(SHELL_BACKSPACE_CHAR, 25);
     tester.execute(F("\r"));
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n~", tester.response());
     // a line that reached the end of the counter stays too long whatever is deleted
     typeChars('A', 300);
     typeChars(SHELL_BACKSPACE_CHAR, 299);
     tester.execute(F("\r"));
-    TEST_ASSERT_EQUAL_STRING("ERR:Command too long\r\n~", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_09:Command too long\r\n~", tester.response());
     // NUL empties such a line too
     typeChars('A', 300);
     tester.inputChar(0);
@@ -640,7 +682,7 @@ void test_tick_before_begin(void)
     tester.input(F("VER\r"));
     tester.reset_response();
     other.tick();
-    TEST_ASSERT_EQUAL_STRING("ERR:Unknown command\r\n", tester.response());
+    TEST_ASSERT_EQUAL_STRING("ERR_08:Unknown command\r\n", tester.response());
     other.removeEndpoint(tester);
 }
 
@@ -654,22 +696,22 @@ void test_pin_range(void)
     TEST_ASSERT_EQUAL_STRING("19 LOW\r\n~", testout.getPrinted());
     byte past[] = "PIN 20 HIGH";
     Shell.exec(past, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
     byte big[] = "PIN 200 HIGH";
     Shell.exec(big, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
     byte wrapped[] = "PIN 269 HIGH"; // 269 is 13 when cut to 8 bits
     Shell.exec(wrapped, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
     byte negative[] = "PIN -1";
     Shell.exec(negative, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
     byte analog[] = "APIN 3";
     Shell.exec(analog, testout);
     TEST_ASSERT_EQUAL_STRING("3 0\r\n~", testout.getPrinted());
     byte analog_past[] = "APIN 200";
     Shell.exec(analog_past, testout);
-    TEST_ASSERT_EQUAL_STRING("ERR:Bad or missing argument\r\n~", testout.getPrinted());
+    TEST_ASSERT_EQUAL_STRING("ERR_01:Bad or missing argument\r\n~", testout.getPrinted());
 }
 
 int main()
@@ -686,6 +728,7 @@ int main()
     RUN_TEST(test_read_long_token);
     RUN_TEST(test_read_hex);
     RUN_TEST(test_help_unknown_command);
+    RUN_TEST(test_error_answers);
     RUN_TEST(test_line_protocol);
     RUN_TEST(test_formatter_txt);
     RUN_TEST(test_formatter_json);

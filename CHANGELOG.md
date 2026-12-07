@@ -59,5 +59,5 @@ but was never released to a registry.
 - A number or enum argument of 128 or more characters could be taken as valid or as missing.
 - `Shell.exec()` with a flash string of the full line length was not terminated.
 - `readHex` rejected a value that starts with `0B` (for example `0B1`). It is now read as hex.
-- `HELP <cmd>` for a command that does not exist answers `ERR:Unknown command`. Before, the
+- `HELP <cmd>` for a command that does not exist answers `ERR_08:Unknown command`. Before, the
   text came without `ERR:`, as if the command had succeeded.

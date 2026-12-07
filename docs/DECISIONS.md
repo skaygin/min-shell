@@ -101,4 +101,4 @@ main table is set with `setCommands`. A sketch runs a command line with `exec` o
 `call` is not part of the API, because a sketch that wants a result code can share a plain
 function with the handler at a lower cost. `pollLine` reads a line without running it and never
 waits. The line length flag is `SHELL_MAX_COMMAND_LEN`: it limits the received command line, as
-the text `ERR:Command too long` says, and not the answer.
+the text `ERR_09:Command too long` says, and not the answer.

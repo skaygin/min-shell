@@ -25,20 +25,31 @@ SOFTWARE.
 
 #define F_P(x) (reinterpret_cast<const __FlashStringHelper *>(x))
 
-// These error codes should be sequential in DESCENDING order, start should be 0x7f
-const int8_t SHELL_ERR_UNKNOWN_ERROR = 127;
-const int8_t SHELL_ERR_BAD_COMMAND = 126;
-const int8_t SHELL_ERR_COMMAND_TOO_LONG = 125;
-// remember to increment count if new system commands are defined
-#define SHELL_SYSTEM_ERR_COUNT_ 3
+// Error codes 1 to 6 are public (ShellCommon.h). The shell's own follow them.
+// A handler return value of SHELL_ERR_UNKNOWN_ERROR or above is answered as SHELL_ERR_UNKNOWN_ERROR.
+const int8_t SHELL_ERR_UNKNOWN_ERROR = 7;
+const int8_t SHELL_ERR_BAD_COMMAND = 8;
+const int8_t SHELL_ERR_COMMAND_TOO_LONG = 9;
 
+const char PSTR_SHELL_ERR_BAD_ARGUMENT[] PROGMEM = "Bad or missing argument";
+const char PSTR_SHELL_ERR_TIMEOUT[] PROGMEM = "Operation timed out";
+const char PSTR_SHELL_ERR_ILLEGAL_STATE[] PROGMEM = "Illegal state";
+const char PSTR_SHELL_ERR_IO[] PROGMEM = "I/O error";
+const char PSTR_SHELL_ERR_COMMUNICATION[] PROGMEM = "Communication fault";
+const char PSTR_SHELL_ERR_ILLEGAL_OPERATION[] PROGMEM = "Illegal operation";
 const char PSTR_SHELL_ERR_UNKNOWN_ERROR[] PROGMEM = "Unknown error";
 const char PSTR_SHELL_ERR_BAD_COMMAND[] PROGMEM = "Unknown command";
 const char PSTR_SHELL_ERR_COMMAND_TOO_LONG[] PROGMEM = "Command too long";
 
-// THIS ORDER IS IMPORTANT, MUST FOLLOW THE ORDER IN CORRESPONDING DEFINITIONS
-const char *const system_error_strings[SHELL_SYSTEM_ERR_COUNT_] PROGMEM =
+// Text of error code N is entry N - 1
+const char *const error_strings[] PROGMEM =
     {
+        PSTR_SHELL_ERR_BAD_ARGUMENT,
+        PSTR_SHELL_ERR_TIMEOUT,
+        PSTR_SHELL_ERR_ILLEGAL_STATE,
+        PSTR_SHELL_ERR_IO,
+        PSTR_SHELL_ERR_COMMUNICATION,
+        PSTR_SHELL_ERR_ILLEGAL_OPERATION,
         PSTR_SHELL_ERR_UNKNOWN_ERROR,
         PSTR_SHELL_ERR_BAD_COMMAND,
         PSTR_SHELL_ERR_COMMAND_TOO_LONG,
@@ -218,7 +229,7 @@ int8_t ShellController::printHelp_(Print &out, PGM_P command_start_P, const char
     }
   // ALL
   if (cmd)
-    return SHELL_ERR_BAD_COMMAND; // answered with ERR:Unknown command
+    return SHELL_ERR_BAD_COMMAND; // answered with ERR_08:Unknown command
   out.println(F("\r\nFor more information on commands use HELP <cmd>."));
   return SHELL_OK;
 }
@@ -228,26 +239,19 @@ int8_t ShellController::printHelp(Print &out, bool advanced, char *cmd)
   return printHelp_(out, advanced ? advanced_commands_P_ : commands_P_, cmd);
 }
 
+// `ERR-3` for a handler's own (negative) code, `ERR_01:Bad or missing argument` otherwise
 void ShellController::printError_(Print &out, int8_t errorcode)
 {
-  out.print(F("ERR:"));
-  int8_t index = errorcode;
   if (errorcode < 0)
-    index = SHELL_ERR_CUSTOM_PREFIX_;
-  else if (errorcode < SHELL_ERR_COUNT_)
-    index = errorcode;
-  else
   {
-    // system error
-    index = 127 - errorcode;
-    if (index >= SHELL_SYSTEM_ERR_COUNT_)
-      index = 127 - SHELL_ERR_UNKNOWN_ERROR;
-    out.print(F_P(pgm_read_ptr_near(&(system_error_strings[index]))));
+    out.print(F("ERR"));
+    out.print(errorcode);
     return;
   }
-  out.print(F_P(pgm_read_ptr_near(&(response_error_strings[index]))));
-  if (errorcode < 0)
-    out.print(errorcode);
+  out.print(F("ERR_0")); // all codes have one digit
+  out.write('0' + errorcode);
+  out.write(':');
+  out.print(F_P(pgm_read_ptr_near(&(error_strings[errorcode - 1]))));
 }
 
 void ShellController::beginResponse_(Print *)
@@ -304,7 +308,7 @@ int8_t ShellController::call(byte *command_line, Print &response)
     ShellCommandHandler func = getFunctionByCommandStruct_P_(cmd);
     int8_t ret = func(request_, response);
     // HELP passes on "unknown command" for the command it was asked about
-    if (ret >= SHELL_ERR_COUNT_ && ret != SHELL_ERR_BAD_COMMAND)
+    if (ret > SHELL_ERR_UNKNOWN_ERROR && ret != SHELL_ERR_BAD_COMMAND)
       ret = SHELL_ERR_UNKNOWN_ERROR;
     return ret;
   }

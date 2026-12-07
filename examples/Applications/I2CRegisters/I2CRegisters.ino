@@ -57,7 +57,7 @@ SHELL_COMMAND_HANDLER(REG, request, response, "Reads or writes a chip register. 
         Wire.write(value);
     // a read keeps the bus (no stop) between the register number and the data
     if (Wire.endTransmission(got > 0) != 0)
-        return SHELL_ERR_COMMUNICATION; // prints "ERR:Communication fault"
+        return SHELL_ERR_COMMUNICATION; // prints "ERR_05:Communication fault"
     if (got == 0)
     {
         if (Wire.requestFrom((int)addr, 1) != 1)

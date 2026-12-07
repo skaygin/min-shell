@@ -7,9 +7,9 @@
 
   Open the serial monitor at 9600 baud with line ending "Carriage return" or
   "Both NL & CR" and type:
-    LED ON        ERR:Unknown command   (not logged in)
+    LED ON        ERR_08:Unknown command   (not logged in)
     HELP          lists LOGIN and HELP
-    LOGIN 0000    ERR:Illegal operation (wrong password)
+    LOGIN 0000    ERR_06:Illegal operation (wrong password)
     LOGIN 1234    Logged in.
     LED ON        ON
     HELP          lists LED, LOGOUT and HELP

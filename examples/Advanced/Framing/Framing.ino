@@ -22,7 +22,7 @@
     $VER*41             $Framing 1.0*57
     $LED ON*6C          $ON*01
     $LED ON*00          $ERR:Bad frame*65       (wrong checksum: nothing runs)
-    $FOO*46             $ERR:Unknown command*70
+    $FOO*46             $ERR_08:Unknown command*27
     $FRAMING TEXT*65    $TEXT*1D       (the last answer in a frame)
     VER                 Framing 1.0
 
