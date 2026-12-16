@@ -29,8 +29,8 @@ First release.
   sketch that does not include it.
 - The library version as macros (`MINSHELL_VERSION_MAJOR`, `_MINOR`, `_PATCH` and the text
   `MINSHELL_VERSION`), for a sketch that prints it or needs a minimum version.
-- Boards: AVR (Uno, Mega) and ESP32 (classic ESP32 and ESP32-S3 on Arduino-ESP32 core 2, 3
-  and 4). Run on a classic ESP32 and an ESP32-S3 with core 3 only: `HELP`, `PIN`, `EEWRITE` and `EEREAD`.
+- Boards: AVR (Uno, Mega) and ESP32 (classic ESP32, ESP32-S3 and ESP32-C3 on Arduino-ESP32
+  core 2, 3 and 4). Run on a classic ESP32 and an ESP32-S3 with core 3: `HELP`, `PIN`, `EEWRITE` and `EEREAD`. The ESP32-C3 was tried by hand only (the same four commands, once).
 - Examples: `Basic`, `Arguments`, `CustomErrors` and `BuiltinCommands`; under `Applications`
   `I2CRegisters`, `Login` and `ScriptedStartup`; under `Advanced` `TwoEndpoints`, `Framing` and
   `Formatter`.

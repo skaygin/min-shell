@@ -4,7 +4,7 @@
 """Builds the sketches listed in test/examples.txt with `pio ci`.
 
     python test/build_examples.py avr
-    python test/build_examples.py esp32 [--boards esp32dev,esp32-s3-devkitc-1]
+    python test/build_examples.py esp32 [--boards esp32dev,esp32-s3-devkitc-1,esp32-c3-devkitm-1]
                                         [--platform platformio/espressif32@9.0.0]
 
 The sketches are compiled with warnings as errors (the Arduino core and other

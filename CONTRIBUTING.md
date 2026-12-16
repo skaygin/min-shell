@@ -61,7 +61,7 @@ Useful for checking a bug or working on a fork. The repository is a
 
 ```sh
 pio test -e native                        # unit tests on the desktop (needs a desktop GCC)
-pio test -e mega                          # on-board tests on a connected Mega (also uno, esp32dev, esp32s3)
+pio test -e mega                          # on-board tests on a connected Mega (also uno, esp32dev, esp32s3, esp32c3)
 pio ci examples/Basic --lib src --board uno
 python test/build_examples.py avr         # every example for Uno and Mega (esp32: for an ESP32)
 ```

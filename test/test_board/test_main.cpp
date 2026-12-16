@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2022-2026 Serkan KAYGIN
 //
-// Tests that need a board: pio test -e mega (or -e uno, -e esp32dev, -e esp32s3).
+// Tests that need a board: pio test -e mega (or -e uno, -e esp32dev, -e esp32s3, -e esp32c3).
 //
 // Everything that needs no hardware is tested on the desktop (test/test_unit).
 // Here is only what a desktop cannot show:
