@@ -14,8 +14,8 @@
     TAB     values, tab between them    for a spreadsheet; every object is a row
     CSV     values, comma between them  the same with commas
 
-  Wiring: none. SAMPLE reads the analog input A0, which gives changing
-  values when nothing is connected.
+  Wiring: none. SAMPLE reads the analog input A0. With nothing connected
+  the values are arbitrary; a classic ESP32 may read 0 every time.
 
   Serial monitor: 9600 baud, line ending "Carriage return" or "Both NL & CR".
     STAT            {id:0x2A01,uptime:12,led:"OFF"}

@@ -36,8 +36,8 @@ its date.
 1. `main` is green. The `(unreleased)` section of the changelog says everything a user would
    notice, written for users, with the size effect where there is one.
 2. What changed has been run on a board. For 0.9.0: Basic and BuiltinCommands on an Uno or Mega,
-   the examples on one ESP32, Telnet and WebConsole on real hardware, and the on-board test
-   (`pio test -e mega`, `pio test -e esp32dev`).
+   the examples on one ESP32, and the on-board test (`pio test -e mega`, `pio test -e esp32dev`).
+   The drafts in `extras/drafts` do not have to run.
 3. The `ESP32 all cores` workflow, started by hand, is green.
 4. The release candidate is tried **without publishing**: in an empty PlatformIO project with
    `lib_deps = https://github.com/skaygin/min-shell.git#main`, and in the Arduino IDE with

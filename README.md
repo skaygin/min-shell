@@ -88,10 +88,11 @@ you do not put in your table are not linked.
 > *Sketch > Include Library > Add .ZIP Library* in the Arduino IDE.
 
 - **Arduino IDE:** Library Manager, search for `MinShell`.
-- **PlatformIO:** add `lib_deps = skaygin/MinShell` to `platformio.ini`.
+- **PlatformIO:** add `lib_deps = skaygin/MinShell@^0.9.0` to `platformio.ini`.
 
 Supported boards: AVR (run on a Mega 2560; the Uno build is checked for size on every change)
-and ESP32 (classic ESP32, ESP32-S3 and ESP32-C3; run on the first two, tried once on the C3, core 3 only: see the
+and ESP32 (classic ESP32, ESP32-S3 and ESP32-C3; built on Arduino-ESP32 core 2, 3 and 4; run on the
+first two boards and tried once on the C3, all with core 3: see the
 [ESP32 notes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#esp32-notes)).
 
 ## Writing a command
@@ -171,6 +172,8 @@ Add the ones you want to your table. `MinShell.h` declares HELP; include
 
 `PIN` and `APIN` answer `ERR_01:Bad or missing argument` for a pin number the board does not have.
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
+After `RESET`, wait until the board has started (about 3 seconds on a Mega) before sending the next
+line: what arrives earlier goes to the Mega's bootloader, and the shell does not answer.
 
 ## Examples
 
@@ -214,19 +217,20 @@ The small footprint is the point of this library, and it was paid for:
 - **Do not call `Shell.exec()` inside a command handler.**
 
 Also: no floating point, fixed error texts, and commands that are fixed at build time. The reasons
-are in [docs/DECISIONS.md](docs/DECISIONS.md).
+are in [docs/DECISIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/DECISIONS.md).
 
 ## Development
 
 Unit tests run on the desktop, a few tests that need hardware on a board; every pull request builds the
-library, the examples and the footprint sketches for Uno, Mega and ESP32. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, [CHANGELOG.md](CHANGELOG.md) for
-what changed, [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md) for what a version number
-promises, and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+library and the examples for Uno, Mega and ESP32, and compares the size of the footprint sketches for
+Uno and Mega. See [CONTRIBUTING.md](https://github.com/skaygin/min-shell/blob/main/CONTRIBUTING.md) for how to build and test,
+[CHANGELOG.md](https://github.com/skaygin/min-shell/blob/main/CHANGELOG.md) for what changed,
+[docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md) for what a version number promises, and
+[docs/DECISIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/DECISIONS.md) for why things are the way they are.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/skaygin/min-shell/blob/main/LICENSE).
 
 The desktop tests use five files of the Arduino AVR core, which are under the LGPL. They are in
 [test/native](https://github.com/skaygin/min-shell/tree/main/test/native), are used only to run the tests on a computer, and are not
