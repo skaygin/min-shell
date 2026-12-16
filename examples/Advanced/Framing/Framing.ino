@@ -28,6 +28,9 @@
     $FRAMING TEXT*65    $TEXT*1D       (the last answer in a frame)
     VER                 Framing 1.0
 
+  After the $TEXT answer an empty line follows: the terminal's carriage return
+  arrives when the port is back to plain text and is answered as an empty line.
+
   Letters count as typed: the checksum of "led on" differs from "LED ON".
 
   The same idea works for one endpoint out of several: give the shell the

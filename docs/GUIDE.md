@@ -320,11 +320,17 @@ On ESP32 print `ESP.getFreeHeap()` instead.
 ## ESP32 notes
 
 MinShell compiles for classic ESP32, ESP32-S3 and ESP32-C3 boards with Arduino-ESP32 core 2, 3 and 4.
-It has been run on a classic ESP32 and an ESP32-S3, both with core 3: `HELP`, `PIN`, `EEWRITE` and
-`EEREAD` (the BuiltinCommands example), and `DIO` in the Basic example. The ESP32-C3 was tried once by hand with the same
-commands, and its on-board test has not been run: `pio test` lost the serial port when the board reset over its own USB.
-It has not been run with cores 2 and 4, and `APIN`, `RESET` and the other examples have not been tried on an ESP32 board. The AVR version
-is the more tested one.
+What has been run on boards, all with core 3:
+
+- Classic ESP32: every example, without extra wiring. So the parts that need it have not been tried:
+  pin 4 connected to GND, an I2C chip, the second port of TwoEndpoints.
+- ESP32-S3: `HELP`, `PIN`, `EEWRITE` and `EEREAD` (the BuiltinCommands example).
+- ESP32-C3: the same four commands, once, by hand. Its on-board test has not been run: `pio test` lost
+  the serial port when the board reset over its own USB.
+
+Cores 2 and 4 have not been run on a board.
+
+Things to know:
 
 - Call `EEPROM.begin(size)` in `setup()` before `EEREAD` and `EEWRITE` are used. Without it both
   answer `ERR_01:Bad or missing argument`. Sizes up to 32,767 bytes are supported.
@@ -337,4 +343,6 @@ is the more tested one.
   own USB port; the S3 was run over its UART port.
 - `analogRead` returns 12-bit values (0 to 4095), not 10-bit as on AVR.
 - On classic ESP32 modules GPIO 6 to 11 are connected to the flash chip. Do not use them with `PIN`.
-- `RESET` restarts the board with `ESP.restart()`.
+- `RESET` restarts the board with `ESP.restart()`. This may leave pins as they are: on a classic ESP32 an
+  output that was high was still high after `RESET`, and low after the reset button. If a pin drives a
+  relay or a motor, set it in `setup()`.

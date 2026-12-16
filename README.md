@@ -171,6 +171,8 @@ Add the ones you want to your table. `MinShell.h` declares HELP; include
 
 `PIN` and `APIN` answer `ERR_01:Bad or missing argument` for a pin number the board does not have.
 `EEWRITE` checks the whole line first and writes nothing if any part is wrong or does not fit.
+After `RESET`, wait until the board has started (about 3 seconds on a Mega) before sending the next
+line: what arrives earlier goes to the Mega's bootloader, and the shell does not answer.
 
 ## Examples
 
