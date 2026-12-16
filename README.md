@@ -84,9 +84,6 @@ you do not put in your table are not linked.
 
 ## Installing
 
-> Version 0.9.0 is not published yet. Until it is, download the repository as a zip and use
-> *Sketch > Include Library > Add .ZIP Library* in the Arduino IDE.
-
 - **Arduino IDE:** Library Manager, search for `MinShell`.
 - **PlatformIO:** add `lib_deps = skaygin/MinShell@^0.9.0` to `platformio.ini`.
 
