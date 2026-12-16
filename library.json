@@ -1,6 +1,6 @@
 {
   "name": "MinShell",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "keywords": "shell,cli,command,serial,arduino",
   "description": "A small-footprint command shell (CLI) for Arduino boards, over serial or any Stream. One function per command, parsed arguments (integers, hex, fixed-point decimals, enums, strings), fixed response formats and several Stream endpoints. No heap use, little flash and RAM. For AVR and ESP32.",
   "authors": [

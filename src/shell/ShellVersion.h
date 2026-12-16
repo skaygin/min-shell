@@ -15,10 +15,10 @@
 /** Major version: a new one may break a sketch (see docs/VERSIONS.md). */
 #define MINSHELL_VERSION_MAJOR 0
 /** Minor version. */
-#define MINSHELL_VERSION_MINOR 8
+#define MINSHELL_VERSION_MINOR 9
 /** Patch version: fixes only. */
 #define MINSHELL_VERSION_PATCH 0
 /** The version as text, e.g. for `Serial.println(F(MINSHELL_VERSION));`. On AVR print it with `F()`, or the text is copied to RAM. */
-#define MINSHELL_VERSION "0.8.0"
+#define MINSHELL_VERSION "0.9.0"
 
 #endif //MINSHELL_SHELL_VERSION_H

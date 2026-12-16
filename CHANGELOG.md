@@ -4,7 +4,7 @@ Versions follow [semantic versioning](https://semver.org/). While the version is
 a new minor version may change the interface; what a version number promises is in
 [docs/VERSIONS.md](https://github.com/skaygin/min-shell/blob/main/docs/VERSIONS.md).
 
-## 0.9.0 (unreleased)
+## 0.9.0 (2026-12-16)
 
 First release.
 

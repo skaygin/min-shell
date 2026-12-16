@@ -54,8 +54,8 @@ its date.
 
 ## Publish
 
-Not yet tried as written here: the rehearsal before 0.9.0 runs these commands once on the final
-tree and corrects this list.
+Step 7 was tried as written in the rehearsal before 0.9.0, on `main` and in PowerShell 7. The
+commands that push or publish (steps 6, 8, 9 and 11) cannot be rehearsed and were not run.
 
 6. Tag and push:
    ```
@@ -67,12 +67,16 @@ tree and corrects this list.
    branch, tag again; this is allowed as long as no registry or GitHub Release has the version.
 7. Clean export and a last look:
    ```
-   git archive --format=tar --prefix=MinShell/ vX.Y.Z | tar -x -C .work/release
+   mkdir .work/release
+   git archive --format=tar --prefix=MinShell/ vX.Y.Z -o .work/release/export.tar
+   tar -x -f .work/release/export.tar -C .work/release
    pio pkg pack .work/release/MinShell -o .work/release/
    tar -tzf .work/release/MinShell-X.Y.Z.tar.gz
    arduino-lint --library-manager update --compliance strict .work/release/MinShell
    ```
-   For the first release use `--library-manager submit`.
+   `.work/release` must not exist before. The tarball holds `src/`, `examples/`, the two
+   manifests, `keywords.txt`, README, LICENSE, CHANGELOG and CONTRIBUTING, and nothing else. For
+   the first release use `--library-manager submit`.
 8. **First release only: the Arduino registry**, before PlatformIO. In a fork of
    `arduino/library-registry`, add `https://github.com/skaygin/min-shell` to `repositories.txt`
    and open a pull request. A bot checks the repository.
@@ -82,7 +86,9 @@ tree and corrects this list.
      Then change `library-manager: submit` to `update` in `.github/workflows/ci.yml`.
 
    From the second release on the indexer takes the new tag by itself; there is no step here.
-9. `pio pkg publish .work/release/MinShell`
+9. `pio account show` names the account that will own the package (`pio account login` if it
+   shows none). Then publish the tarball that was looked at in step 7:
+   `pio pkg publish .work/release/MinShell-X.Y.Z.tar.gz`
 10. After about one hour:
     - `pio pkg show skaygin/MinShell` shows X.Y.Z; an empty project with
       `lib_deps = skaygin/MinShell@^X.Y.Z` builds Basic.
