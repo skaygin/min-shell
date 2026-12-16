@@ -1,7 +1,7 @@
 # Builds the examples and drafts for every supported Arduino-ESP32 core (2, 3
-# and 4) on both boards (classic ESP32, ESP32-S3). Started by hand, before a
-# release: Actions tab > "ESP32 all cores" > Run workflow. Builds only; nothing
-# is published.
+# and 4) on all three boards (classic ESP32, ESP32-S3, ESP32-C3). Started by
+# hand, before a release: Actions tab > "ESP32 all cores" > Run workflow. Builds
+# only; nothing is published.
 #
 # The sketches are listed in test/examples.txt. The library is compiled with
 # every one of them. The on-board test is built for core 3 only, in ci.yml.
