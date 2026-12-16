@@ -2,7 +2,7 @@
 
 A small-footprint serial command shell library for Arduino boards. Firmware registers commands in a table; the library reads lines from one or more `Stream` endpoints, parses arguments and calls the handlers.
 
-Originally AVR only. ESP32 is supported at build level: classic ESP32 and ESP32-S3 compile on Arduino-ESP32 core 2, 3 and 4. It has not been run on an ESP32 board yet.
+Originally AVR only. ESP32 is supported at build level: classic ESP32 and ESP32-S3 compile on Arduino-ESP32 core 2, 3 and 4. Run on boards, all on core 3: classic ESP32 (the on-board test 5 of 5, `Basic` `DIO`, `BuiltinCommands` `HELP`, `EEWRITE`, `EEREAD`); ESP32-S3 over its UART port (the on-board test 5 of 5 with the fix in branch `test/pin-on-real-gpio`, which drives GPIO 2 where `LED_BUILTIN` is 97, not a GPIO; without the fix 4 of 5; `BuiltinCommands` `HELP`, `PIN`, `EEWRITE`, `EEREAD` by hand). An ESP32-C3 (not a supported board, tried once over its own USB with `-DARDUINO_USB_CDC_ON_BOOT=1`) ran `BuiltinCommands` `HELP`, `PIN`, `EEWRITE`, `EEREAD`. Not run: cores 2 and 4, `APIN`, `RESET`, the other examples.
 
 This file is deliberately short. The project is being revived after a long pause, and layout, build commands and conventions will be added here as each is settled and verified.
 

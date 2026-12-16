@@ -91,7 +91,7 @@ you do not put in your table are not linked.
 - **PlatformIO:** add `lib_deps = skaygin/MinShell` to `platformio.ini`.
 
 Supported boards: AVR (run on a Mega 2560; the Uno build is checked for size on every change)
-and ESP32 (classic ESP32 and ESP32-S3; compiled, not yet run on a board: see the
+and ESP32 (classic ESP32 and ESP32-S3; run on both, core 3 only: see the
 [ESP32 notes](https://github.com/skaygin/min-shell/blob/main/docs/GUIDE.md#esp32-notes)).
 
 ## Writing a command

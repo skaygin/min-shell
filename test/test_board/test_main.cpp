@@ -21,6 +21,11 @@
 #define LED_BUILTIN 2 // classic ESP32 dev boards do not name their LED
 #endif
 
+// The pin the PIN test drives. On an ESP32-S3 LED_BUILTIN is not a GPIO number (it stands for
+// the RGB LED, 97 on the dev kit), and PIN rightly refuses a number the chip does not have.
+// There the test drives GPIO 2 instead.
+const int TEST_PIN = ((int)LED_BUILTIN < (int)NUM_DIGITAL_PINS) ? (int)LED_BUILTIN : 2;
+
 const int EEPROM_TEST_ADDRESS = 0;
 const uint8_t EEPROM_TEST_BYTES = 4;
 
@@ -135,12 +140,12 @@ void test_pin_on_the_led(void)
     static const char *const answers[] = {"OUTPUT", "HIGH", "HIGH", "LOW", "LOW"};
     for (uint8_t i = 0; i < 5; i++)
     {
-        snprintf(line, sizeof(line), "PIN %d %s", (int)LED_BUILTIN, steps[i]);
-        snprintf(expected, sizeof(expected), "%d %s\r\n~", (int)LED_BUILTIN, answers[i]);
+        snprintf(line, sizeof(line), "PIN %d %s", TEST_PIN, steps[i]);
+        snprintf(expected, sizeof(expected), "%d %s\r\n~", TEST_PIN, answers[i]);
         runLine(line);
         TEST_ASSERT_EQUAL_STRING(expected, tester.response());
     }
-    TEST_ASSERT_EQUAL_INT(LOW, digitalRead(LED_BUILTIN));
+    TEST_ASSERT_EQUAL_INT(LOW, digitalRead(TEST_PIN));
     // a pin the board does not have
     snprintf(line, sizeof(line), "PIN %d HIGH", (int)NUM_DIGITAL_PINS);
     runLine(line);
