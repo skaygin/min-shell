@@ -1,7 +1,7 @@
 # Builds the examples and drafts for every supported Arduino-ESP32 core (2, 3
-# and 4) on both boards (classic ESP32, ESP32-S3). Started by hand, before a
-# release: Actions tab > "ESP32 all cores" > Run workflow. Builds only; nothing
-# is published.
+# and 4) on all three boards (classic ESP32, ESP32-S3, ESP32-C3). Started by
+# hand, before a release: Actions tab > "ESP32 all cores" > Run workflow. Builds
+# only; nothing is published.
 #
 # The sketches are listed in test/examples.txt. The library is compiled with
 # every one of them. The on-board test is built for core 3 only, in ci.yml.
@@ -43,5 +43,5 @@ jobs:
           python-version: "3.11"
       - name: Install PlatformIO
         run: pip install "platformio==${PLATFORMIO_VERSION}"
-      - name: Examples and drafts (ESP32, ESP32-S3)
-        run: python test/build_examples.py esp32 --boards esp32dev,esp32-s3-devkitc-1 --platform "${{ matrix.platform }}"
+      - name: Examples and drafts (ESP32, ESP32-S3, ESP32-C3)
+        run: python test/build_examples.py esp32 --boards esp32dev,esp32-s3-devkitc-1,esp32-c3-devkitm-1 --platform "${{ matrix.platform }}"

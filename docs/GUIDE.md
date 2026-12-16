@@ -319,12 +319,22 @@ On ESP32 print `ESP.getFreeHeap()` instead.
 
 ## ESP32 notes
 
-MinShell compiles for classic ESP32 and ESP32-S3 boards with Arduino-ESP32 core 2, 3 and 4.
-**It has not been run on an ESP32 board yet**; the AVR version is the tested one.
+MinShell compiles for classic ESP32, ESP32-S3 and ESP32-C3 boards with Arduino-ESP32 core 2, 3 and 4.
+It has been run on a classic ESP32 and an ESP32-S3, both with core 3: `HELP`, `PIN`, `EEWRITE` and
+`EEREAD` (the BuiltinCommands example), and `DIO` in the Basic example. The ESP32-C3 was tried once by hand with the same
+commands, and its on-board test has not been run: `pio test` lost the serial port when the board reset over its own USB.
+It has not been run with cores 2 and 4, and `APIN`, `RESET` and the other examples have not been tried on an ESP32 board. The AVR version
+is the more tested one.
 
 - Call `EEPROM.begin(size)` in `setup()` before `EEREAD` and `EEWRITE` are used. Without it both
   answer `ERR_01:Bad or missing argument`. Sizes up to 32,767 bytes are supported.
 - Many classic ESP32 boards define no `LED_BUILTIN`. The Basic example falls back to GPIO 2.
+- On the ESP32-S3 dev kit `LED_BUILTIN` is 97: it stands for the RGB LED and is not a GPIO number, so `PIN`
+  answers `ERR_01` for it. Give `PIN` a real GPIO number.
+- On a board whose USB port is the chip's own (the second port of many S3 boards, most C3 boards) `Serial`
+  prints nothing unless the build has `-DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=1`. The `esp32c3`
+  environment of this project does not set them. The flags were tried on an ESP32-C3 with only the chip's
+  own USB port; the S3 was run over its UART port.
 - `analogRead` returns 12-bit values (0 to 4095), not 10-bit as on AVR.
 - On classic ESP32 modules GPIO 6 to 11 are connected to the flash chip. Do not use them with `PIN`.
 - `RESET` restarts the board with `ESP.restart()`.

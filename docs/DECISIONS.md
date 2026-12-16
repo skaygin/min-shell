@@ -53,8 +53,8 @@ itself, because the size is the application's decision.
 
 ## Supported ESP32 cores
 
-Classic ESP32 and ESP32-S3 on Arduino-ESP32 core 2, 3 and 4, using the official PlatformIO
-platform, one pinned version per core. Core 3 is built on every pull request; all cores and both
+Classic ESP32, ESP32-S3 and ESP32-C3 on Arduino-ESP32 core 2, 3 and 4, using the official PlatformIO
+platform, one pinned version per core. Core 3 is built on every pull request; all cores and all
 boards are built by a manually started workflow before a release.
 
 ## Warnings are errors, except where the ESP32 platform prevents it
