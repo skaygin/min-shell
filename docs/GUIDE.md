@@ -14,6 +14,7 @@ order a sketch usually needs it.
 - [Framing](#framing)
 - [Network](#network)
 - [Limits and build flags](#limits-and-build-flags)
+- [Library version](#library-version)
 - [A free memory command](#a-free-memory-command)
 - [ESP32 notes](#esp32-notes)
 
@@ -147,6 +148,7 @@ and a spreadsheet, include `MinShellFormatter.h` as well. The handler then says 
 contains, and a format chosen at run time decides how it is printed:
 
 ```cpp
+#include <MinShell.h>
 #include <MinShellFormatter.h>
 
 uint8_t format = SHELL_FORMAT_TXT; // changed by a command of the sketch, for example
@@ -290,6 +292,8 @@ and `MINSHELL_VERSION_PATCH`, and as text, `MINSHELL_VERSION`. They cost nothing
 used. A sketch can print the text, or stop the build on a version it was not written for:
 
 ```cpp
+#include <MinShell.h>
+
 #if MINSHELL_VERSION_MAJOR != 0
 #error "This sketch was written for MinShell 0.x"
 #endif
