@@ -55,7 +55,8 @@ its date.
 ## Publish
 
 Step 7 was tried as written in the rehearsal before 0.9.0, on `main` and in PowerShell 7. The
-commands that push or publish (steps 6, 8, 9 and 11) cannot be rehearsed and were not run.
+commands that push or publish (steps 6, 8, 9 and 11) cannot be rehearsed; steps 6, 8 and 9
+were done for 0.9.0 (step 8 with the mistake noted there).
 
 6. Tag and push:
    ```
@@ -76,14 +77,17 @@ commands that push or publish (steps 6, 8, 9 and 11) cannot be rehearsed and wer
    ```
    `.work/release` must not exist before. The tarball holds `src/`, `examples/`, the two
    manifests, `keywords.txt`, README, LICENSE, CHANGELOG and CONTRIBUTING, and nothing else. For
-   the first release use `--library-manager submit`.
+   the first release, before the library is in Arduino's index, use `--library-manager submit`.
 8. **First release only: the Arduino registry**, before PlatformIO. In a fork of
    `arduino/library-registry`, add `https://github.com/skaygin/min-shell` to `repositories.txt`
-   and open a pull request. A bot checks the repository.
+   and open a pull request. A bot checks the repository. The pull request goes **from the fork's
+   branch to `arduino/library-registry`, base `main`**. For 0.9.0 the first one was opened inside
+   the fork (`skaygin:main` from a `skaygin` branch), where the bot does not look; it was closed
+   and opened again.
    - Refused: nothing has used the number yet. Delete the tag, fix on a branch, tag again, and
      comment in the registry pull request.
    - Accepted and merged: the version is in the index within the hour, in the IDE within a day.
-     Then change `library-manager: submit` to `update` in `.github/workflows/ci.yml`.
+     The lint job in `.github/workflows/ci.yml` has used `update` since 0.9.0.
 
    From the second release on the indexer takes the new tag by itself; there is no step here.
 9. `pio account show` names the account that will own the package (`pio account login` if it
@@ -94,7 +98,8 @@ commands that push or publish (steps 6, 8, 9 and 11) cannot be rehearsed and wer
       `lib_deps = skaygin/MinShell@^X.Y.Z` builds Basic.
     - The Arduino indexer log at
       `http://downloads.arduino.cc/libraries/logs/github.com/skaygin/min-shell/` shows the tag
-      taken; the next day the IDE offers X.Y.Z and Basic compiles.
+      taken; the next day the IDE offers X.Y.Z and Basic compiles. The line
+      `Release MinShell:X.Y.Z already loaded, skipping` means the indexer has the version.
 11. GitHub Release from the tag; its text is the version's changelog section. For 0.9.0, turn on
     immutable releases after this step. Start the `API docs` workflow.
 
